@@ -1,0 +1,24 @@
+{
+  "figure": "fig05_recompute_vs_ssd",
+  "generated_utc": "2026-12-12T17:19:35Z",
+  "script": "fig05_recompute_vs_ssd.py",
+  "script_sha256": "962baf121c8843e1a7ce956c274ce42c60d073e9f0e01896304a3ab63fb841fa",
+  "sources": [
+    {
+      "path": "benchmarks/results/exp_g2_20261212_213540.csv",
+      "sha256": "7d96181ac8ffb26fd8b5a3d544deecae29bd5166cb0404e9c9eb6040c0bc9565",
+      "bytes": 3013,
+      "rows": 42,
+      "note": "G2 rerun (script fixed after first-run CSV-save crash); supersedes crossover_171211 for L<=2048 panels"
+    }
+  ],
+  "exports": {
+    "pdf": "research/figures/final/pdf/fig05_recompute_vs_ssd.pdf",
+    "svg": "research/figures/final/svg/fig05_recompute_vs_ssd.svg",
+    "png": "research/figures/final/png/fig05_recompute_vs_ssd.png"
+  },
+  "png_dpi": 600,
+  "notes": "G2 rerun exp_g2_20261212_213540 (L=64..2048 incl SSD direct-ish F_NOCACHE arm; lossless logit diffs 0.0 at all L/methods in G2 log). Original crossover_171211 retained untouched. No crossover in [64,2048].",
+  "data_availability": "DATA AVAILABLE (G2 rerun complete; supersedes crossover for L<=2048 panels)",
+  "n": "medians of 3 iters per cell (2 for replay at L=2048)"
+}

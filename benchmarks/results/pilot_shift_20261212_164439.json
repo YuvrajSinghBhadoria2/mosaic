@@ -1,0 +1,96 @@
+{
+  "config": {
+    "repeats": 1,
+    "gen_per_seq": 16,
+    "quantum": 8,
+    "prompt_repeat": 8,
+    "policies": "ram_only,adaptive,static_ssd,static_recompute",
+    "tokens_per_block": 16,
+    "prefix": "pilot_shift",
+    "allow_lossy": false
+  },
+  "prompt_tokens": [
+    1112,
+    968
+  ],
+  "total_kv_bytes": 97320960,
+  "budget_trace": [
+    2.0,
+    2.0,
+    0.3,
+    0.3,
+    0.3,
+    0.3,
+    2.0,
+    2.0
+  ],
+  "model_sha256": "5a1395716f7913741cc51d98581b9b1228d80987a9f7d3664106742eb06bba83",
+  "refs": {
+    "0": [
+      68,
+      88,
+      6643,
+      216,
+      88,
+      4877,
+      271,
+      100,
+      95,
+      412,
+      89,
+      216,
+      33,
+      32,
+      32,
+      21
+    ],
+    "1": [
+      64,
+      88,
+      95,
+      252,
+      100,
+      216,
+      33,
+      216,
+      33,
+      216,
+      33,
+      216,
+      33,
+      216,
+      33,
+      216
+    ]
+  },
+  "per_policy": {
+    "ram_only": {
+      "n": 1,
+      "median_makespan_s": 0.8517060379963368,
+      "min_makespan_s": 0.8517060379963368,
+      "max_makespan_s": 0.8517060379963368,
+      "all_match_full": false
+    },
+    "adaptive": {
+      "n": 1,
+      "median_makespan_s": 2.9827245650812984,
+      "min_makespan_s": 2.9827245650812984,
+      "max_makespan_s": 2.9827245650812984,
+      "all_match_full": false
+    },
+    "static_ssd": {
+      "n": 1,
+      "median_makespan_s": 3.5373093630187213,
+      "min_makespan_s": 3.5373093630187213,
+      "max_makespan_s": 3.5373093630187213,
+      "all_match_full": false
+    },
+    "static_recompute": {
+      "n": 1,
+      "median_makespan_s": 634.5452201890294,
+      "min_makespan_s": 634.5452201890294,
+      "max_makespan_s": 634.5452201890294,
+      "all_match_full": false
+    }
+  }
+}

@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 520" width="1000" height="520">
+<defs>
+<marker id="arrInk" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1B3A5C"/></marker>
+<marker id="arrTeal" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#0E7C7B"/></marker>
+<marker id="arrSlate" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#6B7280"/></marker>
+<style>
+text { font-family: "DejaVu Sans", sans-serif; fill: #1a1a1a; }
+.bt { font-size: 15px; font-weight: bold; fill: #1B3A5C; text-anchor: middle; }
+.bs { font-size: 11.5px; fill: #444444; text-anchor: middle; }
+.band { font-size: 14px; font-weight: bold; fill: #1B3A5C; }
+.bd { font-size: 12px; fill: #444444; }
+.zone { font-size: 11px; font-weight: bold; fill: #6B7280; letter-spacing: 2px; }
+.lab { font-size: 11.5px; font-weight: bold; }
+.title { font-size: 21px; font-weight: bold; fill: #1B3A5C; }
+.sub { font-size: 12.5px; fill: #6B7280; }
+</style>
+</defs>
+<rect x="0" y="0" width="1000" height="520" fill="#FFFFFF"/>
+<text x="28" y="34" class="title" text-anchor="start" font-size="20">Adaptive controller pipeline</text>
+<text x="28" y="58" class="sub" text-anchor="start" font-size="12">Single-pass ranking (v2) · min-residency hysteresis · lossless-first</text>
+<rect x="36" y="150" width="140" height="110" rx="8" fill="#FFFFFF" stroke="#0E7C7B" stroke-width="1.8"/>
+<text x="106.0" y="194.0" class="bt" font-size="13">Observe</text>
+<text x="106.0" y="218.2" class="bs">pressure</text>
+<text x="106.0" y="235.2" class="bs">access ticks</text>
+<path d="M 176 205 L 194 205" fill="none" stroke="#0E7C7B" stroke-width="2" stroke-dasharray="7 5" marker-end="url(#arrTeal)"/>
+<rect x="194" y="150" width="140" height="110" rx="8" fill="#FFFFFF" stroke="#0E7C7B" stroke-width="1.8"/>
+<text x="264.0" y="194.0" class="bt" font-size="13">Predict</text>
+<text x="264.0" y="218.2" class="bs">EMA rates</text>
+<text x="264.0" y="235.2" class="bs">per byte / token</text>
+<path d="M 334 205 L 352 205" fill="none" stroke="#0E7C7B" stroke-width="2" stroke-dasharray="7 5" marker-end="url(#arrTeal)"/>
+<rect x="352" y="150" width="140" height="110" rx="8" fill="#FFFFFF" stroke="#0E7C7B" stroke-width="1.8"/>
+<text x="422.0" y="194.0" class="bt" font-size="13">Rank</text>
+<text x="422.0" y="218.2" class="bs">restore cost</text>
+<text x="422.0" y="235.2" class="bs">per byte freed</text>
+<path d="M 492 205 L 510 205" fill="none" stroke="#0E7C7B" stroke-width="2" stroke-dasharray="7 5" marker-end="url(#arrTeal)"/>
+<rect x="510" y="150" width="140" height="110" rx="8" fill="#FFFFFF" stroke="#0E7C7B" stroke-width="1.8"/>
+<text x="580.0" y="194.0" class="bt" font-size="13">Demote</text>
+<text x="580.0" y="218.2" class="bs">until accounted</text>
+<text x="580.0" y="235.2" class="bs">≤ budget</text>
+<path d="M 650 205 L 668 205" fill="none" stroke="#0E7C7B" stroke-width="2" stroke-dasharray="7 5" marker-end="url(#arrTeal)"/>
+<rect x="668" y="150" width="140" height="110" rx="8" fill="#FFFFFF" stroke="#0E7C7B" stroke-width="1.8"/>
+<text x="738.0" y="194.0" class="bt" font-size="13">Execute</text>
+<text x="738.0" y="218.2" class="bs">compress · SSD</text>
+<text x="738.0" y="235.2" class="bs">write · drop</text>
+<path d="M 808 205 L 826 205" fill="none" stroke="#0E7C7B" stroke-width="2" stroke-dasharray="7 5" marker-end="url(#arrTeal)"/>
+<rect x="826" y="150" width="140" height="110" rx="8" fill="#FFFFFF" stroke="#1B3A5C" stroke-width="1.8"/>
+<text x="896.0" y="194.0" class="bt" font-size="13">Log + learn</text>
+<text x="896.0" y="218.2" class="bs">decision CSV</text>
+<text x="896.0" y="235.2" class="bs">EMA update</text>
+<path d="M 880 260 L 880 330 L 115 330 L 115 264" fill="none" stroke="#6B7280" stroke-width="2" stroke-dasharray="2.5 4" marker-end="url(#arrSlate)"/>
+<text x="430" y="322" class="lab" fill="#6B7280">measured times recalibrate rates</text>
+</svg>

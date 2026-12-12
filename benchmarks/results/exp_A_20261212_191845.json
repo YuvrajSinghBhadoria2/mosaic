@@ -1,0 +1,64 @@
+{
+  "config": {
+    "budgets_frac": [
+      1.0,
+      0.5,
+      0.25
+    ],
+    "reps": 5,
+    "block_tokens": 64,
+    "note": "static_recompute arm BLOCKED at gen128 (per-step replay O(n^2)); reduced gen16 cell in exp_abc_recompute_reduced if run"
+  },
+  "prompt_len": 512,
+  "gen_len": 128,
+  "per_policy": {
+    "adaptive": {
+      "n": 15,
+      "median_wall_s": 17.079063883051276,
+      "min_wall_s": 11.13353264098987,
+      "max_wall_s": 25.487940344028175,
+      "median_logit_maxdiff": 0.0,
+      "full_argmax_all": true
+    },
+    "ram_only": {
+      "n": 15,
+      "median_wall_s": 10.718471809988841,
+      "min_wall_s": 8.613092503044754,
+      "max_wall_s": 12.731360434903763,
+      "median_logit_maxdiff": 0.0,
+      "full_argmax_all": true
+    },
+    "static_fp16": {
+      "n": 15,
+      "median_wall_s": 24.619097113027237,
+      "min_wall_s": 18.670707167009823,
+      "max_wall_s": 34.568648479063995,
+      "median_logit_maxdiff": 26.752349853515625,
+      "full_argmax_all": false
+    },
+    "static_int8": {
+      "n": 15,
+      "median_wall_s": 20.737312279990874,
+      "min_wall_s": 15.592889455961995,
+      "max_wall_s": 24.588647714001127,
+      "median_logit_maxdiff": 19.287052154541016,
+      "full_argmax_all": false
+    },
+    "static_ssd": {
+      "n": 15,
+      "median_wall_s": 30.73828395397868,
+      "min_wall_s": 23.0778537170263,
+      "max_wall_s": 36.15521415695548,
+      "median_logit_maxdiff": 0.0,
+      "full_argmax_all": true
+    },
+    "static_zlib": {
+      "n": 15,
+      "median_wall_s": 61.84893761808053,
+      "min_wall_s": 54.75509575207252,
+      "max_wall_s": 87.85979348607361,
+      "median_logit_maxdiff": 0.0,
+      "full_argmax_all": true
+    }
+  }
+}

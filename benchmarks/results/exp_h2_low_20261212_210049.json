@@ -1,0 +1,61 @@
+{
+  "trace": "low",
+  "budget_trace": [
+    0.35,
+    0.35,
+    0.35,
+    0.35,
+    0.35,
+    0.35,
+    0.35,
+    0.35,
+    0.35,
+    0.35,
+    0.35,
+    0.35,
+    0.35,
+    0.35,
+    0.35,
+    0.35,
+    0.35,
+    0.35
+  ],
+  "prompt_tokens": [
+    1112,
+    968
+  ],
+  "gen_per_seq": 128,
+  "quantum": 16,
+  "block_tokens": 64,
+  "reps": 5,
+  "per_policy": {
+    "adaptive": {
+      "n": 5,
+      "median_makespan_excl_prefill_s": 12.567331054015085,
+      "min": 10.845112186972983,
+      "max": 19.709594348911196,
+      "all_match_full": true
+    },
+    "static_ssd": {
+      "n": 5,
+      "median_makespan_excl_prefill_s": 16.627483188873157,
+      "min": 13.516999788000248,
+      "max": 20.60376222198829,
+      "all_match_full": true
+    },
+    "static_int8": {
+      "n": 5,
+      "median_makespan_excl_prefill_s": 8.764016850036569,
+      "min": 8.57501651707571,
+      "max": 15.67593693791423,
+      "all_match_full": true
+    },
+    "ram_only": {
+      "n": 5,
+      "median_makespan_excl_prefill_s": 7.335144932963885,
+      "min": 6.014010588056408,
+      "max": 11.926896027987823,
+      "all_match_full": true
+    }
+  }
+}

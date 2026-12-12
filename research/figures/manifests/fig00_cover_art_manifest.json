@@ -1,0 +1,25 @@
+{
+  "figure": "fig00_cover_art",
+  "kind": "cover",
+  "generated_utc": "2026-12-12T14:52:08Z",
+  "script": "fig00_cover.py",
+  "script_sha256": "39c0e2cd44f3b773f0f4b14da506d393c2651d7890f118f70be87db57616dbb7",
+  "sources": [
+    {
+      "path": "research/figures/scripts/mosaicfig/svg3.py",
+      "sha256": "26c594a22b664f95dc61036542d0c18b93e3d667015aacd21c2c2485c229a9fe",
+      "bytes": 7741
+    }
+  ],
+  "exports": {
+    "pdf": "research/figures/final/pdf/fig00_cover_art.pdf",
+    "svg": "research/figures/final/svg/fig00_cover_art.svg",
+    "png": "research/figures/final/png/fig00_cover_art.png"
+  },
+  "png_dpi": 400,
+  "viewBox": "0 0 1400 1000",
+  "renderer": "hand-authored SVG (mosaicfig/svg3.py, blog-reference style) -> CairoSVG",
+  "data_availability": "COVER ART (decorative; no data; never evidence)",
+  "alt_text": "Abstract mosaic: three rows of blocks labelled RAM (eight greige blocks), Compressed (five clay blocks) and SSD (three dark blocks), a curved hairline arrow showing the rows shrinking, and the words less RAM, same tokens. Below, the word MOSAIC in bold dark letters with the subtitle Memory-Orchestrated System for Adaptive Inference on CPUs.",
+  "note": "Hero/landing artwork in the LLM Inference Blog card language (warm paper, greige blocks, single clay accent). Decorative only."
+}

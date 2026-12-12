@@ -1,0 +1,310 @@
+{
+  "rows": [
+    {
+      "prefix_len": 64,
+      "method": "ssd_warm",
+      "restore_s_median": 0.012543167918920517,
+      "logit_maxdiff_vs_ram": 0.0,
+      "argmax_match": true
+    },
+    {
+      "prefix_len": 64,
+      "method": "ssd_direct",
+      "restore_s_median": 0.010456081945449114,
+      "logit_maxdiff_vs_ram": 0.0,
+      "argmax_match": true
+    },
+    {
+      "prefix_len": 64,
+      "method": "ssd_zlib",
+      "restore_s_median": 0.026691457023844123,
+      "logit_maxdiff_vs_ram": 0.0,
+      "argmax_match": true
+    },
+    {
+      "prefix_len": 64,
+      "method": "int8_ram",
+      "restore_s_median": 0.001978049986064434,
+      "logit_maxdiff_vs_ram": 0.3630027770996094,
+      "argmax_match": true
+    },
+    {
+      "prefix_len": 64,
+      "method": "fp16_ram",
+      "restore_s_median": 0.003993300022557378,
+      "logit_maxdiff_vs_ram": 0.3278522491455078,
+      "argmax_match": true
+    },
+    {
+      "prefix_len": 64,
+      "method": "zlib_ram",
+      "restore_s_median": 0.017418797011487186,
+      "logit_maxdiff_vs_ram": 0.0,
+      "argmax_match": true
+    },
+    {
+      "prefix_len": 64,
+      "method": "recompute",
+      "restore_s_median": 0.6802145519759506,
+      "logit_maxdiff_vs_ram": -1.0,
+      "kv_maxdiff_vs_snapshot": 0.07694411277770996,
+      "argmax_match": true,
+      "note": "logit_maxdiff_vs_ram=-1 sentinel (not measured in G2); kv_maxdiff is the measured recompute-vs-snapshot KV difference"
+    },
+    {
+      "prefix_len": 128,
+      "method": "ssd_warm",
+      "restore_s_median": 0.018582017975859344,
+      "logit_maxdiff_vs_ram": 0.0,
+      "argmax_match": true
+    },
+    {
+      "prefix_len": 128,
+      "method": "ssd_direct",
+      "restore_s_median": 0.021977778989821672,
+      "logit_maxdiff_vs_ram": 0.0,
+      "argmax_match": true
+    },
+    {
+      "prefix_len": 128,
+      "method": "ssd_zlib",
+      "restore_s_median": 0.05190826207399368,
+      "logit_maxdiff_vs_ram": 0.0,
+      "argmax_match": true
+    },
+    {
+      "prefix_len": 128,
+      "method": "int8_ram",
+      "restore_s_median": 0.004322294960729778,
+      "logit_maxdiff_vs_ram": 0.33100128173828125,
+      "argmax_match": false
+    },
+    {
+      "prefix_len": 128,
+      "method": "fp16_ram",
+      "restore_s_median": 0.0071007199585437775,
+      "logit_maxdiff_vs_ram": 0.5617995262145996,
+      "argmax_match": false
+    },
+    {
+      "prefix_len": 128,
+      "method": "zlib_ram",
+      "restore_s_median": 0.0359460610197857,
+      "logit_maxdiff_vs_ram": 0.0,
+      "argmax_match": true
+    },
+    {
+      "prefix_len": 128,
+      "method": "recompute",
+      "restore_s_median": 1.3408199630212039,
+      "logit_maxdiff_vs_ram": -1.0,
+      "kv_maxdiff_vs_snapshot": 0.34178638458251953,
+      "argmax_match": true,
+      "note": "logit_maxdiff_vs_ram=-1 sentinel (not measured in G2); kv_maxdiff is the measured recompute-vs-snapshot KV difference"
+    },
+    {
+      "prefix_len": 256,
+      "method": "ssd_warm",
+      "restore_s_median": 0.033784847939386964,
+      "logit_maxdiff_vs_ram": 0.0,
+      "argmax_match": true
+    },
+    {
+      "prefix_len": 256,
+      "method": "ssd_direct",
+      "restore_s_median": 0.03644866601098329,
+      "logit_maxdiff_vs_ram": 0.0,
+      "argmax_match": true
+    },
+    {
+      "prefix_len": 256,
+      "method": "ssd_zlib",
+      "restore_s_median": 0.10039382998365909,
+      "logit_maxdiff_vs_ram": 0.0,
+      "argmax_match": true
+    },
+    {
+      "prefix_len": 256,
+      "method": "int8_ram",
+      "restore_s_median": 0.007951475912705064,
+      "logit_maxdiff_vs_ram": 0.5203266143798828,
+      "argmax_match": true
+    },
+    {
+      "prefix_len": 256,
+      "method": "fp16_ram",
+      "restore_s_median": 0.013715264038182795,
+      "logit_maxdiff_vs_ram": 0.4683561325073242,
+      "argmax_match": true
+    },
+    {
+      "prefix_len": 256,
+      "method": "zlib_ram",
+      "restore_s_median": 0.07159664190839976,
+      "logit_maxdiff_vs_ram": 0.0,
+      "argmax_match": true
+    },
+    {
+      "prefix_len": 256,
+      "method": "recompute",
+      "restore_s_median": 3.079823445994407,
+      "logit_maxdiff_vs_ram": -1.0,
+      "kv_maxdiff_vs_snapshot": 0.34178638458251953,
+      "argmax_match": true,
+      "note": "logit_maxdiff_vs_ram=-1 sentinel (not measured in G2); kv_maxdiff is the measured recompute-vs-snapshot KV difference"
+    },
+    {
+      "prefix_len": 512,
+      "method": "ssd_warm",
+      "restore_s_median": 0.07748706603888422,
+      "logit_maxdiff_vs_ram": 0.0,
+      "argmax_match": true
+    },
+    {
+      "prefix_len": 512,
+      "method": "ssd_direct",
+      "restore_s_median": 0.07420929602812976,
+      "logit_maxdiff_vs_ram": 0.0,
+      "argmax_match": true
+    },
+    {
+      "prefix_len": 512,
+      "method": "ssd_zlib",
+      "restore_s_median": 0.21442612900864333,
+      "logit_maxdiff_vs_ram": 0.0,
+      "argmax_match": true
+    },
+    {
+      "prefix_len": 512,
+      "method": "int8_ram",
+      "restore_s_median": 0.01889003103133291,
+      "logit_maxdiff_vs_ram": 1.1378283500671387,
+      "argmax_match": true
+    },
+    {
+      "prefix_len": 512,
+      "method": "fp16_ram",
+      "restore_s_median": 0.031075904960744083,
+      "logit_maxdiff_vs_ram": 0.6193232536315918,
+      "argmax_match": true
+    },
+    {
+      "prefix_len": 512,
+      "method": "zlib_ram",
+      "restore_s_median": 0.14620329602621496,
+      "logit_maxdiff_vs_ram": 0.0,
+      "argmax_match": true
+    },
+    {
+      "prefix_len": 512,
+      "method": "recompute",
+      "restore_s_median": 8.51014387095347,
+      "logit_maxdiff_vs_ram": -1.0,
+      "kv_maxdiff_vs_snapshot": 0.34178638458251953,
+      "argmax_match": true,
+      "note": "logit_maxdiff_vs_ram=-1 sentinel (not measured in G2); kv_maxdiff is the measured recompute-vs-snapshot KV difference"
+    },
+    {
+      "prefix_len": 1024,
+      "method": "ssd_warm",
+      "restore_s_median": 0.18864477903116494,
+      "logit_maxdiff_vs_ram": 0.0,
+      "argmax_match": true
+    },
+    {
+      "prefix_len": 1024,
+      "method": "ssd_direct",
+      "restore_s_median": 0.18924846104346216,
+      "logit_maxdiff_vs_ram": 0.0,
+      "argmax_match": true
+    },
+    {
+      "prefix_len": 1024,
+      "method": "ssd_zlib",
+      "restore_s_median": 1.012099809013307,
+      "logit_maxdiff_vs_ram": 0.0,
+      "argmax_match": true
+    },
+    {
+      "prefix_len": 1024,
+      "method": "int8_ram",
+      "restore_s_median": 0.04273509292397648,
+      "logit_maxdiff_vs_ram": 0.3681631088256836,
+      "argmax_match": true
+    },
+    {
+      "prefix_len": 1024,
+      "method": "fp16_ram",
+      "restore_s_median": 0.07991627894807607,
+      "logit_maxdiff_vs_ram": 0.4297475814819336,
+      "argmax_match": true
+    },
+    {
+      "prefix_len": 1024,
+      "method": "zlib_ram",
+      "restore_s_median": 0.3763962449738756,
+      "logit_maxdiff_vs_ram": 0.0,
+      "argmax_match": true
+    },
+    {
+      "prefix_len": 1024,
+      "method": "recompute",
+      "restore_s_median": 19.915495726978406,
+      "logit_maxdiff_vs_ram": -1.0,
+      "kv_maxdiff_vs_snapshot": 0.5438361167907715,
+      "argmax_match": true,
+      "note": "logit_maxdiff_vs_ram=-1 sentinel (not measured in G2); kv_maxdiff is the measured recompute-vs-snapshot KV difference"
+    },
+    {
+      "prefix_len": 2048,
+      "method": "ssd_warm",
+      "restore_s_median": 0.322905279987026,
+      "logit_maxdiff_vs_ram": 0.0,
+      "argmax_match": true
+    },
+    {
+      "prefix_len": 2048,
+      "method": "ssd_direct",
+      "restore_s_median": 0.37516397947911173,
+      "logit_maxdiff_vs_ram": 0.0,
+      "argmax_match": true
+    },
+    {
+      "prefix_len": 2048,
+      "method": "ssd_zlib",
+      "restore_s_median": 0.8379635455203243,
+      "logit_maxdiff_vs_ram": 0.0,
+      "argmax_match": true
+    },
+    {
+      "prefix_len": 2048,
+      "method": "int8_ram",
+      "restore_s_median": 0.07130579854128882,
+      "logit_maxdiff_vs_ram": 0.6418781280517578,
+      "argmax_match": true
+    },
+    {
+      "prefix_len": 2048,
+      "method": "fp16_ram",
+      "restore_s_median": 0.14832756301620975,
+      "logit_maxdiff_vs_ram": 0.6216745376586914,
+      "argmax_match": true
+    },
+    {
+      "prefix_len": 2048,
+      "method": "zlib_ram",
+      "restore_s_median": 0.5364501429721713,
+      "logit_maxdiff_vs_ram": 0.0,
+      "argmax_match": true
+    },
+    {
+      "prefix_len": 2048,
+      "method": "recompute",
+      "restore_s_median": 61.34585254295962,
+      "logit_maxdiff_vs_ram": -1.0,
+      "kv_maxdiff_vs_snapshot": 0.5438361167907715,
+      "argmax_match": true,
+      "note": "logit_maxdiff_vs_ram=-1 sentinel (not measured in G2); kv_maxdiff is the measured recompute-vs-snapshot KV difference"
+    }
+  ]
+}

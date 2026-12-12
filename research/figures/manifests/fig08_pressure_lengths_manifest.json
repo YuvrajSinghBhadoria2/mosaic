@@ -1,0 +1,47 @@
+{
+  "figure": "fig08_pressure_lengths",
+  "generated_utc": "2026-12-12T17:20:13Z",
+  "script": "fig08_pressure_lengths.py",
+  "script_sha256": "6cf5b26061f797b9abd1dfdc9d89ac8c442dfb06e6fef49a6d0cc961bbbaa258",
+  "sources": [
+    {
+      "path": "benchmarks/results/exp_A_20261212_191845.csv",
+      "sha256": "e2cdd6f6d32cff4d5b2d7158c0723edd6cf941fd49f45149fc673767da97d63b",
+      "bytes": 15221,
+      "rows": 90
+    },
+    {
+      "path": "benchmarks/results/exp_B_20261212_183432.csv",
+      "sha256": "97f212ea6941500f01655d7bf7f75b8901f71817a3bf939de782c2a66ca8e096",
+      "bytes": 5047,
+      "rows": 25
+    },
+    {
+      "path": "benchmarks/results/exp_C_128_20261212_192155.csv",
+      "sha256": "5e4ba21249ad9b30a8308f3a68e9701179fa998a9620735d167408071d06a841",
+      "bytes": 6719,
+      "rows": 40
+    },
+    {
+      "path": "benchmarks/results/exp_C_512_20261212_193431.csv",
+      "sha256": "c32754ee79dd50d6893a538e0893c54382d99fa16f28cc35972536d3c10b7f1c",
+      "bytes": 6848,
+      "rows": 40
+    },
+    {
+      "path": "benchmarks/results/exp_C_2048_20261212_204258.csv",
+      "sha256": "72183592e1380a7d76b723fafeb66a865870bc4fad8b5b62c0041194ac70d8f0",
+      "bytes": 4253,
+      "rows": 24
+    }
+  ],
+  "exports": {
+    "pdf": "research/figures/final/pdf/fig08_pressure_lengths.pdf",
+    "svg": "research/figures/final/svg/fig08_pressure_lengths.svg",
+    "png": "research/figures/final/png/fig08_pressure_lengths.png"
+  },
+  "png_dpi": 600,
+  "notes": "Exp A: budgets 100/50/25% constant, gen128 block64. Exp B: 100->25% at gen64. Exp C: 2048-cell reps=3, 4096 infeasible (ctx cap). Paper-style rendering; direct end labels in A/D.",
+  "data_availability": "DATA AVAILABLE (Exp A/B/C artifacts complete)",
+  "n": "A/B reps 5; C reps 5 (128/512), 3 (2048)"
+}

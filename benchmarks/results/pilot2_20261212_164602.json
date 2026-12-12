@@ -1,0 +1,103 @@
+{
+  "config": {
+    "repeats": 1,
+    "gen_per_seq": 16,
+    "quantum": 8,
+    "prompt_repeat": 2,
+    "policies": "ram_only,adaptive,static_ssd,static_int8,static_recompute",
+    "tokens_per_block": 16,
+    "prefix": "pilot2",
+    "allow_lossy": false
+  },
+  "prompt_tokens": [
+    278,
+    242
+  ],
+  "total_kv_bytes": 25436160,
+  "budget_trace": [
+    2.0,
+    2.0,
+    0.3,
+    0.3,
+    0.3,
+    0.3,
+    2.0,
+    2.0
+  ],
+  "model_sha256": "5a1395716f7913741cc51d98581b9b1228d80987a9f7d3664106742eb06bba83",
+  "refs": {
+    "0": [
+      68,
+      88,
+      6643,
+      216,
+      88,
+      301,
+      216,
+      542,
+      216,
+      33,
+      216,
+      33,
+      216,
+      33,
+      216,
+      33
+    ],
+    "1": [
+      64,
+      88,
+      95,
+      320,
+      95,
+      216,
+      542,
+      216,
+      542,
+      216,
+      542,
+      216,
+      542,
+      216,
+      542,
+      216
+    ]
+  },
+  "per_policy": {
+    "ram_only": {
+      "n": 1,
+      "median_makespan_s": 3.152363423956558,
+      "min_makespan_s": 3.152363423956558,
+      "max_makespan_s": 3.152363423956558,
+      "all_match_full": true
+    },
+    "adaptive": {
+      "n": 1,
+      "median_makespan_s": 4.119901005993597,
+      "min_makespan_s": 4.119901005993597,
+      "max_makespan_s": 4.119901005993597,
+      "all_match_full": true
+    },
+    "static_ssd": {
+      "n": 1,
+      "median_makespan_s": 4.053600411047228,
+      "min_makespan_s": 4.053600411047228,
+      "max_makespan_s": 4.053600411047228,
+      "all_match_full": true
+    },
+    "static_int8": {
+      "n": 1,
+      "median_makespan_s": 3.2017945289844647,
+      "min_makespan_s": 3.2017945289844647,
+      "max_makespan_s": 3.2017945289844647,
+      "all_match_full": true
+    },
+    "static_recompute": {
+      "n": 1,
+      "median_makespan_s": 13.298940907930955,
+      "min_makespan_s": 13.298940907930955,
+      "max_makespan_s": 13.298940907930955,
+      "all_match_full": true
+    }
+  }
+}

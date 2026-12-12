@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 520" width="1000" height="520">
+<defs>
+<marker id="arrInk" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1B3A5C"/></marker>
+<marker id="arrTeal" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#0E7C7B"/></marker>
+<marker id="arrSlate" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#6B7280"/></marker>
+<style>
+text { font-family: "DejaVu Sans", sans-serif; fill: #1a1a1a; }
+.bt { font-size: 15px; font-weight: bold; fill: #1B3A5C; text-anchor: middle; }
+.bs { font-size: 11.5px; fill: #444444; text-anchor: middle; }
+.band { font-size: 14px; font-weight: bold; fill: #1B3A5C; }
+.bd { font-size: 12px; fill: #444444; }
+.zone { font-size: 11px; font-weight: bold; fill: #6B7280; letter-spacing: 2px; }
+.lab { font-size: 11.5px; font-weight: bold; }
+.title { font-size: 21px; font-weight: bold; fill: #1B3A5C; }
+.sub { font-size: 12.5px; fill: #6B7280; }
+</style>
+</defs>
+<rect x="0" y="0" width="1000" height="520" fill="#FFFFFF"/>
+<text x="28" y="34" class="title" text-anchor="start" font-size="20">MOSAIC system components</text>
+<text x="28" y="58" class="sub" text-anchor="start" font-size="12">Solid = KV data flow · dashed teal = control · dashed grey = feedback</text>
+<rect x="24" y="76" width="952" height="120" rx="10" fill="#EEF2F6"/>
+<text x="38" y="98" class="zone">HARNESS + KERNEL</text>
+<rect x="44" y="116" width="280" height="64" rx="8" fill="#FFFFFF" stroke="#6B7280" stroke-width="1.8"/>
+<text x="184.0" y="141.6" class="bt" font-size="15">Driver / benchmarks</text>
+<text x="184.0" y="155.68" class="bs">decode · switching</text>
+<rect x="380" y="116" width="280" height="64" rx="8" fill="#EEF2F6" stroke="#1B3A5C" stroke-width="1.8"/>
+<text x="520.0" y="141.6" class="bt" font-size="15">Torchless kernel</text>
+<text x="520.0" y="155.68" class="bs">AVX2 decode · KV window</text>
+<rect x="716" y="116" width="240" height="64" rx="8" fill="#FFFFFF" stroke="#1B3A5C" stroke-width="1.8"/>
+<text x="836.0" y="141.6" class="bt" font-size="15">libmosaic (C ABI)</text>
+<text x="836.0" y="155.68" class="bs">capi.cpp</text>
+<path d="M 324 148 L 380 148" fill="none" stroke="#1B3A5C" stroke-width="2" marker-end="url(#arrInk)"/>
+<path d="M 660 148 L 716 148" fill="none" stroke="#0E7C7B" stroke-width="2" stroke-dasharray="7 5" marker-end="url(#arrTeal)"/>
+<rect x="24" y="212" width="952" height="130" rx="10" fill="#EEF2F6"/>
+<text x="38" y="234" class="zone">MOSAIC CORE</text>
+<rect x="44" y="250" width="260" height="72" rx="8" fill="#FFFFFF" stroke="#0E7C7B" stroke-width="1.8"/>
+<text x="174.0" y="278.8" class="bt" font-size="15">Block manager</text>
+<text x="174.0" y="294.64" class="bs">accounting · lifecycle</text>
+<rect x="370" y="250" width="280" height="72" rx="8" fill="#FFFFFF" stroke="#1B3A5C" stroke-width="1.8"/>
+<text x="510.0" y="278.8" class="bt" font-size="15">Controller</text>
+<text x="510.0" y="294.64" class="bs">cost model · budget</text>
+<rect x="716" y="250" width="240" height="72" rx="8" fill="#FFFFFF" stroke="#6B7280" stroke-width="1.8"/>
+<text x="836.0" y="278.8" class="bt" font-size="15">HwInfo / Pressure</text>
+<text x="836.0" y="294.64" class="bs">cpuid · sysctl</text>
+<path d="M 600 180 L 600 210 L 240 210 L 240 246" fill="none" stroke="#1B3A5C" stroke-width="2" marker-end="url(#arrInk)"/>
+<text x="300" y="204" class="lab" fill="#1B3A5C">KV blocks</text>
+<path d="M 304 286 L 370 286" fill="none" stroke="#0E7C7B" stroke-width="2" stroke-dasharray="7 5" marker-end="url(#arrTeal)"/>
+<path d="M 650 286 L 716 286" fill="none" stroke="#6B7280" stroke-width="2" stroke-dasharray="2.5 4" marker-end="url(#arrSlate)"/>
+<rect x="24" y="358" width="952" height="130" rx="10" fill="#EEF2F6"/>
+<text x="38" y="380" class="zone">TIERS</text>
+<rect x="44" y="392" width="220" height="72" rx="7" fill="#FFFFFF" stroke="#333333" stroke-width="1.3"/>
+<rect x="47" y="396" width="7" height="64" rx="3.5" fill="#6B7280"/>
+<text x="70" y="433.0" class="band">RAM</text>
+<text x="246" y="433.0" class="bd" text-anchor="end">resident</text>
+<rect x="284" y="392" width="220" height="72" rx="7" fill="#FFFFFF" stroke="#333333" stroke-width="1.3"/>
+<rect x="287" y="396" width="7" height="64" rx="3.5" fill="#5B7FA6"/>
+<text x="310" y="433.0" class="band">Compressed</text>
+<text x="486" y="433.0" class="bd" text-anchor="end">codec blob</text>
+<rect x="524" y="392" width="220" height="72" rx="7" fill="#FFFFFF" stroke="#333333" stroke-width="1.3"/>
+<rect x="527" y="396" width="7" height="64" rx="3.5" fill="#0E7C7B"/>
+<text x="550" y="433.0" class="band">SSD</text>
+<text x="726" y="433.0" class="bd" text-anchor="end">file + crc32</text>
+<rect x="764" y="392" width="192" height="72" rx="7" fill="#FFFFFF" stroke="#333333" stroke-width="1.3"/>
+<rect x="767" y="396" width="7" height="64" rx="3.5" fill="#9AA3AD"/>
+<text x="790" y="433.0" class="band">Dropped</text>
+<text x="938" y="433.0" class="bd" text-anchor="end">replay</text>
+<path d="M 174 322 L 174 388" fill="none" stroke="#1B3A5C" stroke-width="2" marker-end="url(#arrInk)"/>
+<path d="M 394 322 L 394 388" fill="none" stroke="#0E7C7B" stroke-width="2" stroke-dasharray="7 5" marker-end="url(#arrTeal)"/>
+<path d="M 634 322 L 634 388" fill="none" stroke="#0E7C7B" stroke-width="2" stroke-dasharray="7 5" marker-end="url(#arrTeal)"/>
+<path d="M 860 322 L 860 388" fill="none" stroke="#0E7C7B" stroke-width="2" stroke-dasharray="7 5" marker-end="url(#arrTeal)"/>
+</svg>

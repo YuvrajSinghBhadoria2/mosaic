@@ -1,0 +1,15 @@
+Traceback (most recent call last):
+  File "/Users/apple/llm inferene cpu/benchmarks/exp_i_conc.py", line 118, in <module>
+    main()
+    ~~~~^^
+  File "/Users/apple/llm inferene cpu/benchmarks/exp_i_conc.py", line 96, in main
+    r = run_once(n_ctx, budget_frac, pol, rep)
+  File "/Users/apple/llm inferene cpu/benchmarks/exp_i_conc.py", line 51, in run_once
+    s.switch_to(0, "ram_only")
+    ~~~~~~~~~~~^^^^^^^^^^^^^^^
+  File "/Users/apple/llm inferene cpu/python/mosaic_driver.py", line 285, in switch_to
+    rec["restore_s"] = self.restore(seq)
+                       ~~~~~~~~~~~~^^^^^
+  File "/Users/apple/llm inferene cpu/python/mosaic_driver.py", line 272, in restore
+    raise MosaicError(f"restore get failed seq={seq} layer={l} blk={b}")
+mosaic_driver.MosaicError: restore get failed seq=0 layer=0 blk=0

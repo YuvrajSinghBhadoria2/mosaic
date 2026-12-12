@@ -1,0 +1,77 @@
+{
+  "experiment": "F (C7 leg) \u2014 preregistered \u00a74.3 perplexity method",
+  "dataset": {
+    "source": "Project Gutenberg #1342 Pride and Prejudice",
+    "url": "https://www.gutenberg.org/files/1342/1342-0.txt",
+    "file_sha256": "81300b79e8a8d65ac530a97578417d06137e3bbc90622a10a65e5036183d2500",
+    "eval_token_ids_sha256": "7399bf8fdc77ceb384c822338a543464828f264b1c8d9c55b75520d0ca3a5926",
+    "tokens_total_available": 2271,
+    "eval_tokens": 2048,
+    "preprocessing": "paragraph-wise encode, out-of-vocab paragraphs skipped deterministically (see script)",
+    "context_tokens_scored_normally": 1792,
+    "span_tokens": 256,
+    "note": "disjoint from all MOSAIC prompts (different source text)"
+  },
+  "model": "/Users/apple/open-discovery/torchless/models/smollm2-135m-q8_0.gguf",
+  "block_tokens": 16,
+  "pin_policy": "current incomplete block only; all complete blocks round-tripped",
+  "arms": {
+    "ram": {
+      "mean_nll_span": 6.469303421676159,
+      "ppl": 645.0342535573567,
+      "argmax_match_span_vs_truth": 48,
+      "argmax_match_span_vs_ram": 256,
+      "span_tokens": 256,
+      "score_seconds": 14.026867666980252,
+      "roundtrip_seconds": 0.0,
+      "deterministic_rerun": true,
+      "delta_ppl_pct_vs_ram": 0.0
+    },
+    "int8": {
+      "mean_nll_span": 6.471010655164719,
+      "ppl": 646.1364181947857,
+      "argmax_match_span_vs_truth": 48,
+      "argmax_match_span_vs_ram": 242,
+      "span_tokens": 256,
+      "score_seconds": 12.829798299004324,
+      "roundtrip_seconds": 0.36711126402951777,
+      "deterministic_rerun": true,
+      "delta_ppl_pct_vs_ram": 0.17086916413362463
+    },
+    "fp16": {
+      "mean_nll_span": 6.474482908844948,
+      "ppl": 648.3838673495532,
+      "argmax_match_span_vs_truth": 47,
+      "argmax_match_span_vs_ram": 246,
+      "span_tokens": 256,
+      "score_seconds": 13.388298320001923,
+      "roundtrip_seconds": 0.350703863077797,
+      "deterministic_rerun": true,
+      "delta_ppl_pct_vs_ram": 0.5192923900898982
+    },
+    "zlib": {
+      "mean_nll_span": 6.469303421676159,
+      "ppl": 645.0342535573567,
+      "argmax_match_span_vs_truth": 48,
+      "argmax_match_span_vs_ram": 256,
+      "span_tokens": 256,
+      "score_seconds": 14.188014102983288,
+      "roundtrip_seconds": 4.723554681055248,
+      "deterministic_rerun": true,
+      "delta_ppl_pct_vs_ram": 0.0
+    },
+    "ssd": {
+      "mean_nll_span": 6.469303421676159,
+      "ppl": 645.0342535573567,
+      "argmax_match_span_vs_truth": 48,
+      "argmax_match_span_vs_ram": 256,
+      "span_tokens": 256,
+      "score_seconds": 13.37384951300919,
+      "roundtrip_seconds": 2.491157718002796,
+      "deterministic_rerun": true,
+      "delta_ppl_pct_vs_ram": 0.0
+    }
+  },
+  "C7_int8_transparent": false,
+  "C7_criterion": "\u0394PPL <= +2.0% AND argmax >=98% on scored span (\u00a71.2)"
+}

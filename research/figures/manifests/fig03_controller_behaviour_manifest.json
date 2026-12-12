@@ -1,0 +1,68 @@
+{
+  "figure": "fig03_controller_behaviour",
+  "generated_utc": "2026-12-12T15:12:25Z",
+  "script": "fig03_controller.py",
+  "script_sha256": "443591483a70b16f4480a1617ce0c3813c7a83cd0196bfff3e0acf27be4ac0be",
+  "sources": [
+    {
+      "path": "benchmarks/results/workload_shift_v2_adaptive_0_decisions.csv",
+      "sha256": "e7e613b4e2536c91d6965480501f7379aab4021b69309f3574d6463178c6b4e1",
+      "bytes": 302125,
+      "rows": 2116
+    },
+    {
+      "path": "benchmarks/results/workload_shift_v2_adaptive_1_decisions.csv",
+      "sha256": "bda4cbbfe5efb531a40a3476dce3ff2a54b28ef963afa196f40f6e145fbc9df0",
+      "bytes": 289250,
+      "rows": 2023
+    },
+    {
+      "path": "benchmarks/results/workload_shift_v2_adaptive_2_decisions.csv",
+      "sha256": "950ba6d293909eaaebcffd0b6a788d32ffdbf485c835a7721665fa7ed824787e",
+      "bytes": 290257,
+      "rows": 2029
+    },
+    {
+      "path": "benchmarks/results/workload_shift_v2_adaptive_3_decisions.csv",
+      "sha256": "7b2c9cca6c97cdcd5a3eda66d2a9a2e14cae67191ece146677fbb40b6215b113",
+      "bytes": 285936,
+      "rows": 2021
+    },
+    {
+      "path": "benchmarks/results/workload_shift_v2_adaptive_4_decisions.csv",
+      "sha256": "e0f1a173844fe04a651b60b6e97f171fe301f3a3dbcff84520dee87b8101f515",
+      "bytes": 300163,
+      "rows": 2102
+    },
+    {
+      "path": "benchmarks/results/exp_B_20261212_183432.csv",
+      "sha256": "97f212ea6941500f01655d7bf7f75b8901f71817a3bf939de782c2a66ca8e096",
+      "bytes": 5047,
+      "rows": 25
+    },
+    {
+      "path": "benchmarks/results/exp_B_20261212_183432.json",
+      "sha256": "73ed05318cb41187b70465c50786b63e93b23816d89acb2857de90d304c03dc6",
+      "bytes": 1370
+    },
+    {
+      "path": "benchmarks/results/exp_B_20261212_183432_series.json",
+      "sha256": "bc5a7bec6e872891fcdf5d90ab386fb88eb628019af401629161f08ac613b51a",
+      "bytes": 417000
+    },
+    {
+      "path": "benchmarks/results/exp_j_20261212_180745.json",
+      "sha256": "9bb812aa77ebb5cfbe073dce7efec2bdbf9c63d5ffc44e3cd28669d9eb3d4a57",
+      "bytes": 6641
+    }
+  ],
+  "exports": {
+    "pdf": "research/figures/final/pdf/fig03_controller_behaviour.pdf",
+    "svg": "research/figures/final/svg/fig03_controller_behaviour.svg",
+    "png": "research/figures/final/png/fig03_controller_behaviour.png"
+  },
+  "png_dpi": 600,
+  "notes": "Panel A medians over 10,291 v2 decision-log rows (all actions ssd_raw), shown in \u00b5s/ms. Panel C: rep0 adaptive series; time-to-replan=0 tokens at the 64-token block boundary. Panel D: 19 held-out cells; C8 FAIL details in exp_j JSON. Paper-style v2 rendering (direct labels, legend only in B below axes).",
+  "data_availability": "DATA AVAILABLE (H v2 decisions + Exp B + Exp J artifacts complete)",
+  "n": "decisions 10,291; Exp B reps 5; Exp J cells 19"
+}

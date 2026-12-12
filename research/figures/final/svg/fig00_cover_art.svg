@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1400 1000" width="1400" height="1000">
+<defs>
+<marker id="arrHair" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0.5,0.5 L9.5,5 L0.5,9.5" fill="none" stroke="#8A867E" stroke-width="1.8"/></marker>
+<marker id="arrClay" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0.5,0.5 L9.5,5 L0.5,9.5" fill="none" stroke="#B0532F" stroke-width="1.8"/></marker>
+<marker id="arrFaint" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0.5,0.5 L9.5,5 L0.5,9.5" fill="none" stroke="#726F68" stroke-width="1.8"/></marker>
+</defs>
+<rect x="0" y="0" width="1400" height="1000" fill="#FAF9F5"/>
+<rect x="28" y="28" width="1344" height="944" fill="none" stroke="#E8E5DC" stroke-width="1.2"/>
+<text x="90" y="118" font-family="Helvetica, Arial, sans-serif" font-size="12" font-weight="600" fill="#B0532F" text-anchor="start" letter-spacing="2.5">CPU INFERENCE SYSTEMS</text>
+<text x="90" y="316" font-family="Helvetica, Arial, sans-serif" font-size="12" font-weight="500" fill="#726F68" text-anchor="start" letter-spacing="2">RAM</text>
+<rect x="330" y="278" width="92" height="56" rx="4" fill="#CFC6B4"/>
+<rect x="432" y="278" width="92" height="56" rx="4" fill="#CFC6B4"/>
+<rect x="534" y="278" width="92" height="56" rx="4" fill="#CFC6B4"/>
+<rect x="636" y="278" width="92" height="56" rx="4" fill="#CFC6B4"/>
+<rect x="738" y="278" width="92" height="56" rx="4" fill="#CFC6B4"/>
+<rect x="840" y="278" width="92" height="56" rx="4" fill="#CFC6B4"/>
+<rect x="942" y="278" width="92" height="56" rx="4" fill="#CFC6B4"/>
+<rect x="1044" y="278" width="92" height="56" rx="4" fill="#CFC6B4"/>
+<text x="90" y="436" font-family="Helvetica, Arial, sans-serif" font-size="12" font-weight="500" fill="#726F68" text-anchor="start" letter-spacing="2">COMPRESSED</text>
+<rect x="330" y="398" width="92" height="56" rx="4" fill="#C97B57"/>
+<rect x="432" y="398" width="92" height="56" rx="4" fill="#C97B57"/>
+<rect x="534" y="398" width="92" height="56" rx="4" fill="#C97B57"/>
+<rect x="636" y="398" width="92" height="56" rx="4" fill="#C97B57"/>
+<rect x="738" y="398" width="92" height="56" rx="4" fill="#C97B57"/>
+<text x="90" y="556" font-family="Helvetica, Arial, sans-serif" font-size="12" font-weight="500" fill="#726F68" text-anchor="start" letter-spacing="2">SSD</text>
+<rect x="330" y="518" width="92" height="56" rx="4" fill="#6E6455"/>
+<rect x="432" y="518" width="92" height="56" rx="4" fill="#6E6455"/>
+<rect x="534" y="518" width="92" height="56" rx="4" fill="#6E6455"/>
+<path d="M 1180 300 C 1330 330, 1290 500, 1120 540" fill="none" stroke="#8A867E" stroke-width="1.5" marker-end="url(#arrHair)"/>
+<text x="1110" y="612" font-family="Helvetica, Arial, sans-serif" font-size="34" font-weight="500" fill="#141413" text-anchor="start">less RAM</text>
+<text x="1112" y="644" font-family="Helvetica, Arial, sans-serif" font-size="16" font-weight="400" fill="#726F68" text-anchor="start">same tokens</text>
+<line x1="90" y1="730" x2="1310" y2="730" stroke="#D8D4C9" stroke-width="1.2"/>
+<text x="90" y="812" font-family="Helvetica, Arial, sans-serif" font-size="40" font-weight="700" fill="#141413" text-anchor="start" letter-spacing="5">MOSAIC</text>
+<text x="92" y="848" font-family="Helvetica, Arial, sans-serif" font-size="16" font-weight="400" fill="#5E5D59" text-anchor="start">Memory-Orchestrated System for Adaptive Inference on CPUs</text>
+</svg>

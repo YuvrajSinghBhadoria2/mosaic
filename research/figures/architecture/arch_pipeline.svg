@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 540" width="1000" height="540">
+<defs>
+<marker id="arrHair" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0.5,0.5 L9.5,5 L0.5,9.5" fill="none" stroke="#8A867E" stroke-width="1.8"/></marker>
+<marker id="arrClay" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0.5,0.5 L9.5,5 L0.5,9.5" fill="none" stroke="#B0532F" stroke-width="1.8"/></marker>
+<marker id="arrFaint" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0.5,0.5 L9.5,5 L0.5,9.5" fill="none" stroke="#726F68" stroke-width="1.8"/></marker>
+</defs>
+<rect x="0" y="0" width="1000" height="540" fill="#FAF9F5"/>
+<rect x="28" y="28" width="944" height="484" fill="none" stroke="#E8E5DC" stroke-width="1.2"/>
+<text x="36" y="44" font-family="Helvetica, Arial, sans-serif" font-size="23" font-weight="700" fill="#141413" text-anchor="start">Benchmark and figure pipeline</text>
+<text x="36" y="68" font-family="Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#64748B" text-anchor="start">Raw results are read-only inputs at every stage</text>
+<line x1="36" y1="84" x2="964" y2="84" stroke="#D8D4C9" stroke-width="1.2"/>
+<circle cx="110" cy="210" r="40" fill="#FFFFFF" stroke="#141413" stroke-width="1.4"/>
+<text x="110" y="214" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="600" fill="#141413" text-anchor="middle">Experiments</text>
+<text x="110" y="278" font-family="Helvetica, Arial, sans-serif" font-size="10.5" font-weight="400" fill="#726F68" text-anchor="middle">exp_*.py</text>
+<path d="M 150 210 L 228 210" fill="none" stroke="#8A867E" stroke-width="1.6" marker-end="url(#arrHair)"/>
+<circle cx="268" cy="210" r="40" fill="#FFFFFF" stroke="#141413" stroke-width="1.4"/>
+<text x="268" y="214" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="600" fill="#141413" text-anchor="middle">Raw data</text>
+<text x="268" y="278" font-family="Helvetica, Arial, sans-serif" font-size="10.5" font-weight="400" fill="#726F68" text-anchor="middle">CSV · JSON</text>
+<path d="M 308 210 L 386 210" fill="none" stroke="#8A867E" stroke-width="1.6" marker-end="url(#arrHair)"/>
+<circle cx="426" cy="210" r="40" fill="#FFFFFF" stroke="#141413" stroke-width="1.4"/>
+<text x="426" y="214" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="600" fill="#141413" text-anchor="middle">Validate</text>
+<text x="426" y="278" font-family="Helvetica, Arial, sans-serif" font-size="10.5" font-weight="400" fill="#726F68" text-anchor="middle">sha256 · n</text>
+<path d="M 466 210 L 544 210" fill="none" stroke="#8A867E" stroke-width="1.6" marker-end="url(#arrHair)"/>
+<circle cx="584" cy="210" r="40" fill="#FFFFFF" stroke="#141413" stroke-width="1.4"/>
+<text x="584" y="214" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="600" fill="#141413" text-anchor="middle">Stats</text>
+<text x="584" y="278" font-family="Helvetica, Arial, sans-serif" font-size="10.5" font-weight="400" fill="#726F68" text-anchor="middle">bootstrap</text>
+<path d="M 624 210 L 702 210" fill="none" stroke="#8A867E" stroke-width="1.6" marker-end="url(#arrHair)"/>
+<circle cx="742" cy="210" r="40" fill="#FFFFFF" stroke="#141413" stroke-width="1.4"/>
+<text x="742" y="214" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="600" fill="#141413" text-anchor="middle">Figures</text>
+<text x="742" y="278" font-family="Helvetica, Arial, sans-serif" font-size="10.5" font-weight="400" fill="#726F68" text-anchor="middle">mosaicfig</text>
+<path d="M 782 210 L 860 210" fill="none" stroke="#8A867E" stroke-width="1.6" marker-end="url(#arrHair)"/>
+<circle cx="900" cy="210" r="40" fill="#FFFFFF" stroke="#141413" stroke-width="1.4"/>
+<text x="900" y="214" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="600" fill="#141413" text-anchor="middle">Exports+QA</text>
+<text x="890" y="278" font-family="Helvetica, Arial, sans-serif" font-size="10.5" font-weight="400" fill="#726F68" text-anchor="end">PDF·SVG·PNG</text>
+<path d="M 870 250 L 870 320 L 520 320 L 520 356" fill="none" stroke="#8A867E" stroke-width="1.6" marker-end="url(#arrHair)"/>
+<rect x="340" y="356" width="360" height="58" rx="29.0" fill="#FFFFFF" stroke="#141413" stroke-width="1.4"/>
+<text x="520.0" y="383.0" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="600" fill="#141413" text-anchor="middle">Paper + audit</text>
+<text x="520.0" y="401.0" font-family="Helvetica, Arial, sans-serif" font-size="10" font-weight="400" fill="#726F68" text-anchor="middle">captions cite manifests</text>
+<text x="500" y="470" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#726F68" text-anchor="middle">Integrity: raw results never edited · intervals never invented · failures never hidden</text>
+</svg>

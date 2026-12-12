@@ -1,0 +1,49 @@
+{
+  "figure": "fig01_architecture",
+  "generated_utc": "2026-12-12T14:53:11Z",
+  "script": "fig01_architecture.py",
+  "script_sha256": "3b5550352f9603efaba8a11e8c84ee349b89aa7f8e272c31bc6177b06c0665f4",
+  "sources": [
+    {
+      "path": "src/block_manager.cpp",
+      "sha256": "751274d96fc9ae4bb43d6cb0cdf067adeaaba12fff21fbbead1256f3abbae1ec",
+      "bytes": 21026
+    },
+    {
+      "path": "src/cost_model.cpp",
+      "sha256": "551c3af9f4e5e62bb78b582326b91f5215e56f57c83417105f35005015d50bb2",
+      "bytes": 8705
+    },
+    {
+      "path": "src/capi.cpp",
+      "sha256": "95488a1b5b09bd8782e49c03f0b5e85b4f450cadc92e5e88c39f167e3466c2e9",
+      "bytes": 10752
+    },
+    {
+      "path": "python/mosaic_driver.py",
+      "sha256": "b1585cb6687cb9d2763658e8564bb6caec02b7444131a3a74f4b0566e171a73d",
+      "bytes": 24201
+    },
+    {
+      "path": "vendor/torchless/kernels/q8_gemv.c",
+      "sha256": "ef631c16e99715890854deb855a17c1099310264b8019cc3ca7442cb0d7aaf5c",
+      "bytes": 55610
+    },
+    {
+      "path": "research/figures/scripts/mosaicfig/svg3.py",
+      "sha256": "26c594a22b664f95dc61036542d0c18b93e3d667015aacd21c2c2485c229a9fe",
+      "bytes": 7741
+    }
+  ],
+  "exports": {
+    "pdf": "research/figures/final/pdf/fig01_architecture.pdf",
+    "svg": "research/figures/final/svg/fig01_architecture.svg",
+    "png": "research/figures/final/png/fig01_architecture.png"
+  },
+  "png_dpi": 600,
+  "viewBox": "0 0 1000 640",
+  "renderer": "hand-authored SVG (mosaicfig/svg3.py, blog-reference style) -> CairoSVG; inline text attributes only",
+  "data_availability": "DIAGRAM (source inspection; no experimental data)",
+  "caption": "See research/figures/fig01_caption.md",
+  "naming_note": "Reference style uses LZ4 naming; MOSAIC implementation codecs are zlib/FP16/INT8 and tier state is DROPPED (drop-for-recompute) - labels use implementation truth."
+}

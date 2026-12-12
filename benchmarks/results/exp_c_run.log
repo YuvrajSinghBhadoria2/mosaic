@@ -1,0 +1,120 @@
+C len=128+64 rep0 budget=1.0 static_ssd     wall=4.01s
+C len=128+64 rep0 budget=1.0 adaptive       wall=2.54s
+C len=128+64 rep0 budget=1.0 static_int8    wall=3.13s
+C len=128+64 rep0 budget=1.0 ram_only       wall=2.44s
+C len=128+64 rep0 budget=0.5 adaptive       wall=3.09s
+C len=128+64 rep0 budget=0.5 ram_only       wall=2.68s
+C len=128+64 rep0 budget=0.5 static_int8    wall=2.92s
+C len=128+64 rep0 budget=0.5 static_ssd     wall=3.60s
+C len=128+64 rep1 budget=1.0 adaptive       wall=2.51s
+C len=128+64 rep1 budget=1.0 static_int8    wall=3.90s
+C len=128+64 rep1 budget=1.0 static_ssd     wall=5.92s
+C len=128+64 rep1 budget=1.0 ram_only       wall=2.48s
+C len=128+64 rep1 budget=0.5 ram_only       wall=2.46s
+C len=128+64 rep1 budget=0.5 static_int8    wall=2.96s
+C len=128+64 rep1 budget=0.5 adaptive       wall=2.47s
+C len=128+64 rep1 budget=0.5 static_ssd     wall=3.76s
+C len=128+64 rep2 budget=1.0 static_int8    wall=2.95s
+C len=128+64 rep2 budget=1.0 adaptive       wall=2.42s
+C len=128+64 rep2 budget=1.0 static_ssd     wall=3.62s
+C len=128+64 rep2 budget=1.0 ram_only       wall=2.33s
+C len=128+64 rep2 budget=0.5 adaptive       wall=3.47s
+C len=128+64 rep2 budget=0.5 ram_only       wall=2.76s
+C len=128+64 rep2 budget=0.5 static_int8    wall=3.79s
+C len=128+64 rep2 budget=0.5 static_ssd     wall=4.79s
+C len=128+64 rep3 budget=1.0 adaptive       wall=3.18s
+C len=128+64 rep3 budget=1.0 static_ssd     wall=3.75s
+C len=128+64 rep3 budget=1.0 ram_only       wall=2.44s
+C len=128+64 rep3 budget=1.0 static_int8    wall=2.97s
+C len=128+64 rep3 budget=0.5 static_ssd     wall=3.61s
+C len=128+64 rep3 budget=0.5 ram_only       wall=2.26s
+C len=128+64 rep3 budget=0.5 adaptive       wall=2.42s
+C len=128+64 rep3 budget=0.5 static_int8    wall=3.19s
+C len=128+64 rep4 budget=1.0 static_ssd     wall=3.87s
+C len=128+64 rep4 budget=1.0 ram_only       wall=2.41s
+C len=128+64 rep4 budget=1.0 adaptive       wall=2.52s
+C len=128+64 rep4 budget=1.0 static_int8    wall=4.04s
+C len=128+64 rep4 budget=0.5 ram_only       wall=4.03s
+C len=128+64 rep4 budget=0.5 static_int8    wall=3.08s
+C len=128+64 rep4 budget=0.5 adaptive       wall=2.63s
+C len=128+64 rep4 budget=0.5 static_ssd     wall=4.10s
+wrote benchmarks/results/exp_C_128_20261212_192155.csv
+  adaptive           median_wall=2.528s logit_maxdiff=0.00e+00 full_argmax=True
+  ram_only           median_wall=2.450s logit_maxdiff=0.00e+00 full_argmax=True
+  static_int8        median_wall=3.110s logit_maxdiff=1.06e+00 full_argmax=True
+  static_ssd         median_wall=3.812s logit_maxdiff=0.00e+00 full_argmax=True
+C len=512+128 rep0 budget=1.0 static_int8    wall=24.00s
+C len=512+128 rep0 budget=1.0 ram_only       wall=13.52s
+C len=512+128 rep0 budget=1.0 static_ssd     wall=34.37s
+C len=512+128 rep0 budget=1.0 adaptive       wall=11.85s
+C len=512+128 rep0 budget=0.5 ram_only       wall=10.09s
+C len=512+128 rep0 budget=0.5 static_ssd     wall=32.22s
+C len=512+128 rep0 budget=0.5 adaptive       wall=14.60s
+C len=512+128 rep0 budget=0.5 static_int8    wall=17.50s
+C len=512+128 rep1 budget=1.0 static_int8    wall=14.80s
+C len=512+128 rep1 budget=1.0 ram_only       wall=9.27s
+C len=512+128 rep1 budget=1.0 static_ssd     wall=24.90s
+C len=512+128 rep1 budget=1.0 adaptive       wall=8.91s
+C len=512+128 rep1 budget=0.5 adaptive       wall=12.44s
+C len=512+128 rep1 budget=0.5 static_ssd     wall=22.55s
+C len=512+128 rep1 budget=0.5 static_int8    wall=15.32s
+C len=512+128 rep1 budget=0.5 ram_only       wall=8.39s
+C len=512+128 rep2 budget=1.0 adaptive       wall=9.09s
+C len=512+128 rep2 budget=1.0 static_int8    wall=13.96s
+C len=512+128 rep2 budget=1.0 static_ssd     wall=26.87s
+C len=512+128 rep2 budget=1.0 ram_only       wall=9.33s
+C len=512+128 rep2 budget=0.5 ram_only       wall=10.80s
+C len=512+128 rep2 budget=0.5 static_ssd     wall=28.83s
+C len=512+128 rep2 budget=0.5 static_int8    wall=16.55s
+C len=512+128 rep2 budget=0.5 adaptive       wall=13.28s
+C len=512+128 rep3 budget=1.0 static_ssd     wall=26.24s
+C len=512+128 rep3 budget=1.0 adaptive       wall=15.49s
+C len=512+128 rep3 budget=1.0 static_int8    wall=20.85s
+C len=512+128 rep3 budget=1.0 ram_only       wall=11.12s
+C len=512+128 rep3 budget=0.5 ram_only       wall=10.65s
+C len=512+128 rep3 budget=0.5 adaptive       wall=17.53s
+C len=512+128 rep3 budget=0.5 static_int8    wall=19.18s
+C len=512+128 rep3 budget=0.5 static_ssd     wall=27.31s
+C len=512+128 rep4 budget=1.0 static_ssd     wall=27.73s
+C len=512+128 rep4 budget=1.0 adaptive       wall=11.65s
+C len=512+128 rep4 budget=1.0 static_int8    wall=21.19s
+C len=512+128 rep4 budget=1.0 ram_only       wall=9.46s
+C len=512+128 rep4 budget=0.5 static_int8    wall=18.20s
+C len=512+128 rep4 budget=0.5 static_ssd     wall=29.26s
+C len=512+128 rep4 budget=0.5 adaptive       wall=16.56s
+C len=512+128 rep4 budget=0.5 ram_only       wall=10.28s
+wrote benchmarks/results/exp_C_512_20261212_193431.csv
+  adaptive           median_wall=12.861s logit_maxdiff=0.00e+00 full_argmax=True
+  ram_only           median_wall=10.184s logit_maxdiff=0.00e+00 full_argmax=True
+  static_int8        median_wall=17.851s logit_maxdiff=1.93e+01 full_argmax=False
+  static_ssd         median_wall=27.521s logit_maxdiff=0.00e+00 full_argmax=True
+C len=2048+128 rep0 budget=1.0 ram_only       wall=98.23s
+C len=2048+128 rep0 budget=1.0 static_ssd     wall=286.01s
+C len=2048+128 rep0 budget=1.0 adaptive       wall=67.30s
+C len=2048+128 rep0 budget=1.0 static_int8    wall=127.57s
+C len=2048+128 rep0 budget=0.5 static_ssd     wall=231.08s
+C len=2048+128 rep0 budget=0.5 static_int8    wall=189.87s
+C len=2048+128 rep0 budget=0.5 adaptive       wall=150.66s
+C len=2048+128 rep0 budget=0.5 ram_only       wall=106.09s
+C len=2048+128 rep1 budget=1.0 ram_only       wall=95.43s
+C len=2048+128 rep1 budget=1.0 static_int8    wall=180.43s
+C len=2048+128 rep1 budget=1.0 static_ssd     wall=258.51s
+C len=2048+128 rep1 budget=1.0 adaptive       wall=59.69s
+C len=2048+128 rep1 budget=0.5 adaptive       wall=156.15s
+C len=2048+128 rep1 budget=0.5 static_ssd     wall=289.21s
+C len=2048+128 rep1 budget=0.5 static_int8    wall=172.04s
+C len=2048+128 rep1 budget=0.5 ram_only       wall=94.64s
+C len=2048+128 rep2 budget=1.0 ram_only       wall=92.08s
+C len=2048+128 rep2 budget=1.0 static_int8    wall=212.54s
+C len=2048+128 rep2 budget=1.0 adaptive       wall=103.02s
+C len=2048+128 rep2 budget=1.0 static_ssd     wall=247.54s
+C len=2048+128 rep2 budget=0.5 ram_only       wall=81.34s
+C len=2048+128 rep2 budget=0.5 static_int8    wall=211.44s
+C len=2048+128 rep2 budget=0.5 static_ssd     wall=302.90s
+C len=2048+128 rep2 budget=0.5 adaptive       wall=142.34s
+wrote benchmarks/results/exp_C_2048_20261212_204258.csv
+  adaptive           median_wall=122.682s logit_maxdiff=0.00e+00 full_argmax=True
+  ram_only           median_wall=95.031s logit_maxdiff=0.00e+00 full_argmax=True
+  static_int8        median_wall=185.146s logit_maxdiff=1.76e+00 full_argmax=True
+  static_ssd         median_wall=272.256s logit_maxdiff=0.00e+00 full_argmax=True
+done

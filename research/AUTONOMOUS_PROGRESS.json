@@ -1,0 +1,46 @@
+{
+  "phase": "COMPLETE",
+  "queue": {
+    "shell_pid": 16301,
+    "current": "exp_h2 --trace low (running)",
+    "next": "exp_h2 --trace shift (queued)"
+  },
+  "criteria": {
+    "C1": "PASS (formal, n=5 caveat)",
+    "C2": "FAIL (1.233x ample)",
+    "C3": "PASS",
+    "C4": "PARTIAL (compute pass, p95 unrecorded)",
+    "C5": "PASS",
+    "C6": "PASS",
+    "C7": "FAIL (argmax 94.5% <98%)",
+    "C8": "FAIL (MAPE/bias subcriteria)",
+    "C9": "NOT_TESTED",
+    "C10": "PASS (0.753x N2 tight)"
+  },
+  "experiments": {
+    "A": "DONE",
+    "B": "DONE",
+    "C": "DONE (deviations logged)",
+    "D": "PARTIAL",
+    "E": "DONE",
+    "F": "DONE",
+    "G": "DONE (G2 rerun L<=2048)",
+    "H": "DONE (reduced v1/v2 + H2 low/shift)",
+    "I": "DONE (corrected rerun2)",
+    "J": "DONE_FAIL"
+  },
+  "visualization": {
+    "wave1": "DONE",
+    "minimalist_data_figs": "DONE (fig02-07 inspected; fig04B points; direct labels)",
+    "wave2": "DONE for A/B/C (fig08); I/G2 panels pending fig update"
+  },
+  "engineering": {
+    "tests": "68/68 x3 verified",
+    "tsan": "DONE 68/68 no reports",
+    "fresh_build": "DONE (audit)"
+  },
+  "paper": "COMPLETE draft + PDF (17 sections incl refs/appendix headings)",
+  "git": "not a repository (no commits possible)",
+  "independent_audit": "PARTIAL PASS round1 -> 7 PASS/1 PARTIAL/0 FAIL round2 (residual fixed)",
+  "verdict": "RESEARCH COMPLETE - PUBLICATION READINESS NOT ESTABLISHED"
+}

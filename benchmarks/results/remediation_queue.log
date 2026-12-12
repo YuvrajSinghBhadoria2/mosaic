@@ -1,0 +1,12 @@
++benchmarks/run_remediation_queue.sh:3> cd '/Users/apple/llm inferene cpu'
++benchmarks/run_remediation_queue.sh:4> python3 -u benchmarks/exp_j_mape.py
++benchmarks/run_remediation_queue.sh:5> python3 -u benchmarks/exp_e_ssd.py
++benchmarks/run_remediation_queue.sh:6> python3 -u benchmarks/exp_g2.py
++benchmarks/run_remediation_queue.sh:7> python3 -u benchmarks/exp_abc.py --exp B --reps 5
++benchmarks/run_remediation_queue.sh:8> python3 -u benchmarks/exp_abc.py --exp A --reps 5
++benchmarks/run_remediation_queue.sh:9> python3 -u benchmarks/exp_i_conc.py --reps 5
++benchmarks/run_remediation_queue.sh:10> python3 -u benchmarks/exp_abc.py --exp C --reps 5
++benchmarks/run_remediation_queue.sh:11> python3 -u benchmarks/exp_h2.py --trace low --reps 5
++benchmarks/run_remediation_queue.sh:12> python3 -u benchmarks/exp_h2.py --trace shift --reps 5
++benchmarks/run_remediation_queue.sh:13> echo QUEUE_DONE
+QUEUE_DONE

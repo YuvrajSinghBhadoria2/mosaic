@@ -1,0 +1,91 @@
+I N=1 budget=1.0 adaptive     rep0 makespan=0.16s
+I N=1 budget=1.0 ram_only     rep0 makespan=0.14s
+I N=1 budget=1.0 static_ssd   rep0 makespan=0.14s
+I N=1 budget=0.5 adaptive     rep0 makespan=0.15s
+I N=1 budget=0.5 static_ssd   rep0 makespan=0.13s
+I N=2 budget=1.0 adaptive     rep0 makespan=2.88s
+I N=2 budget=1.0 static_ssd   rep0 makespan=7.14s
+I N=2 budget=1.0 ram_only     rep0 makespan=3.20s
+I N=2 budget=0.5 adaptive     rep0 makespan=5.81s
+I N=2 budget=0.5 static_ssd   rep0 makespan=7.42s
+I N=4 budget=1.0 static_ssd   rep0 makespan=14.87s
+I N=4 budget=1.0 adaptive     rep0 makespan=6.21s
+I N=4 budget=1.0 ram_only     rep0 makespan=6.70s
+I N=4 budget=0.5 adaptive     rep0 makespan=9.27s
+I N=4 budget=0.5 static_ssd   rep0 makespan=14.92s
+I N=1 budget=1.0 ram_only     rep1 makespan=0.18s
+I N=1 budget=1.0 adaptive     rep1 makespan=0.17s
+I N=1 budget=1.0 static_ssd   rep1 makespan=0.15s
+I N=1 budget=0.5 adaptive     rep1 makespan=0.18s
+I N=1 budget=0.5 static_ssd   rep1 makespan=0.18s
+I N=2 budget=1.0 ram_only     rep1 makespan=3.13s
+I N=2 budget=1.0 static_ssd   rep1 makespan=7.80s
+I N=2 budget=1.0 adaptive     rep1 makespan=3.12s
+I N=2 budget=0.5 adaptive     rep1 makespan=6.33s
+I N=2 budget=0.5 static_ssd   rep1 makespan=8.30s
+I N=4 budget=1.0 static_ssd   rep1 makespan=16.99s
+I N=4 budget=1.0 ram_only     rep1 makespan=9.75s
+I N=4 budget=1.0 adaptive     rep1 makespan=7.83s
+I N=4 budget=0.5 static_ssd   rep1 makespan=17.61s
+I N=4 budget=0.5 adaptive     rep1 makespan=10.88s
+I N=1 budget=1.0 adaptive     rep2 makespan=0.17s
+I N=1 budget=1.0 ram_only     rep2 makespan=0.16s
+I N=1 budget=1.0 static_ssd   rep2 makespan=0.21s
+I N=1 budget=0.5 adaptive     rep2 makespan=0.16s
+I N=1 budget=0.5 static_ssd   rep2 makespan=0.15s
+I N=2 budget=1.0 ram_only     rep2 makespan=3.22s
+I N=2 budget=1.0 adaptive     rep2 makespan=3.20s
+I N=2 budget=1.0 static_ssd   rep2 makespan=8.65s
+I N=2 budget=0.5 adaptive     rep2 makespan=6.61s
+I N=2 budget=0.5 static_ssd   rep2 makespan=9.70s
+I N=4 budget=1.0 adaptive     rep2 makespan=7.73s
+I N=4 budget=1.0 static_ssd   rep2 makespan=16.10s
+I N=4 budget=1.0 ram_only     rep2 makespan=6.70s
+I N=4 budget=0.5 static_ssd   rep2 makespan=18.46s
+I N=4 budget=0.5 adaptive     rep2 makespan=9.17s
+I N=1 budget=1.0 adaptive     rep3 makespan=0.20s
+I N=1 budget=1.0 ram_only     rep3 makespan=0.16s
+I N=1 budget=1.0 static_ssd   rep3 makespan=0.16s
+I N=1 budget=0.5 adaptive     rep3 makespan=0.16s
+I N=1 budget=0.5 static_ssd   rep3 makespan=0.20s
+I N=2 budget=1.0 adaptive     rep3 makespan=3.85s
+I N=2 budget=1.0 static_ssd   rep3 makespan=8.27s
+I N=2 budget=1.0 ram_only     rep3 makespan=3.22s
+I N=2 budget=0.5 adaptive     rep3 makespan=6.79s
+I N=2 budget=0.5 static_ssd   rep3 makespan=8.07s
+I N=4 budget=1.0 adaptive     rep3 makespan=8.19s
+I N=4 budget=1.0 ram_only     rep3 makespan=7.94s
+I N=4 budget=1.0 static_ssd   rep3 makespan=17.57s
+I N=4 budget=0.5 static_ssd   rep3 makespan=17.03s
+I N=4 budget=0.5 adaptive     rep3 makespan=11.10s
+I N=1 budget=1.0 ram_only     rep4 makespan=0.16s
+I N=1 budget=1.0 static_ssd   rep4 makespan=0.18s
+I N=1 budget=1.0 adaptive     rep4 makespan=0.17s
+I N=1 budget=0.5 adaptive     rep4 makespan=0.16s
+I N=1 budget=0.5 static_ssd   rep4 makespan=0.16s
+I N=2 budget=1.0 ram_only     rep4 makespan=3.28s
+I N=2 budget=1.0 static_ssd   rep4 makespan=7.37s
+I N=2 budget=1.0 adaptive     rep4 makespan=3.13s
+I N=2 budget=0.5 adaptive     rep4 makespan=6.13s
+I N=2 budget=0.5 static_ssd   rep4 makespan=8.21s
+I N=4 budget=1.0 static_ssd   rep4 makespan=16.25s
+I N=4 budget=1.0 adaptive     rep4 makespan=7.04s
+I N=4 budget=1.0 ram_only     rep4 makespan=6.07s
+I N=4 budget=0.5 adaptive     rep4 makespan=9.01s
+I N=4 budget=0.5 static_ssd   rep4 makespan=14.70s
+wrote benchmarks/results/exp_i_20261212_220809.csv
+  N1_b1.0_adaptive: 0.167s (n=5)
+  N1_b1.0_static_ssd: 0.165s (n=5)
+  N1_b1.0_ram_only: 0.162s (n=5)
+  N1_b0.5_adaptive: 0.163s (n=5)
+  N1_b0.5_static_ssd: 0.160s (n=5)
+  N2_b1.0_adaptive: 3.130s (n=5)
+  N2_b1.0_static_ssd: 7.803s (n=5)
+  N2_b1.0_ram_only: 3.217s (n=5)
+  N2_b0.5_adaptive: 6.327s (n=5)
+  N2_b0.5_static_ssd: 8.207s (n=5)
+  N4_b1.0_adaptive: 7.725s (n=5)
+  N4_b1.0_static_ssd: 16.251s (n=5)
+  N4_b1.0_ram_only: 6.702s (n=5)
+  N4_b0.5_adaptive: 9.271s (n=5)
+  N4_b0.5_static_ssd: 17.026s (n=5)

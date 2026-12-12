@@ -1,0 +1,53 @@
+prompt token counts: [1112, 968]
+trace (shift): [1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 0.35, 0.35, 0.35, 0.35, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0]
+references computed: {0: [68, 88, 6643, 216, 88, 4877, 271, 100, 95, 412, 89, 216, 33, 32, 32, 21, 216, 156, 239, 6485, 94, 216, 156, 239, 6485, 94, 216, 156, 239, 6485, 94, 216, 156, 239, 6485, 94, 216, 156, 239, 6485, 94, 216, 156, 239, 6485, 94, 216, 156, 239, 6485, 94, 216, 156, 239, 6485, 94, 216, 156, 239, 6485, 94, 216, 156, 239, 6485, 94, 216, 156, 239, 6485, 94, 216, 156, 239, 6485, 94, 216, 156, 239, 6485, 94, 216, 156, 239, 6485, 94, 216, 156, 239, 6485, 94, 216, 156, 239, 6485, 94, 216, 156, 239, 6485, 94, 216, 156, 239, 6485, 94, 216, 156, 239, 6485, 94, 216, 156, 239, 6485, 94, 216, 156, 239, 6485, 94, 216, 156, 239, 6485, 94, 216, 156], 1: [64, 88, 95, 252, 100, 216, 33, 216, 33, 216, 33, 216, 33, 216, 33, 216, 33, 216, 33, 216, 33, 216, 33, 216, 33, 216, 33, 216, 33, 216, 33, 216, 33, 216, 33, 216, 33, 216, 33, 216, 33, 216, 33, 216, 33, 216, 33, 216, 33, 216, 33, 216, 33, 216, 33, 216, 33, 216, 33, 216, 33, 216, 33, 216, 33, 216, 33, 216, 33, 216, 33, 216, 33, 216, 33, 216, 33, 216, 33, 216, 33, 216, 33, 216, 33, 216, 33, 216, 33, 216, 33, 216, 33, 216, 33, 216, 33, 216, 33, 216, 33, 216, 33, 216, 33, 216, 33, 216, 33, 216, 33, 216, 33, 216, 33, 216, 33, 216, 33, 216, 33, 216, 33, 216, 33, 216, 33, 216]}
+rep0 shift adaptive       excl=13.479s match=128+128/256 ssd_r=184.0MB
+rep0 shift static_int8    excl=12.330s match=128+128/256 ssd_r=0.0MB
+rep0 shift ram_only       excl=9.089s match=128+128/256 ssd_r=0.0MB
+rep0 shift static_ssd     excl=19.413s match=128+128/256 ssd_r=712.6MB
+rep1 shift static_int8    excl=12.468s match=128+128/256 ssd_r=0.0MB
+rep1 shift static_ssd     excl=18.587s match=128+128/256 ssd_r=712.6MB
+rep1 shift adaptive       excl=14.078s match=128+128/256 ssd_r=185.6MB
+rep1 shift ram_only       excl=11.723s match=128+128/256 ssd_r=0.0MB
+rep2 shift ram_only       excl=12.285s match=128+128/256 ssd_r=0.0MB
+rep2 shift static_ssd     excl=16.892s match=128+128/256 ssd_r=712.6MB
+rep2 shift static_int8    excl=12.402s match=128+128/256 ssd_r=0.0MB
+rep2 shift adaptive       excl=11.482s match=128+128/256 ssd_r=193.0MB
+rep3 shift adaptive       excl=12.424s match=128+128/256 ssd_r=189.0MB
+rep3 shift static_ssd     excl=18.169s match=128+128/256 ssd_r=712.6MB
+rep3 shift static_int8    excl=12.407s match=128+128/256 ssd_r=0.0MB
+rep3 shift ram_only       excl=12.439s match=128+128/256 ssd_r=0.0MB
+rep4 shift static_int8    excl=14.300s match=128+128/256 ssd_r=0.0MB
+rep4 shift static_ssd     excl=20.497s match=128+128/256 ssd_r=712.6MB
+rep4 shift ram_only       excl=9.106s match=128+128/256 ssd_r=0.0MB
+rep4 shift adaptive       excl=11.286s match=128+128/256 ssd_r=175.5MB
+{
+ "adaptive": {
+  "n": 5,
+  "median_makespan_excl_prefill_s": 12.423795461072586,
+  "min": 11.285923223942518,
+  "max": 14.07798083301168,
+  "all_match_full": true
+ },
+ "static_ssd": {
+  "n": 5,
+  "median_makespan_excl_prefill_s": 18.58713933895342,
+  "min": 16.891768988920376,
+  "max": 20.49748225393705,
+  "all_match_full": true
+ },
+ "static_int8": {
+  "n": 5,
+  "median_makespan_excl_prefill_s": 12.407054488896392,
+  "min": 12.329964051023126,
+  "max": 14.300486591993831,
+  "all_match_full": true
+ },
+ "ram_only": {
+  "n": 5,
+  "median_makespan_excl_prefill_s": 11.72277270106133,
+  "min": 9.088847828912549,
+  "max": 12.438796457019635,
+  "all_match_full": true
+ }
+}

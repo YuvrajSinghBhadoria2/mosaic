@@ -1,0 +1,43 @@
+argmax_match,kv_maxdiff_vs_snapshot,logit_maxdiff_vs_ram,method,note,prefix_len,restore_s_median
+True,,0.0,ssd_warm,,64,0.012543167918920517
+True,,0.0,ssd_direct,,64,0.010456081945449114
+True,,0.0,ssd_zlib,,64,0.026691457023844123
+True,,0.3630027770996094,int8_ram,,64,0.001978049986064434
+True,,0.3278522491455078,fp16_ram,,64,0.003993300022557378
+True,,0.0,zlib_ram,,64,0.017418797011487186
+True,0.07694411277770996,-1.0,recompute,logit_maxdiff_vs_ram=-1 sentinel (not measured in G2); kv_maxdiff is the measured recompute-vs-snapshot KV difference,64,0.6802145519759506
+True,,0.0,ssd_warm,,128,0.018582017975859344
+True,,0.0,ssd_direct,,128,0.021977778989821672
+True,,0.0,ssd_zlib,,128,0.05190826207399368
+False,,0.33100128173828125,int8_ram,,128,0.004322294960729778
+False,,0.5617995262145996,fp16_ram,,128,0.0071007199585437775
+True,,0.0,zlib_ram,,128,0.0359460610197857
+True,0.34178638458251953,-1.0,recompute,logit_maxdiff_vs_ram=-1 sentinel (not measured in G2); kv_maxdiff is the measured recompute-vs-snapshot KV difference,128,1.3408199630212039
+True,,0.0,ssd_warm,,256,0.033784847939386964
+True,,0.0,ssd_direct,,256,0.03644866601098329
+True,,0.0,ssd_zlib,,256,0.10039382998365909
+True,,0.5203266143798828,int8_ram,,256,0.007951475912705064
+True,,0.4683561325073242,fp16_ram,,256,0.013715264038182795
+True,,0.0,zlib_ram,,256,0.07159664190839976
+True,0.34178638458251953,-1.0,recompute,logit_maxdiff_vs_ram=-1 sentinel (not measured in G2); kv_maxdiff is the measured recompute-vs-snapshot KV difference,256,3.079823445994407
+True,,0.0,ssd_warm,,512,0.07748706603888422
+True,,0.0,ssd_direct,,512,0.07420929602812976
+True,,0.0,ssd_zlib,,512,0.21442612900864333
+True,,1.1378283500671387,int8_ram,,512,0.01889003103133291
+True,,0.6193232536315918,fp16_ram,,512,0.031075904960744083
+True,,0.0,zlib_ram,,512,0.14620329602621496
+True,0.34178638458251953,-1.0,recompute,logit_maxdiff_vs_ram=-1 sentinel (not measured in G2); kv_maxdiff is the measured recompute-vs-snapshot KV difference,512,8.51014387095347
+True,,0.0,ssd_warm,,1024,0.18864477903116494
+True,,0.0,ssd_direct,,1024,0.18924846104346216
+True,,0.0,ssd_zlib,,1024,1.012099809013307
+True,,0.3681631088256836,int8_ram,,1024,0.04273509292397648
+True,,0.4297475814819336,fp16_ram,,1024,0.07991627894807607
+True,,0.0,zlib_ram,,1024,0.3763962449738756
+True,0.5438361167907715,-1.0,recompute,logit_maxdiff_vs_ram=-1 sentinel (not measured in G2); kv_maxdiff is the measured recompute-vs-snapshot KV difference,1024,19.915495726978406
+True,,0.0,ssd_warm,,2048,0.322905279987026
+True,,0.0,ssd_direct,,2048,0.37516397947911173
+True,,0.0,ssd_zlib,,2048,0.8379635455203243
+True,,0.6418781280517578,int8_ram,,2048,0.07130579854128882
+True,,0.6216745376586914,fp16_ram,,2048,0.14832756301620975
+True,,0.0,zlib_ram,,2048,0.5364501429721713
+True,0.5438361167907715,-1.0,recompute,logit_maxdiff_vs_ram=-1 sentinel (not measured in G2); kv_maxdiff is the measured recompute-vs-snapshot KV difference,2048,61.34585254295962

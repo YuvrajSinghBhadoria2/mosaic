@@ -1,0 +1,64 @@
+{
+  "per_cell": {
+    "N1_b1.0_adaptive": {
+      "n": 5,
+      "median_makespan_s": 0.1668966970173642
+    },
+    "N1_b1.0_static_ssd": {
+      "n": 5,
+      "median_makespan_s": 0.16473641199991107
+    },
+    "N1_b1.0_ram_only": {
+      "n": 5,
+      "median_makespan_s": 0.16154334601014853
+    },
+    "N1_b0.5_adaptive": {
+      "n": 5,
+      "median_makespan_s": 0.16264953499194235
+    },
+    "N1_b0.5_static_ssd": {
+      "n": 5,
+      "median_makespan_s": 0.16026646201498806
+    },
+    "N2_b1.0_adaptive": {
+      "n": 5,
+      "median_makespan_s": 3.1300475919852033
+    },
+    "N2_b1.0_static_ssd": {
+      "n": 5,
+      "median_makespan_s": 7.802603856078349
+    },
+    "N2_b1.0_ram_only": {
+      "n": 5,
+      "median_makespan_s": 3.2166344770230353
+    },
+    "N2_b0.5_adaptive": {
+      "n": 5,
+      "median_makespan_s": 6.326749947038479
+    },
+    "N2_b0.5_static_ssd": {
+      "n": 5,
+      "median_makespan_s": 8.20685683900956
+    },
+    "N4_b1.0_adaptive": {
+      "n": 5,
+      "median_makespan_s": 7.725450573954731
+    },
+    "N4_b1.0_static_ssd": {
+      "n": 5,
+      "median_makespan_s": 16.251305685029365
+    },
+    "N4_b1.0_ram_only": {
+      "n": 5,
+      "median_makespan_s": 6.701899113017134
+    },
+    "N4_b0.5_adaptive": {
+      "n": 5,
+      "median_makespan_s": 9.271370078087784
+    },
+    "N4_b0.5_static_ssd": {
+      "n": 5,
+      "median_makespan_s": 17.025768367922865
+    }
+  }
+}

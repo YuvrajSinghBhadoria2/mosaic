@@ -1,0 +1,43 @@
+{
+  "config": {
+    "reps": 5,
+    "deviation": "none",
+    "note": "4096+128 infeasible: exceeds ctx cap 4096 in this harness; script supports cap>=4224 externally"
+  },
+  "prompt_len": 128,
+  "gen_len": 64,
+  "per_policy": {
+    "adaptive": {
+      "n": 10,
+      "median_wall_s": 2.5279181439545937,
+      "min_wall_s": 2.4168426239630207,
+      "max_wall_s": 3.470594192040153,
+      "median_logit_maxdiff": 0.0,
+      "full_argmax_all": true
+    },
+    "ram_only": {
+      "n": 10,
+      "median_wall_s": 2.4495066505041905,
+      "min_wall_s": 2.264605453936383,
+      "max_wall_s": 4.0329736130079255,
+      "median_logit_maxdiff": 0.0,
+      "full_argmax_all": true
+    },
+    "static_int8": {
+      "n": 10,
+      "median_wall_s": 3.1095928849535994,
+      "min_wall_s": 2.9189153489423916,
+      "max_wall_s": 4.039459635969251,
+      "median_logit_maxdiff": 1.0627493858337402,
+      "full_argmax_all": true
+    },
+    "static_ssd": {
+      "n": 10,
+      "median_wall_s": 3.8117588735185564,
+      "min_wall_s": 3.597792387008667,
+      "max_wall_s": 5.924688771017827,
+      "median_logit_maxdiff": 0.0,
+      "full_argmax_all": true
+    }
+  }
+}

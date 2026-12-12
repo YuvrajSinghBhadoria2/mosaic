@@ -1,0 +1,44 @@
+capture tokens: 2049
+L=64 ssd_warm     restore=0.0125s logitdiff=0.00e+00 argmax_ok=True
+L=64 ssd_direct   restore=0.0105s logitdiff=0.00e+00 argmax_ok=True
+L=64 ssd_zlib     restore=0.0267s logitdiff=0.00e+00 argmax_ok=True
+L=64 int8_ram     restore=0.0020s logitdiff=3.63e-01 argmax_ok=True
+L=64 fp16_ram     restore=0.0040s logitdiff=3.28e-01 argmax_ok=True
+L=64 zlib_ram     restore=0.0174s logitdiff=0.00e+00 argmax_ok=True
+L=64 recompute    replay=0.6802s
+L=128 ssd_warm     restore=0.0186s logitdiff=0.00e+00 argmax_ok=True
+L=128 ssd_direct   restore=0.0220s logitdiff=0.00e+00 argmax_ok=True
+L=128 ssd_zlib     restore=0.0519s logitdiff=0.00e+00 argmax_ok=True
+L=128 int8_ram     restore=0.0043s logitdiff=3.31e-01 argmax_ok=False
+L=128 fp16_ram     restore=0.0071s logitdiff=5.62e-01 argmax_ok=False
+L=128 zlib_ram     restore=0.0359s logitdiff=0.00e+00 argmax_ok=True
+L=128 recompute    replay=1.3408s
+L=256 ssd_warm     restore=0.0338s logitdiff=0.00e+00 argmax_ok=True
+L=256 ssd_direct   restore=0.0364s logitdiff=0.00e+00 argmax_ok=True
+L=256 ssd_zlib     restore=0.1004s logitdiff=0.00e+00 argmax_ok=True
+L=256 int8_ram     restore=0.0080s logitdiff=5.20e-01 argmax_ok=True
+L=256 fp16_ram     restore=0.0137s logitdiff=4.68e-01 argmax_ok=True
+L=256 zlib_ram     restore=0.0716s logitdiff=0.00e+00 argmax_ok=True
+L=256 recompute    replay=3.0798s
+L=512 ssd_warm     restore=0.0775s logitdiff=0.00e+00 argmax_ok=True
+L=512 ssd_direct   restore=0.0742s logitdiff=0.00e+00 argmax_ok=True
+L=512 ssd_zlib     restore=0.2144s logitdiff=0.00e+00 argmax_ok=True
+L=512 int8_ram     restore=0.0189s logitdiff=1.14e+00 argmax_ok=True
+L=512 fp16_ram     restore=0.0311s logitdiff=6.19e-01 argmax_ok=True
+L=512 zlib_ram     restore=0.1462s logitdiff=0.00e+00 argmax_ok=True
+L=512 recompute    replay=8.5101s
+L=1024 ssd_warm     restore=0.1886s logitdiff=0.00e+00 argmax_ok=True
+L=1024 ssd_direct   restore=0.1892s logitdiff=0.00e+00 argmax_ok=True
+L=1024 ssd_zlib     restore=1.0121s logitdiff=0.00e+00 argmax_ok=True
+L=1024 int8_ram     restore=0.0427s logitdiff=3.68e-01 argmax_ok=True
+L=1024 fp16_ram     restore=0.0799s logitdiff=4.30e-01 argmax_ok=True
+L=1024 zlib_ram     restore=0.3764s logitdiff=0.00e+00 argmax_ok=True
+L=1024 recompute    replay=19.9155s
+L=2048 ssd_warm     restore=0.3229s logitdiff=0.00e+00 argmax_ok=True
+L=2048 ssd_direct   restore=0.3752s logitdiff=0.00e+00 argmax_ok=True
+L=2048 ssd_zlib     restore=0.8380s logitdiff=0.00e+00 argmax_ok=True
+L=2048 int8_ram     restore=0.0713s logitdiff=6.42e-01 argmax_ok=True
+L=2048 fp16_ram     restore=0.1483s logitdiff=6.22e-01 argmax_ok=True
+L=2048 zlib_ram     restore=0.5365s logitdiff=0.00e+00 argmax_ok=True
+L=2048 recompute    replay=61.3459s
+wrote benchmarks/results/exp_g2_20261212_213540.csv

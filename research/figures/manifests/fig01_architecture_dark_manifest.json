@@ -1,0 +1,86 @@
+{
+  "figure": "fig01_architecture_dark",
+  "generated_utc": "2026-12-12T14:53:18Z",
+  "script": "fig01_dark.py",
+  "script_sha256": "2b8a8d9cf08ba296275ee3ce2eba630fe6f8642a28f47a8070809921674e5d75",
+  "sources": [
+    {
+      "path": "research/figures/scripts/fig01_architecture.py",
+      "sha256": "3b5550352f9603efaba8a11e8c84ee349b89aa7f8e272c31bc6177b06c0665f4",
+      "bytes": 6349
+    },
+    {
+      "path": "research/figures/scripts/mosaicfig/svg2.py",
+      "sha256": "9b80976c32c14f8c42da7ef3d172bb65652d824a1fdb211d155b5327bd39cc97",
+      "bytes": 7517
+    }
+  ],
+  "exports": {
+    "pdf": "research/figures/final/pdf/fig01_architecture_dark.pdf",
+    "svg": "research/figures/final/svg/fig01_architecture_dark.svg",
+    "png": "research/figures/final/png/fig01_architecture_dark.png"
+  },
+  "png_dpi": 600,
+  "viewBox": "0 0 1000 640",
+  "renderer": "fig01_architecture.build() SVG + documented color mapping -> CairoSVG",
+  "color_map": [
+    [
+      "#FAF9F5",
+      "#171613"
+    ],
+    [
+      "#FFFFFF",
+      "#211F1B"
+    ],
+    [
+      "#141413",
+      "#FAF9F5"
+    ],
+    [
+      "#726F68",
+      "#A8A49A"
+    ],
+    [
+      "#5E5D59",
+      "#C9C5BB"
+    ],
+    [
+      "#64748B",
+      "#94A3B8"
+    ],
+    [
+      "#CFC6B4",
+      "#6B6558"
+    ],
+    [
+      "#B8AE9C",
+      "#57534A"
+    ],
+    [
+      "#6E6455",
+      "#A89C87"
+    ],
+    [
+      "#E8E5DC",
+      "#3A382F"
+    ],
+    [
+      "#D8D4C9",
+      "#45413A"
+    ],
+    [
+      "#EFEBE2",
+      "#211F1B"
+    ],
+    [
+      "#8A867E",
+      "#A8A49A"
+    ],
+    [
+      "#94A3B8",
+      "#57534A"
+    ]
+  ],
+  "data_availability": "DIAGRAM (source inspection; no experimental data)",
+  "alt_text": "Dark variant of Figure 1: same MOSAIC architecture diagram (decode band, controller ring, memory hierarchy tier containers with block grids) rendered on a dark navy canvas with light text."
+}

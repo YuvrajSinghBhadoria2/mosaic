@@ -1,0 +1,78 @@
+#pragma once
+#include "block_manager.hpp"
+#include <string>
+#include <vector>
+
+namespace mosaic {
+
+// Online-calibrated cost model. All costs in SECONDS (wall time).
+// Each action cost is an EMA of measured (seconds / byte) or (seconds/token)
+// rates; predictions = rate × size. Uncalibrated actions fall back to
+// conservative defaults (labelled via `calibrated` flags) — never zero-cost.
+struct CostModel {
+    // rates (seconds per byte unless noted), EMA alpha = 0.2
+    double ssd_read_s_per_byte = 2e-9;    // ~500 MB/s default prior
+    double ssd_write_s_per_byte = 2e-9;
+    double compress_s_per_byte = 5e-9;   // default prior (codec-dependent EMA below)
+    double decompress_s_per_byte = 5e-9;
+    double recompute_s_per_token = 1e-3; // default prior; driver calibrates via observe
+    double memcpy_s_per_byte = 1e-10;    // ~10 GB/s prior
+    bool calibrated_ssd_read = false, calibrated_ssd_write = false;
+    bool calibrated_compress = false, calibrated_decompress = false;
+    bool calibrated_recompute = false;
+    // prediction error tracking (relative error of last N observations)
+    double last_rel_err_ssd_read = 0, last_rel_err_recompute = 0;
+    uint64_t obs_ssd_read = 0, obs_decompress = 0, obs_recompute = 0;
+
+    void observe_ssd_read(uint64_t bytes, double seconds);
+    void observe_ssd_write(uint64_t bytes, double seconds);
+    void observe_compress(uint64_t bytes, double seconds);
+    void observe_decompress(uint64_t bytes, double seconds);
+    void observe_recompute(uint64_t tokens, double seconds);
+
+    double predict_ssd_read(size_t bytes) const { return ssd_read_s_per_byte * (double)bytes; }
+    double predict_ssd_write(size_t bytes) const { return ssd_write_s_per_byte * (double)bytes; }
+    double predict_compress(size_t bytes) const { return compress_s_per_byte * (double)bytes; }
+    double predict_decompress(size_t bytes) const { return decompress_s_per_byte * (double)bytes; }
+    double predict_recompute(uint64_t tokens) const { return recompute_s_per_token * (double)tokens; }
+    double predict_ram_copy(size_t bytes) const { return memcpy_s_per_byte * (double)bytes; }
+};
+
+struct DecisionRecord {
+    uint64_t seq = 0;
+    int layer = 0;
+    int block_idx = 0;
+    std::string action;          // retain_ram | compress_int8 | compress_fp16 | ssd | drop_recompute
+    double pred_cost_s = 0;      // predicted restore cost if demoted (or retain cost 0)
+    double alt_ram_s = 0, alt_ssd_s = 0, alt_decomp_s = 0, alt_recompute_s = 0;
+    size_t bytes_freed = 0;
+    std::string reason;
+};
+
+// Adaptive controller: when RAM is over budget, demote blocks with the
+// smallest predicted restore-cost increase per byte freed (greedy), subject
+// to: min-residency hysteresis, quality gate (lossy only if allowed),
+// recompute only when tokens retained. Executes moves via BlockManager and
+// returns/records decisions. Safe fallback when costs uncalibrated: SSD.
+class AdaptiveController {
+public:
+    AdaptiveController(BlockManager& mgr, CostModel& costs)
+        : mgr_(mgr), costs_(costs) {}
+    void set_min_residency_ticks(uint64_t t) { min_residency_ = t; }
+    void set_allow_lossy(bool v) { allow_lossy_ = v; }
+    // Ensure ram_used <= budget (as much as possible). Returns #demoted.
+    int enforce_budget();
+    const std::vector<DecisionRecord>& log() const { return log_; }
+    std::string log_csv() const;
+    // Per-sequence reuse EMA (ticks between switch-ins), used for ranking.
+    void note_sequence_access(uint64_t seq, uint64_t now_tick);
+
+private:
+    BlockManager& mgr_;
+    CostModel& costs_;
+    uint64_t min_residency_ = 4;
+    bool allow_lossy_ = false;
+    std::vector<DecisionRecord> log_;
+};
+
+} // namespace mosaic

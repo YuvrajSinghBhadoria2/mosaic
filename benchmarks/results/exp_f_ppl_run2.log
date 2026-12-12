@@ -1,0 +1,11 @@
+tokenized 2271 ids (skipped 15 out-of-vocab paragraphs)
+dataset sha256=81300b79e8a8d65ac530a97578417d06137e3bbc90622a10a65e5036183d2500 tokens_total=2271 eval2048 sha=7399bf8fdc77ceb3...
+ram    PPL=645.0343 argmax_vs_truth=48/256 argmax_vs_RAM=256/256 roundtrip=0.00s
+int8   PPL=646.1364 argmax_vs_truth=48/256 argmax_vs_RAM=242/256 roundtrip=0.37s
+fp16   PPL=648.3839 argmax_vs_truth=47/256 argmax_vs_RAM=246/256 roundtrip=0.35s
+zlib   PPL=645.0343 argmax_vs_truth=48/256 argmax_vs_RAM=256/256 roundtrip=4.72s
+ssd    PPL=645.0343 argmax_vs_truth=48/256 argmax_vs_RAM=256/256 roundtrip=2.49s
+
+ΔPPL%%: int8=+0.171 fp16=+0.519 zlib=+0.000 ssd=+0.000
+C7 int8 transparent: False
+wrote benchmarks/results/exp_f_ppl_20261212_175541.json

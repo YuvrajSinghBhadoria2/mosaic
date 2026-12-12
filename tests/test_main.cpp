@@ -1,0 +1,262 @@
+// MOSAIC dependency-free test runner. Exit 0 = all pass. Prints PASS/FAIL per check.
+#include "mosaic/hwinfo.hpp"
+#include "mosaic/pressure.hpp"
+#include "mosaic/compression.hpp"
+#include "mosaic/block_manager.hpp"
+#include "mosaic/cost_model.hpp"
+#include <cmath>
+#include <cstdio>
+#include <cstring>
+#include <filesystem>
+#include <random>
+#include <thread>
+#include <vector>
+
+static int g_pass = 0, g_fail = 0;
+#define CHECK(cond, name) do { \
+    if (cond) { g_pass++; std::printf("PASS %s\n", name); } \
+    else { g_fail++; std::printf("FAIL %s (line %d)\n", name, __LINE__); } } while (0)
+
+using namespace mosaic;
+namespace fs = std::filesystem;
+
+static std::vector<float> randvec(size_t n, float scale, uint32_t seed) {
+    std::mt19937 rng(seed);
+    std::uniform_real_distribution<float> d(-scale, scale);
+    std::vector<float> v(n);
+    for (auto& x : v) x = d(rng);
+    return v;
+}
+static bool exact_eq(const std::vector<float>& a, const std::vector<float>& b) {
+    return a.size() == b.size() && std::memcmp(a.data(), b.data(), a.size()*4) == 0;
+}
+static double max_abs_err(const std::vector<float>& a, const std::vector<float>& b) {
+    double m = 0;
+    for (size_t i = 0; i < a.size() && i < b.size(); i++) m = std::max(m, (double)std::fabs(a[i]-b[i]));
+    return m;
+}
+
+static ManagerConfig test_cfg(const std::string& dir, size_t budget = 1ull<<30) {
+    ManagerConfig c;
+    c.ram_budget_bytes = budget;
+    c.ssd_dir = dir;
+    c.kv_dim = 192;
+    c.n_layers = 30;
+    c.tokens_per_block = 16;
+    c.ssd_fsync = false;
+    return c;
+}
+
+int main() {
+    std::string base = "/private/var/folders/nj/h1w18l5s13x_9wv503_132980000gn/T/opencode/mosaic_test_ssd";
+    std::error_code ec; fs::remove_all(base, ec); fs::create_directories(base);
+
+    // --- HW info ---
+    {
+        auto hw = detect_hardware();
+        CHECK(hw.logical_cores >= 1, "hw.logical_cores>=1");
+        CHECK(hw.ram_bytes > 0, "hw.ram_bytes>0");
+        CHECK(!hw.cpu_brand.empty(), "hw.cpu_brand nonempty");
+        calibrate_memcpy(hw, 8*1024*1024, 3);
+        CHECK(hw.memcpy_gbps > 0.1, "hw.memcpy calibrated >0.1 GB/s");
+        std::printf("  hw: %s\n", hwinfo_to_json(hw).c_str());
+    }
+    // --- Pressure ---
+    {
+        PressureMonitor pm;
+        double p = pm.pressure_ratio();
+        CHECK(p >= 0.0 && p <= 1.0, "pressure in [0,1]");
+    }
+    // --- Codecs ---
+    {
+        size_t rows = 32, rowlen = 192;
+        auto data = randvec(rows*rowlen, 3.0f, 42);
+        for (auto codec : {Codec::RAW, Codec::ZLIB}) {
+            std::vector<uint8_t> blob;
+            CHECK(codec_encode(codec, data.data(), rows, rowlen, blob), "codec encode lossless");
+            std::vector<float> out(data.size());
+            CHECK(codec_decode(codec, blob.data(), blob.size(), rows, rowlen, out.data()), "codec decode lossless");
+            CHECK(exact_eq(data, out), codec == Codec::RAW ? "RAW exact" : "ZLIB exact");
+        }
+        {
+            std::vector<uint8_t> blob;
+            CHECK(codec_encode(Codec::FP16, data.data(), rows, rowlen, blob), "fp16 encode");
+            CHECK(blob.size() == data.size()*2, "fp16 size 2x smaller");
+            std::vector<float> out(data.size());
+            CHECK(codec_decode(Codec::FP16, blob.data(), blob.size(), rows, rowlen, out.data()), "fp16 decode");
+            CHECK(max_abs_err(data, out) < 0.01, "fp16 max err < 0.01 (|x|<=3)");
+        }
+        {
+            std::vector<uint8_t> blob;
+            CHECK(codec_encode(Codec::INT8, data.data(), rows, rowlen, blob), "int8 encode");
+            double ratio = (double)blob.size() / (data.size()*4);
+            CHECK(ratio > 0.24 && ratio < 0.27, "int8 ratio ~0.25");
+            std::vector<float> out(data.size());
+            CHECK(codec_decode(Codec::INT8, blob.data(), blob.size(), rows, rowlen, out.data()), "int8 decode");
+            double e = max_abs_err(data, out);
+            CHECK(e > 0 && e < 0.05, "int8 err bounded nonzero <0.05");
+        }
+        // Corrupt blob must not decode as valid zlib data silently:
+        {
+            std::vector<uint8_t> blob;
+            codec_encode(Codec::ZLIB, data.data(), rows, rowlen, blob);
+            blob[0] ^= 0xFF; blob[1] ^= 0xFF;
+            std::vector<float> out(data.size());
+            CHECK(!codec_decode(Codec::ZLIB, blob.data(), blob.size(), rows, rowlen, out.data()),
+                  "zlib corrupt blob rejected");
+        }
+    }
+    // --- Block manager RAM round-trip + accounting ---
+    {
+        BlockManager mgr(test_cfg(base + "/ram"));
+        int tok = 16, kd = 192;
+        auto K = randvec((size_t)tok*kd, 2.0f, 1), V = randvec((size_t)tok*kd, 2.0f, 2);
+        BlockId id{1, 0, 0};
+        CHECK(mgr.put_block(id, 0, K.data(), V.data(), tok), "put RAM block");
+        CHECK(!mgr.put_block(id, 0, K.data(), V.data(), tok), "duplicate put rejected");
+        CHECK(mgr.ram_used() == 2ull*tok*kd*4, "ram accounting = payload");
+        std::vector<float> ko((size_t)tok*kd), vo((size_t)tok*kd);
+        CHECK(mgr.get_block(id, ko.data(), vo.data()), "get RAM block");
+        CHECK(exact_eq(K, ko) && exact_eq(V, vo), "RAM round-trip exact");
+        CHECK(!mgr.get_block(BlockId{9,9,9}, ko.data(), vo.data()), "get missing rejected");
+        CHECK(mgr.erase_block(id), "erase block");
+        CHECK(mgr.ram_used() == 0 && mgr.block_count() == 0, "accounting zero after erase");
+        CHECK(!mgr.erase_block(id), "double erase rejected");
+    }
+    // --- SSD tier round-trip + corruption ---
+    {
+        BlockManager mgr(test_cfg(base + "/ssd"));
+        int tok = 16, kd = 192;
+        auto K = randvec((size_t)tok*kd, 2.0f, 3), V = randvec((size_t)tok*kd, 2.0f, 4);
+        BlockId id{2, 5, 1};
+        CHECK(mgr.put_block(id, 16, K.data(), V.data(), tok), "ssd put");
+        CHECK(mgr.demote_to_ssd(id, Codec::RAW), "demote to SSD");
+        CHECK(mgr.ram_used() == 0 && mgr.ssd_used() > 0, "ssd accounting");
+        std::vector<float> ko((size_t)tok*kd), vo((size_t)tok*kd);
+        CHECK(mgr.get_block(id, ko.data(), vo.data()), "get from SSD");
+        CHECK(exact_eq(K, ko) && exact_eq(V, vo), "SSD round-trip exact");
+        // corrupt the file payload → get must fail (crc), never return garbage
+        std::string path = base + "/ssd/blk_2_5_1.bin";
+        {
+            FILE* f = std::fopen(path.c_str(), "r+b");
+            CHECK(f != nullptr, "open ssd file for corruption");
+            if (f) { std::fseek(f, 100, SEEK_SET); std::fputc(0xAB, f); std::fclose(f); }
+        }
+        CHECK(!mgr.get_block(id, ko.data(), vo.data()), "corrupt SSD block rejected (crc)");
+        mgr.erase_sequence(2);
+        CHECK(mgr.block_count() == 0 && mgr.ssd_used() == 0, "erase_sequence cleans SSD accounting");
+        CHECK(!fs::exists(path), "erase_sequence removes SSD file");
+    }
+    // --- SSD write-failure injection: block stays put, error reported ---
+    {
+        auto cfg = test_cfg(base + "/ssdfail");
+        BlockManager mgr(cfg);
+        int tok = 16, kd = 192;
+        auto K = randvec((size_t)tok*kd, 1.0f, 5), V = randvec((size_t)tok*kd, 1.0f, 6);
+        BlockId id{3, 0, 0};
+        CHECK(mgr.put_block(id, 0, K.data(), V.data(), tok), "failtest put");
+        cfg.inject_ssd_write_fail = true; // cfg copy inside mgr unaffected; use direct flag below
+        (void)cfg;
+        // inject via const_cast (test-only hook access to mgr's own config copy)
+        const_cast<ManagerConfig&>(mgr.config()).inject_ssd_write_fail = true;
+        CHECK(!mgr.demote_to_ssd(id, Codec::RAW), "ssd write failure reported");
+        BlockMeta m; CHECK(mgr.get_meta(id, m) && m.tier == Tier::RAM, "block remains RAM after ssd failure");
+        const_cast<ManagerConfig&>(mgr.config()).inject_ssd_write_fail = false;
+        CHECK(mgr.demote_to_ssd(id, Codec::RAW), "ssd write succeeds after clearing injection");
+    }
+    // --- Compression demote/promote + dropped/recompute (mock) ---
+    {
+        BlockManager mgr(test_cfg(base + "/comp"));
+        int tok = 16, kd = 192, nlayers = 30;
+        auto K = randvec((size_t)tok*kd, 2.0f, 7), V = randvec((size_t)tok*kd, 2.0f, 8);
+        mgr.set_sequence_tokens(4, std::vector<int>(64, 1234));
+        // mock recompute: deterministic function of (seq, token) — same values it "replayed"
+        mgr.set_recompute_fn([&](uint64_t seq, int ts, int tc, int nl, int kdim, float* ko, float* vo) {
+            (void)seq; (void)nl;
+            for (int l = 0; l < nl; l++)
+                for (int t = 0; t < tc; t++)
+                    for (int d = 0; d < kdim; d++) {
+                        size_t i = ((size_t)l*tc + t)*kdim + d;
+                        ko[i] = std::sin(0.01f * (ts + t) + 0.001f * d + l);
+                        vo[i] = std::cos(0.01f * (ts + t) - 0.001f * d + l);
+                    }
+            return true;
+        });
+        BlockId id{4, 3, 0};
+        CHECK(mgr.put_block(id, 0, K.data(), V.data(), tok), "comp put");
+        CHECK(mgr.demote_to_compressed(id, Codec::FP16), "demote fp16");
+        BlockMeta m; CHECK(mgr.get_meta(id, m) && m.ram_bytes > 0 && m.ram_bytes < 2ull*tok*kd*4,
+                           "fp16 halves+ RAM charge");
+        std::vector<float> ko((size_t)tok*kd), vo((size_t)tok*kd);
+        CHECK(mgr.get_block(id, ko.data(), vo.data()), "get fp16 block");
+        CHECK(max_abs_err(K, ko) < 0.01 && max_abs_err(V, vo) < 0.01, "fp16 restored within tolerance");
+        CHECK(mgr.promote_to_ram(id), "promote fp16→RAM");
+        CHECK(mgr.demote_drop(id), "drop for recompute (tokens retained)");
+        CHECK(mgr.ram_used() == 0, "dropped frees RAM");
+        // recompute must reproduce the MOCK's values (not original K): verify wiring
+        CHECK(mgr.get_block(id, ko.data(), vo.data()), "get dropped triggers recompute");
+        CHECK(std::fabs(ko[0] - std::sin(0.0f + 3.0f)) < 1e-6, "recompute values come from callback");
+        // drop without tokens must fail:
+        BlockId id2{99, 0, 0};
+        CHECK(mgr.put_block(id2, 0, K.data(), V.data(), tok), "put seq99");
+        CHECK(!mgr.demote_drop(id2), "drop without tokens rejected");
+    }
+    // --- Controller: budget enforcement demotes, respects budget ---
+    {
+        size_t block_bytes = 2ull*16*192*4;
+        auto cfg = test_cfg(base + "/ctrl", /*budget=*/block_bytes*2);
+        BlockManager mgr(cfg);
+        CostModel costs;
+        AdaptiveController ctrl(mgr, costs);
+        ctrl.set_min_residency_ticks(0); // test wants immediate demotion allowed
+        mgr.set_sequence_tokens(5, std::vector<int>(160, 7));
+        std::vector<float> K = randvec((size_t)16*192, 2.0f, 9), V = randvec((size_t)16*192, 2.0f, 10);
+        for (int i = 0; i < 5; i++) {
+            BlockId id{5, i, 0};
+            CHECK(mgr.put_block(id, 0, K.data(), V.data(), 16), "ctrl put");
+        }
+        CHECK(mgr.over_budget(), "controller fixture over budget");
+        int demoted = ctrl.enforce_budget();
+        CHECK(demoted >= 3, "controller demotes enough blocks");
+        CHECK(mgr.ram_used() <= mgr.ram_budget() + block_bytes, "ram within budget (+1 block slack)");
+        CHECK(!ctrl.log_csv().empty(), "decision log recorded");
+        std::printf("  decisions: %zu\n", ctrl.log().size());
+        // With ample budget, enforce is a no-op:
+        const_cast<ManagerConfig&>(mgr.config()).ram_budget_bytes = 1ull<<30;
+        CHECK(ctrl.enforce_budget() == 0, "no pressure → no demotion");
+    }
+    // --- Concurrency hammer: distinct blocks from 4 threads ---
+    {
+        BlockManager mgr(test_cfg(base + "/conc"));
+        std::atomic<bool> ok{true};
+        std::vector<std::thread> ths;
+        for (int t = 0; t < 4; t++) {
+            ths.emplace_back([&, t] {
+                auto K = randvec((size_t)16*192, 1.0f, (uint32_t)(100+t));
+                auto V = randvec((size_t)16*192, 1.0f, (uint32_t)(200+t));
+                std::vector<float> ko(K.size()), vo(V.size());
+                for (int i = 0; i < 100 && ok.load(); i++) {
+                    BlockId id{(uint64_t)(10+t), i % 30, i / 30};
+                    if (!mgr.put_block(id, 0, K.data(), V.data(), 16)) { ok = false; break; }
+                    if (!mgr.get_block(id, ko.data(), vo.data())) { ok = false; break; }
+                    if (std::memcmp(K.data(), ko.data(), K.size()*4) != 0) { ok = false; break; }
+                    mgr.erase_block(id);
+                }
+            });
+        }
+        for (auto& th : ths) th.join();
+        CHECK(ok.load(), "concurrent put/get/erase consistent");
+    }
+    // --- CostModel calibration sanity ---
+    {
+        CostModel cm;
+        CHECK(!cm.calibrated_ssd_read, "cost model starts uncalibrated");
+        cm.observe_ssd_read(1ull<<20, 0.002); // 1 MiB in 2ms
+        CHECK(cm.calibrated_ssd_read, "ssd read calibrated after observe");
+        double pred = cm.predict_ssd_read(1ull<<20);
+        CHECK(std::fabs(pred - 0.002) < 1e-12, "prediction matches first observation");
+    }
+
+    std::printf("\n%d passed, %d failed\n", g_pass, g_fail);
+    return g_fail == 0 ? 0 : 1;
+}

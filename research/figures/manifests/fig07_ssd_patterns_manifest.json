@@ -1,0 +1,28 @@
+{
+  "figure": "fig07_ssd_patterns",
+  "generated_utc": "2026-12-12T15:22:52Z",
+  "script": "fig07_ssd_patterns.py",
+  "script_sha256": "3ca92c0ac38ba03a61a2d6c6461cce7fc5643790731ccde11807c27a8e7bacae",
+  "sources": [
+    {
+      "path": "benchmarks/results/exp_e_20261212_180830.csv",
+      "sha256": "8075870b6186da19a9e67d92c5e5a67c1d3f009ae6e7d3332965ba70d84dede6",
+      "bytes": 4654,
+      "rows": 36
+    },
+    {
+      "path": "benchmarks/results/exp_e_20261212_180830.json",
+      "sha256": "9f4c3b9d630867885801a8d2f9495abce8bf95650b1ef7d340fc3f6e06a508ec",
+      "bytes": 13868
+    }
+  ],
+  "exports": {
+    "pdf": "research/figures/final/pdf/fig07_ssd_patterns.pdf",
+    "svg": "research/figures/final/svg/fig07_ssd_patterns.svg",
+    "png": "research/figures/final/png/fig07_ssd_patterns.png"
+  },
+  "png_dpi": 600,
+  "notes": "Direct-ish = F_NOCACHE (macOS has no O_DIRECT); cold-ish = fresh fsync'd file + F_NOCACHE read, never claimed true-cold. Layout comparator is syscall-level (Python os.pread), MOSAIC tier itself is file-per-block. Paper-style v2: lines with direct end labels replace grouped bars/legends.",
+  "data_availability": "DATA AVAILABLE (Exp E complete)",
+  "n": "iters: warm/direct 10 reps, cold-ish 5 fresh-file reps per cell (36 cells)"
+}

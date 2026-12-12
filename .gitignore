@@ -1,0 +1,12 @@
+# Build artifacts (regenerable via docs/BUILD.md)
+build/
+build-*/
+build_*/
+*.dylib
+__pycache__/
+.DS_Store
+# SSD caches written by benchmarks (regenerable)
+build/exp_ssd/
+# Downloaded dataset (re-fetched + hash-verified by benchmarks/exp_f_ppl.py)
+benchmarks/data/
+.opencode/

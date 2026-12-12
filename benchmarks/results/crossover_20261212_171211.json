@@ -1,0 +1,70 @@
+{
+  "rows": [
+    {
+      "prefix_len": 64,
+      "bytes_fp32": 2949120,
+      "replay_s_median": 0.5848091709194705,
+      "replay_s_per_token": 0.009137643295616726,
+      "ssd_place_s_median": 0.04234449390787631,
+      "ssd_restore_s_median": 0.007549079949967563,
+      "ssd_restore_gbps": 0.39065952666359977,
+      "fp16_restore_s_median": 0.0031882800394669175,
+      "int8_restore_s_median": 0.001966212992556393,
+      "zlib_restore_s_median": 0.014917792985215783,
+      "replay_vs_ssd_ratio": 77.46760860864684
+    },
+    {
+      "prefix_len": 128,
+      "bytes_fp32": 5898240,
+      "replay_s_median": 1.2524055150570348,
+      "replay_s_per_token": 0.009784418086383084,
+      "ssd_place_s_median": 0.08945994300302118,
+      "ssd_restore_s_median": 0.01703171303961426,
+      "ssd_restore_gbps": 0.34630926356504566,
+      "fp16_restore_s_median": 0.006573772057890892,
+      "int8_restore_s_median": 0.0038004310335963964,
+      "zlib_restore_s_median": 0.02924020797945559,
+      "replay_vs_ssd_ratio": 73.53373745459722
+    },
+    {
+      "prefix_len": 256,
+      "bytes_fp32": 11796480,
+      "replay_s_median": 2.5698783539701253,
+      "replay_s_per_token": 0.010038587320195802,
+      "ssd_place_s_median": 0.18819758505560458,
+      "ssd_restore_s_median": 0.03127770405262709,
+      "ssd_restore_gbps": 0.3771530026677002,
+      "fp16_restore_s_median": 0.012250118074007332,
+      "int8_restore_s_median": 0.007507600006647408,
+      "zlib_restore_s_median": 0.05985620291903615,
+      "replay_vs_ssd_ratio": 82.16326715177405
+    },
+    {
+      "prefix_len": 512,
+      "bytes_fp32": 23592960,
+      "replay_s_median": 6.13813596998807,
+      "replay_s_per_token": 0.01198854681638295,
+      "ssd_place_s_median": 0.3490301559213549,
+      "ssd_restore_s_median": 0.06581914890557528,
+      "ssd_restore_gbps": 0.35845130774703066,
+      "fp16_restore_s_median": 0.02764015702996403,
+      "int8_restore_s_median": 0.015061966958455741,
+      "zlib_restore_s_median": 0.11897572595626116,
+      "replay_vs_ssd_ratio": 93.25760165622764
+    },
+    {
+      "prefix_len": 1024,
+      "bytes_fp32": 47185920,
+      "replay_s_median": 17.267898269928992,
+      "replay_s_per_token": 0.01686318190422753,
+      "ssd_place_s_median": 0.8053765870863572,
+      "ssd_restore_s_median": 0.17172645102255046,
+      "ssd_restore_gbps": 0.2747737446329903,
+      "fp16_restore_s_median": 0.05408256803639233,
+      "int8_restore_s_median": 0.032164033968001604,
+      "zlib_restore_s_median": 0.2456998530542478,
+      "replay_vs_ssd_ratio": 100.55467964956334
+    }
+  ],
+  "verdict": "NO crossover in measured range: replay slower than SSD restore at all L"
+}

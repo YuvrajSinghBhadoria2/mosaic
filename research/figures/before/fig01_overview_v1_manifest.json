@@ -1,0 +1,43 @@
+{
+  "figure": "fig01_overview",
+  "generated_utc": "2026-12-12T13:19:03Z",
+  "script": "fig01_overview.py",
+  "script_sha256": "9771c5620cb22f6b7078940ca87969da50c7cefc7fe8c13df245046f56e0a5b4",
+  "sources": [
+    {
+      "path": "benchmarks/results/workload_shift_v2_20261212_170718.csv",
+      "sha256": "3707b6a1b960678dc709c9a455802c8555caf9238aa4e40f7689ecbb6bd12b70",
+      "bytes": 8938,
+      "rows": 35
+    },
+    {
+      "path": "benchmarks/results/workload_shift_v2_20261212_170718.json",
+      "sha256": "168016b148d2ec2c616cdf3461ffd64c0904549aa662c0191dbf1cc1005e533a",
+      "bytes": 2736
+    },
+    {
+      "path": "benchmarks/results/crossover_20261212_171211.csv",
+      "sha256": "29fbc89536816565f82ef603f35219b4f9e2f1f390d4eca7637024f868c4be84",
+      "bytes": 1163,
+      "rows": 5
+    },
+    {
+      "path": "benchmarks/results/crossover_20261212_171211.json",
+      "sha256": "85a640939c694c1b9951c912ab5c8cbb8536f03658d0ab964db9c8bb79801f60",
+      "bytes": 2673
+    },
+    {
+      "path": "benchmarks/results/exp_f_ppl_20261212_175541.json",
+      "sha256": "d486b792092f6edff9f37f762364fb59c577b21f2a9e7ef70caefa6159e6a405",
+      "bytes": 2844,
+      "note": "supersedes exp_f_ppl_20261212_174315.json (wrong C7 comparator), retained untouched"
+    }
+  ],
+  "exports": {
+    "pdf": "research/figures/final/pdf/fig01_overview.pdf",
+    "svg": "research/figures/final/svg/fig01_overview.svg",
+    "png": "research/figures/final/png/fig01_overview.png"
+  },
+  "png_dpi": 600,
+  "notes": "Findings panel numbers recomputed in-script from load_h/crossover/ppl artifacts with asserts (0.8036/1.9606). Diagram is schematic (source-inspected), not measured data."
+}

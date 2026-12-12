@@ -1,0 +1,57 @@
+capture tokens: 2049
+L=64 ssd_warm     restore=0.0144s logitdiff=0.00e+00 argmax_ok=True
+L=64 ssd_direct   restore=0.0186s logitdiff=0.00e+00 argmax_ok=True
+L=64 ssd_zlib     restore=0.0377s logitdiff=0.00e+00 argmax_ok=True
+L=64 int8_ram     restore=0.0043s logitdiff=3.63e-01 argmax_ok=True
+L=64 fp16_ram     restore=0.0082s logitdiff=3.28e-01 argmax_ok=True
+L=64 zlib_ram     restore=0.0317s logitdiff=0.00e+00 argmax_ok=True
+L=64 recompute    replay=0.9765s
+L=128 ssd_warm     restore=0.0360s logitdiff=0.00e+00 argmax_ok=True
+L=128 ssd_direct   restore=0.0395s logitdiff=0.00e+00 argmax_ok=True
+L=128 ssd_zlib     restore=0.0981s logitdiff=0.00e+00 argmax_ok=True
+L=128 int8_ram     restore=0.0090s logitdiff=3.31e-01 argmax_ok=False
+L=128 fp16_ram     restore=0.0152s logitdiff=5.62e-01 argmax_ok=False
+L=128 zlib_ram     restore=0.0676s logitdiff=0.00e+00 argmax_ok=True
+L=128 recompute    replay=2.5305s
+L=256 ssd_warm     restore=0.0738s logitdiff=0.00e+00 argmax_ok=True
+L=256 ssd_direct   restore=0.0641s logitdiff=0.00e+00 argmax_ok=True
+L=256 ssd_zlib     restore=0.1671s logitdiff=0.00e+00 argmax_ok=True
+L=256 int8_ram     restore=0.0142s logitdiff=5.20e-01 argmax_ok=True
+L=256 fp16_ram     restore=0.0219s logitdiff=4.68e-01 argmax_ok=True
+L=256 zlib_ram     restore=0.1124s logitdiff=0.00e+00 argmax_ok=True
+L=256 recompute    replay=4.3839s
+L=512 ssd_warm     restore=0.1288s logitdiff=0.00e+00 argmax_ok=True
+L=512 ssd_direct   restore=0.1326s logitdiff=0.00e+00 argmax_ok=True
+L=512 ssd_zlib     restore=0.3504s logitdiff=0.00e+00 argmax_ok=True
+L=512 int8_ram     restore=0.0309s logitdiff=1.14e+00 argmax_ok=True
+L=512 fp16_ram     restore=0.0528s logitdiff=6.19e-01 argmax_ok=True
+L=512 zlib_ram     restore=0.2303s logitdiff=0.00e+00 argmax_ok=True
+L=512 recompute    replay=10.7844s
+L=1024 ssd_warm     restore=0.2602s logitdiff=0.00e+00 argmax_ok=True
+L=1024 ssd_direct   restore=0.3308s logitdiff=0.00e+00 argmax_ok=True
+L=1024 ssd_zlib     restore=0.6510s logitdiff=0.00e+00 argmax_ok=True
+L=1024 int8_ram     restore=0.0369s logitdiff=3.68e-01 argmax_ok=True
+L=1024 fp16_ram     restore=0.0652s logitdiff=4.30e-01 argmax_ok=True
+L=1024 zlib_ram     restore=0.2890s logitdiff=0.00e+00 argmax_ok=True
+L=1024 recompute    replay=14.6663s
+L=2048 ssd_warm     restore=0.2863s logitdiff=0.00e+00 argmax_ok=True
+L=2048 ssd_direct   restore=0.2655s logitdiff=0.00e+00 argmax_ok=True
+L=2048 ssd_zlib     restore=1.4124s logitdiff=0.00e+00 argmax_ok=True
+L=2048 int8_ram     restore=0.0627s logitdiff=6.42e-01 argmax_ok=True
+L=2048 fp16_ram     restore=0.1582s logitdiff=6.22e-01 argmax_ok=True
+L=2048 zlib_ram     restore=0.5655s logitdiff=0.00e+00 argmax_ok=True
+L=2048 recompute    replay=52.4884s
+Traceback (most recent call last):
+  File "/Users/apple/llm inferene cpu/benchmarks/exp_g2.py", line 131, in <module>
+    main()
+    ~~~~^^
+  File "/Users/apple/llm inferene cpu/benchmarks/exp_g2.py", line 125, in main
+    w = csv.DictWriter(f, fieldnames=list(rows[0].keys())); w.writeheader(); w.writerows(rows)
+                                                                             ~~~~~~~~~~~^^^^^^
+  File "/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/csv.py", line 229, in writerows
+    return self.writer.writerows(map(self._dict_to_list, rowdicts))
+           ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/csv.py", line 221, in _dict_to_list
+    raise ValueError("dict contains fields not in fieldnames: "
+                     + ", ".join([repr(x) for x in wrong_fields]))
+ValueError: dict contains fields not in fieldnames: 'kv_maxdiff_vs_snapshot', 'note'
