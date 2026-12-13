@@ -1,0 +1,5 @@
+tokenized 2271 ids (skipped 15 out-of-vocab paragraphs)
+ram PPL=645.0343 (prior measured 645.0343)
+int8_Konly80: dPPL=+0.866% argmax=249/256 pass=False
+int8_err20: dPPL=-0.150% argmax=248/256 pass=False
+wrote benchmarks/results/exp_f_selective2_20261213_122126.json

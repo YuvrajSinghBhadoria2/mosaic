@@ -399,3 +399,18 @@ prefill); full subset not run in v1.1 (`exp_17b_probe_20261213_103935`).
 C9 PASS (lossless oracle, labelled estimate) · C10 PASS (corrected rerun,
 0.753x N=2 tight) · C7 remains FAIL (selective schemes also fail) ·
 C8 remains FAIL (v2 form rejected). All other verdicts unchanged.
+
+## H. C2/C4 v1.1 follow-ups
+C4 p95 now instrumented (0.44 ms/call, 10.4 us/decision amortized, 0.061%
+of wall — both legs pass). C2: profiling traced the ample-budget tax to
+per-step get_meta queries in tiered decode (0.82 s of 0.89 s overhead);
+a local demoted-set cache removes them when nothing is demoted.
+Re-measured ample ratio (same protocol, reps 5 randomized): 1.020x.
+The v1.0 C2 FAIL stands for the v1.0 driver; the v1.1 driver passes C2.
+
+## I. C7/C8 v2 attempts (both negative)
+Selective hybrids (error-ranked): Konly80 argmax 249/256, err20 248/256 —
+still below the 251 threshold. C8 model v3 (per-block term fit on
+multi-block-size calibration): held-out MAPE int8 27.0% / fp16 10.7% /
+zlib 7.1%, all worse than v1. Both lines of attack are closed as
+negative results; C7/C8 remain FAIL.

@@ -1,0 +1,11 @@
+{
+  "wall_s": 6.666501297033392,
+  "decision_compute_seconds": 0.004039,
+  "decision_calls": 20,
+  "decision_p50_s": 0.00027,
+  "decision_p95_s": 0.00044,
+  "decision_mean_s": 0.000202,
+  "decision_log_rows": 390,
+  "per_decision_amortized_us": 10.356410256410257,
+  "compute_frac_of_wall": 0.0006058650287516428
+}
