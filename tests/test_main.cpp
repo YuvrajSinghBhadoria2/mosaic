@@ -224,6 +224,9 @@ int main() {
         // With ample budget, enforce is a no-op:
         const_cast<ManagerConfig&>(mgr.config()).ram_budget_bytes = 1ull<<30;
         CHECK(ctrl.enforce_budget() == 0, "no pressure → no demotion");
+        auto cst = mgr.stats();
+        CHECK(cst.decision_calls >= 1 && cst.decision_compute_seconds > 0, "C4 decision compute recorded");
+        CHECK(!cst.decision_durations_s.empty(), "C4 decision durations recorded for p95");
     }
     // --- Concurrency hammer: distinct blocks from 4 threads ---
     {

@@ -1,6 +1,7 @@
 #include "mosaic/capi.h"
 #include "mosaic/block_manager.hpp"
 #include "mosaic/cost_model.hpp"
+#include <algorithm>
 #include <cstdio>
 #include <cstring>
 #include <memory>
@@ -161,6 +162,14 @@ int mosaic_decision_log(MosaicHandle* h, char* buf, int cap) {
 void mosaic_sync_costs(MosaicHandle* h) {
     if (!HOK(h)) return;
     auto st = h->mgr->stats();
+    double dec_p50 = 0, dec_p95 = 0, dec_mean = 0;
+    if (!st.decision_durations_s.empty()) {
+        auto durs = st.decision_durations_s;
+        std::sort(durs.begin(), durs.end());
+        dec_p50 = durs[durs.size() / 2];
+        dec_p95 = durs[std::min(durs.size() - 1, (size_t)(0.95 * (double)durs.size()))];
+        dec_mean = st.decision_compute_seconds / (double)std::max<size_t>(1, st.decision_calls);
+    }
     if (st.ssd_bytes_read > h->last_ssd_read_bytes)
         h->costs.observe_ssd_read(st.ssd_bytes_read - h->last_ssd_read_bytes,
                                   st.ssd_read_seconds - h->last_ssd_read_s);
@@ -182,6 +191,14 @@ int mosaic_stats_json(MosaicHandle* h, char* buf, int cap) {
     if (!HOK(h) || !buf || cap <= 0) return 0;
     mosaic_sync_costs(h);
     auto st = h->mgr->stats();
+    double dec_p50 = 0, dec_p95 = 0, dec_mean = 0;
+    if (!st.decision_durations_s.empty()) {
+        auto durs = st.decision_durations_s;
+        std::sort(durs.begin(), durs.end());
+        dec_p50 = durs[durs.size() / 2];
+        dec_p95 = durs[std::min(durs.size() - 1, (size_t)(0.95 * (double)durs.size()))];
+        dec_mean = st.decision_compute_seconds / (double)std::max<size_t>(1, st.decision_calls);
+    }
     auto metas = h->mgr->all_metas();
     uint64_t by_tier[4] = {0,0,0,0};
     uint64_t cnt_tier[4] = {0,0,0,0};
@@ -201,7 +218,7 @@ int mosaic_stats_json(MosaicHandle* h, char* buf, int cap) {
         "\"cost_ssd_read_s_per_byte\":%.3e,\"cost_ssd_write_s_per_byte\":%.3e,"
         "\"cost_decompress_s_per_byte\":%.3e,\"cost_recompute_s_per_token\":%.3e,"
         "\"calibrated_ssd_read\":%d,\"calibrated_recompute\":%d,\" decisions\":%llu,"
-        "\"decision_compute_seconds\":%.6f,\"decision_calls\":%llu,\"decision_compute_max_s\":%.6f}",
+        "\"decision_compute_seconds\":%.6f,\"decision_calls\":%llu,\"decision_compute_max_s\":%.6f,\"decision_p50_s\":%.6f,\"decision_p95_s\":%.6f,\"decision_mean_s\":%.6f}",
         (unsigned long long)h->mgr->ram_used(), (unsigned long long)h->mgr->ram_budget(),
         (unsigned long long)h->mgr->ssd_used(), (unsigned long long)metas.size(),
         (unsigned long long)cnt_tier[0], (unsigned long long)cnt_tier[1],
@@ -217,7 +234,7 @@ int mosaic_stats_json(MosaicHandle* h, char* buf, int cap) {
         h->costs.calibrated_ssd_read ? 1 : 0, h->costs.calibrated_recompute ? 1 : 0,
         (unsigned long long)h->ctrl->log().size(),
         st.decision_compute_seconds, (unsigned long long)st.decision_calls,
-        st.decision_compute_max_s);
+        st.decision_compute_max_s, dec_p50, dec_p95, dec_mean);
     int n = (int)std::min<size_t>(std::strlen(tmp), (size_t)cap - 1);
     std::memcpy(buf, tmp, n); buf[n] = '\0';
     return n;
