@@ -37,8 +37,9 @@ hmed = {}
 for pol in sorted({r["policy"] for r in rows}):
     vals = [float(r["makespan_s"]) for r in rows if r["policy"] == pol]
     hmed[pol] = statistics.median(vals)
-ci = boot.get("ratio_ci") or boot.get("ci") or {}
-ratio_ssd = boot.get("median_ratio_vs_ssd") or boot.get("ratio_of_medians_vs_ssd")
+_ssd = boot["v2"]["comparisons"]["static_ssd"]
+ci = tuple(round(x, 3) for x in _ssd["bootstrap_paired_95ci"])  # [0.646, 0.952]
+ratio_ssd = round(_ssd["median_ratio_of_medians"], 3)
 
 criteria = [
     ("C1", "Adaptive beats static SSD under shift", "PASS*", f"ratio {ratio_ssd} (bootstrap {ci})", bn, bh),
@@ -49,7 +50,7 @@ criteria = [
     ("C6", "Lossless tiers exact", "PASS", "logit diff 0.0 (lossless)", "research/STATISTICAL_VALIDATION.md", "—"),
     ("C7", "INT8 transparent (≤+2% PPL, ≥251/256)", "FAIL", f"Konly80 {sel['arms']['int8_Konly80']['argmax_vs_ram']}/256, err20 {sel['arms']['int8_err20']['argmax_vs_ram']}/256", seln, selh),
     ("C8", "Held-out cost MAPE within thresholds", "FAIL", f"int8 MAPE {expj['metrics']['int8']['MAPE_pct']:.1f}% (limit 20%)", jn, jh),
-    ("C9", "Within 1.25x of oracle", "PASS vs lossless EST", "labelled estimate, see artifact", c9n, c9h),
+    ("C9", "Within 1.15x of oracle (design §5.3)", "PASS vs lossless EST", "labelled estimate, see artifact", c9n, c9h),
     ("C10", "Concurrency safety", "PASS", "0.753x N=2 tight (corrected rerun)", "exp_i_20261212_224405 (results/)", "—"),
 ]
 
@@ -141,7 +142,7 @@ fig10 as open markers — not quality-equivalent (C7 FAIL).</p>
 <h3>Cross-model subset — SmolLM2-1.7B, tight 35% budget, n=1/arm (labelled probe-extension)</h3>
 <table><tr><th>arm</th><th>wall</th><th>tokens = RAM ref</th><th>accounted peak</th></tr>
 <tr><td>ram_only</td><td>{s17['ram_only']['wall_s']:.1f}s</td><td>—</td><td>not sampled (unbudgeted)</td></tr>
-<tr><td>static_ssd</td><td>{s17['static_ssd']['wall_s']:.1f}s</td><td>{str(s17['tokens_match_ram']['static_ssd']).lower()}</td><td>not recorded on static path</td></tr>
+<tr><td>static_ssd</td><td>{s17['static_ssd']['wall_s']:.1f}s</td><td>{str(s17['tokens_match_ram']['static_ssd']).lower()}</td><td>sampled post-move (~0 by construction; not a budget measure)</td></tr>
 <tr><td>adaptive</td><td>{s17['adaptive']['wall_s']:.1f}s</td><td>{str(s17['tokens_match_ram']['adaptive']).lower()}</td><td>{s17['adaptive']['accounted_peak']/1e6:.1f} MB of {s17['adaptive']['required_bytes']/1e6:.0f} MB required (35% cap)</td></tr></table>
 <p class="src">Source: {esc(s17n)} · sha256:{esc(s17h)} · NOT preregistered; no C-criterion claimed.</p></section>
 
@@ -156,7 +157,9 @@ fig11_residuals. Source: {esc(jn)} sha256:{esc(jh)}.</p>
 
 <section id="evidence"><h2>Evidence matrix (C1–C10)</h2>
 <table><tr><th>#</th><th>Criterion</th><th>Verdict</th><th>Evidence</th><th>Source artifact</th></tr>{crit_rows}</table>
-<p class="note">*C1 PASS is formal at n=5 (see STATISTICAL_VALIDATION.md for CI + caveats).
+<p class="note">Reference values quoted from audited text (not regenerated here):
+C10 0.753x, v1.0-driver C2 1.233x, recompute 54–190x, C6 logit diff 0.0, 70 unit checks —
+see research/STATISTICAL_VALIDATION.md. *C1 PASS is formal at n=5 (see STATISTICAL_VALIDATION.md for CI + caveats).
 C2 PASS applies to the v1.1+ driver; the v1.0 driver measurement (1.233× FAIL) is preserved in
 frozen artifacts. Negative results (C7, C8) are first-class findings, not hidden.</p></section>
 

@@ -14,12 +14,14 @@ from mosaicfig.style import (INK, TEAL, SLATE, VERMILION, FIGSIZE_DOUBLE_TALL,
 apply_style()
 data.reset_provenance()
 c9p = sorted(glob.glob("benchmarks/results/analysis_c9_c8v2.json"))[-1]
+data._record(__import__("pathlib").Path(c9p).resolve())
 C9 = json.loads(open(c9p).read())["C9"]
 rep = C9["per_rep"]
 med_adp = float(np.median([r["adaptive_s"] for r in rep]))
 med_lo = float(np.median([r["oracle_lossless_est_s"] for r in rep]))
 med_any = float(np.median([r["oracle_any_est_s"] for r in rep]))
 c4p = sorted(glob.glob("benchmarks/results/probe_c4_*.json"))[-1]
+data._record(__import__("pathlib").Path(c4p).resolve())
 c4 = json.loads(open(c4p).read())
 
 fig, axes = plt.subplots(1, 2, figsize=FIGSIZE_DOUBLE_TALL)

@@ -1,9 +1,20 @@
 {
   "figure": "fig12_oracle_overhead",
-  "generated_utc": "2026-12-13T07:19:53Z",
+  "generated_utc": "2026-12-13T07:25:45Z",
   "script": "fig12_oracle_overhead.py",
-  "script_sha256": "09e4fcc7d5134f6cb00343c8b84d0ad2dbed6f3d9a305386de333ffe7481996a",
-  "sources": [],
+  "script_sha256": "48f37de5c34564a5f8f63aec3f9b768011fa8947f98782dae582d0d459a347e4",
+  "sources": [
+    {
+      "path": "benchmarks/results/analysis_c9_c8v2.json",
+      "sha256": "2a446cefb2937d26517f89b590d189325d8337b532db35002aab9a457b4303c6",
+      "bytes": 3669
+    },
+    {
+      "path": "benchmarks/results/probe_c4_20261213_122726.json",
+      "sha256": "566856b43f82ef1969117825299bb105eca72e5cc33ae1283348cdf5db5b8748",
+      "bytes": 314
+    }
+  ],
   "exports": {
     "pdf": "research/figures/final/pdf/fig12_oracle_overhead.pdf",
     "svg": "research/figures/final/svg/fig12_oracle_overhead.svg",

@@ -657,3 +657,256 @@ limitation: `first_rep_tokens_identical=true` in the c2fix JSON is
 a stored flag with no token arrays in that file, so token equality
 is not independently recomputable from that artifact alone (the
 separate probe artifact does store identical first-8 tokens).
+
+---
+
+## Round-6 verification (ultimate) — independent subagent
+
+**Scope:** only the ultimate additions on branch
+`research/ultimate-completion` at HEAD
+`f2af6fd9dd6ce407b77c3cc7c66b4763deb55ef3` (ultimate range
+`4813eed..HEAD` = `53d12a0` + `f2af6fd`), verified from raw
+files/execution; no main-agent claim taken on trust. Allowed
+executions only: `orchestrator.py validate/list/dry-run`,
+`smoke_adapter.py`, `./build/mosaic_tests`, `qa_check.py`. No other
+benchmarks run; nothing pushed by this audit. The smoke script's
+timestamped output JSON and `qa_check.py`'s overwrite of
+`FIGURE_QA_REPORT.md` (which truncates the manual ultimate note)
+were removed/restored (`git checkout`) so this append is the only
+modification.
+
+| # | Item | Verdict |
+|---|---|---|
+| 1 | Frozen integrity + repo PRIVATE | **PASS** |
+| 2 | Orchestrator commands / frozen-guard logic | **PARTIAL** — validate/list/dry-run **PASS**; frozen-overwrite guard **FAIL** as claimed |
+| 3 | Adapter + stats smoke / tests / `capi.cpp` diff | **PASS** (with numpy-interpreter caveat, §3) |
+| 4 | Figures fig10–12 + 5 arch FAILs | **PARTIAL** — headline numbers PASS; fig12 manifest has empty `sources`; QA note misattributes arch FAIL cause |
+| 5 | Explorer numbers / hard-coding | **PARTIAL** — most numbers match; bootstrap CI display broken; several hard-coded result values |
+| 6 | 1.7B subset | **PARTIAL** — tokens/peak/walls PASS; static_ssd `0` caveat honest in substance, mechanism misdescribed |
+| 7 | Remote state | **PASS** |
+
+### R6-1. Frozen integrity — PASS
+
+- `git rev-parse 'mosaic-v1.0^{commit}'` →
+  `144094beb72e4b574829a01dfb143e0a4b8b8671` (required hash exact;
+  annotated tag object `5a74503c2a58cad87b04f43be75f107d3d7e4667`).
+- `git diff --name-status mosaic-v1.0 HEAD -- benchmarks/results/`:
+  **27 paths, all `A`, 0 `M`, 0 `D`** — no FAIL paths. Ultimate-only
+  (`4813eed..HEAD`): 2 additions (`exp_17b_subset_20261213_125006.json`,
+  `exp_17b_subset_run.log`).
+  `research/V1_RELEASE_CHECKSUMS.txt` diff vs tag is 0 bytes.
+- `gh repo view --json visibility,nameWithOwner` →
+  `{"isPrivate":true,"nameWithOwner":"YuvrajSinghBhadoria2/mosaic",
+  "visibility":"PRIVATE"}` — **PRIVATE confirmed**.
+
+### R6-2. Orchestrator — PARTIAL (commands PASS, guard FAIL)
+
+Executions (all exit 0):
+
+```
+$ python3 benchmarks/orchestrator.py validate
+VALIDATE: PASS — frozen tag intact, results add-only, manifests verify
+$ python3 benchmarks/orchestrator.py list        # baseline/c4probe/c2profile/c2ample/17bsubset/17bprobe; suites probes, subset, all-cheap
+$ python3 benchmarks/orchestrator.py dry-run probes   # baseline + c4probe + c2profile; resources: OK (disk_free_gib 47)
+```
+
+Frozen-guard inspection (`benchmarks/orchestrator.py`): the guard
+does **not** do what the docstring/dry-run claim ("refuses to
+overwrite any artifact recorded in the frozen v1.0 release
+manifest", `frozen artifacts are never overwritten (checked
+pre/post run)`, ll. 6, 188):
+
+- `run_one` (ll. 81–115) snapshots only result **filenames**
+  before/after (`before`/`after` sets, ll. 86, 104) and runs the
+  subprocess unconditionally (`subprocess.run`, l. 101) — there is
+  no pre-run refusal. A violation is recorded only if a **new**
+  filename (`after - before`, l. 105) is in the frozen set
+  (ll. 106–109). An in-place overwrite of an existing frozen file
+  (the normal overwrite case) produces no new filename and is
+  therefore **not detected**; no pre/post hashes of existing
+  files are compared in `run_one`. (`frozen_paths()`, ll. 48–56,
+  does parse `V1_RELEASE_CHECKSUMS.txt` — 180 paths, 162 under
+  `benchmarks/results/` — but the set is only consulted as above.)
+- `validate()` (ll. 118–145) never reads
+  `V1_RELEASE_CHECKSUMS.txt`: it checks the tag commit, a git
+  `M`/`D` diff over `benchmarks/results/`, JSON parseability, and
+  orchestrator-manifest checksums (ll. 135–140). That git-diff
+  leg does catch tracked modifications/deletions after the fact,
+  which is why validate PASSes today, but it is not a
+  checksum-based pre/post guard and cannot *refuse* an overwrite.
+
+**Verdict: commands PASS; "refuses/reports overwrites" claim FAIL.**
+Fix would be: hash frozen files before the run, refuse if any
+target path is frozen, and re-hash after (or simply make `run`
+call `validate()`-equivalent hash checks pre/post).
+
+### R6-3. Adapter + stats — PASS (interpreter caveat)
+
+- `./build/mosaic_tests` → **70 passed, 0 failed**, exit 0.
+- Smoke: with the shell-default `python3` (ruffenv shim, no numpy)
+  the literal command fails at import
+  (`python/mosaic_driver.py:30` `ModuleNotFoundError: numpy`).
+  With `PATH=/usr/local/bin:$PATH python3 benchmarks/smoke_adapter.py`
+  (Python 3.13.7, numpy 2.2.6) → **SMOKE PASS**, exit 0:
+  `adapter_tokens_match_ref=true`, ref = adapter =
+  `[98, 105, 30, 216, 68, 88, 6643, 216]`; all stats fields present
+  (`ram_utilization`, `tier_ram/comp/ssd/drop_bytes`, `decisions`,
+  `" decisions"` — each `true`); `stats_sane=true`;
+  `llamacpp_stub_refuses=true` (`LlamaCppBackend.__init__` raises
+  `NotImplementedError`, `python/backend_adapter.py:131`);
+  `kv_dim=192`, `n_layers=30`.
+- `src/capi.cpp` diff: ultimate-only (`4813eed..HEAD`) is exactly
+  additive stats fields — buffer `2048→3072`, new
+  `"decisions"` alias alongside the retained `" decisions"`,
+  `"ram_utilization"`, `"tier_{ram,comp,ssd,drop}_bytes"` fed from
+  the pre-existing `by_tier[]` sums. Vs tag `mosaic-v1.0` the diff
+  additionally contains the pre-ultimate C4 fields
+  (`decision_p50/p95/mean_s`, already present at `4813eed`) —
+  still additive only. No C-ABI signature change, no
+  `include/` diff, retained legacy fields unchanged: **no protocol
+  change**. `libmosaic.dylib` is gitignored (`.gitignore:5`
+  `*.dylib`, untracked) — the smoke result depends on the locally
+  built dylib, as expected.
+
+### R6-4. Figures fig10–12 — PARTIAL (numbers PASS, provenance/note flaws)
+
+Headline recomputations from stored data:
+
+- **fig10** (`workload_shift_v2_20261212_170718.csv`, n=5/policy,
+  groupby median): adaptive makespan **6.931196 s → label 6.9s ✓**;
+  static_recompute **40.531563 s → 40.5s ✓** (also static_ssd
+  7.085355 s / 90.805 MB, adaptive 48.590 MB SSD written — matches
+  script `fig10_pareto.py:27` and the SVG text labels).
+- **fig11** (`exp_j_20261212_180745.json`): int8 MAPE recomputed
+  from `heldout_cells` pred/actual = **26.604933%** = stored
+  `metrics.int8.MAPE_pct` (26.6049…) → **26.6% ✓**. Stored
+  `C8_thresholds` = `"MAPE recompute<=20 ssd<=25 decomp<=20; bias
+  ±10%; agreement>=80% (design §1.2)"` verbatim (script asserts
+  substrings, `fig11_residuals.py:19`; panel B draws a single
+  20% line, so the ssd≤25 leg is text-only).
+- **fig12** (`analysis_c9_c8v2.json` `C9.per_rep`, n=5): medians
+  lossless **2.995501 → 3.00s ✓**, adaptive **3.333984 → 3.33s ✓**,
+  any **1.548104 → 1.55s ✓** (ratios 1.113 / 2.154; SVG reads
+  1.11x/2.15x). `probe_c4_20261213_122726.json`: p95
+  **0.00044 s = 0.44 ms ✓**, frac 0.0606% → SVG 0.061%,
+  10.356 µs → 10.4 µs/decision ✓.
+- Manifests exist for all three and `qa_check.py` rerun reports
+  **PASS (all checks True) for fig10/fig11/fig12**, 13/18 overall.
+  Caveat: fig12's manifest `sources` is **`[]`** — its source-hash
+  check passes vacuously; provenance rests on the
+  `data_availability` string, not hashed sources (fig10: 3 hashed
+  sources ✓; fig11: 1 ✓).
+- **5 arch FAILs:** pre-existing w.r.t. ultimate — ultimate diff
+  (`4813eed..HEAD`) touches `research/figures/final/` only with
+  fig10–12 additions (9 files) and `research/figures/architecture/`
+  not at all. (Literal `mosaic-v1.0..HEAD` final/ diff also shows
+  fig08 `M` and fig09 `A`, both pre-ultimate v1.1 changes.) But the
+  committed QA note's cause is **wrong**: the rerun shows
+  `png_width_ge_2000/png_height_ge_800 = True` for all five; the
+  failing check is `sources_hash_match=False`, from
+  `src/capi.cpp` (manifest `95488a1b…` vs actual `4178ef22…`) and
+  `python/mosaic_driver.py` (`b1585cb6…` vs `299da7e6…`) — both
+  already modified vs v1.0 before ultimate, neither touched by
+  fig10–12. The note's "PNG-dimension failures; arch PNG re-export
+  is the follow-up" remedy therefore does not address the actual
+  (source-drift) failure, though the FAILs themselves are honestly
+  reported in the table.
+
+### R6-5. Explorer — PARTIAL
+
+Displayed numbers vs artifacts (`research/explorer/index.html`):
+
+- C2 ratio **0.999x ✓** (0.9992718107 formatted .3f, `c2fix_ample…`);
+  selective **249/256** (Konly80) and 248/256 (err20) ✓;
+  int8 MAPE **26.6% ✓** (26.6049…); 1.7B walls **83.7s / 114.5s ✓**
+  (83.748 / 114.486, plus ram_only 77.2s); H v2 medians generated
+  from CSV ✓. The builder (`build_explorer.py:12–41,65–79`) does
+  read the result files and embeds sha256 prefixes.
+- **Bootstrap CI: FAIL.** Evidence row C1 displays
+  `ratio None (bootstrap {})`: the builder looks for top-level
+  `ratio_ci`/`ci` and `median_ratio_vs_ssd`/`ratio_of_medians_vs_ssd`
+  keys (`build_explorer.py:40–44`) that do not exist in
+  `bootstrap_c1.json`, whose actual v2-vs-SSD values are nested at
+  `v2.comparisons.static_ssd`: median ratio-of-medians
+  **0.8036493685**, paired 95% CI **[0.6457136164, 0.9517630279]**,
+  unpaired [0.5498948916, 0.9517630279]. So the page's claim that
+  the CI is in Evidence is not fulfilled by the generated HTML.
+- **Hard-coded result values** in `build_explorer.py` (beyond
+  criteria thresholds/labels): C6 evidence `logit diff 0.0` (l. 49);
+  C10 evidence `0.753x N=2 tight` (l. 53); `54–190× costlier than
+  SSD at ≤2048 tok` (l. 122); `1.233× FAIL` v1.0 driver (l. 160);
+  `70 unit checks` (l. 165); hardware/OS strings `i7-9750H 6C/12T,
+  16 GiB … macOS 26.7.3` (ll. 170–171); verdict strings themselves
+  are hard-coded (ll. 44–53). Also the C9 label `Within 1.25x of
+  oracle` (l. 52) contradicts the design threshold ≤1.15×
+  (`research/EXPERIMENT_DESIGN.md:93`); the actual 1.113 ratio
+  passes either way.
+
+### R6-6. 1.7B subset — PARTIAL
+
+`exp_17b_subset_20261213_125006.json`: `tokens_match_ram` =
+`{ram_only: true, static_ssd: true, adaptive: true}` — **all true ✓**
+(first-8 `[6511, 98, 98, 40275, 6643, 84, 216, 96]` identical in all
+arms). Walls: ram_only 77.155 s, static_ssd **114.486 s**, adaptive
+**83.748 s** (adaptive/SSD = 0.7315). Adaptive accounted peak
+**74448896** vs required **213909504** = **0.348039 (34.80%)**, under
+the 35% cap (74868326 B) ✓.
+
+`static_ssd` peak `0`: the driver *does* sample every step —
+`accounted.append(mosaic_ram_used)` unconditionally at
+`python/mosaic_driver.py:471` — but for `static_ssd` each completed
+block is snapshotted then moved to SSD inside `place_block`
+(ll. 385–400) before that step's sample (placement at ll. 466–470
+precedes the sample), so post-placement RAM samples are
+structurally 0 and the transient snapshot RAM is never sampled;
+`ram_only` likewise never calls `place_block` (ll. 466) and also
+records 0. `research/FINAL_BENCHMARK_REPORT.md:20–21` ("0 = not
+recorded, not zero") and the explorer ("not recorded on static
+path") warn correctly **in substance** — 0 must not be read as a
+measured peak — but "not sampled/not recorded" misdescribes the
+mechanism (sampled every step, always post-move). Hence PARTIAL on
+the honesty wording, PASS on all numbers.
+
+### R6-7. Remote — PASS
+
+`git ls-remote origin`:
+
+```
+1406f9a2c0b885908db85cf6e17e22ac041c6b59  HEAD / refs/heads/main
+f2af6fd9dd6ce407b77c3cc7c66b4763deb55ef3  refs/heads/research/ultimate-completion
+4813eed6951f4d404ad275f5850f3e2daab5c5b0  refs/heads/research/v1.1-improvements
+ad31fef111ac9cd61bb2d22302aab1516331ef58  refs/pull/1/head
+5a74503c2a58cad87b04f43be75f107d3d7e4667  refs/tags/mosaic-v1.0
+144094beb72e4b574829a01dfb143e0a4b8b8671  refs/tags/mosaic-v1.0^{}
+```
+
+Remote `research/ultimate-completion` (`f2af6fd…`) **equals local
+HEAD exactly** (pushed before this audit; this audit pushed
+nothing); remote `main`, `research/v1.1-improvements`, and tag refs
+match local heads. Repo visibility **PRIVATE** (§R6-1).
+
+### R6 overall
+
+**PARTIAL.** The ultimate additions' quantitative core verifies:
+frozen tag/results intact (27 A / 0 M / 0 D), orchestrator
+validate/list/dry-run execute clean, adapter smoke passes with
+token-identical output and honest llama.cpp refusal, `capi.cpp`
+ultimate diff is additive-only stats fields, fig10/11/12 headline
+numbers recompute exactly (6.931196→6.9s, 40.531563→40.5s, int8
+MAPE 26.604933%, oracle medians 3.00/3.33/1.55 s, C4 p95 0.44 ms),
+explorer's main displayed numbers match artifacts, and the 1.7B
+subset shows tokens matching with adaptive peak 74448896 =
+34.80% of required under the 35% cap. The defects are in the
+guarantee/documentation layer, not the data: (i) the orchestrator
+frozen-guard cannot refuse or detect in-place overwrites of frozen
+files as claimed; (ii) fig12's manifest lists no sources (vacuous
+QA pass) and the QA note attributes the 5 pre-existing arch FAILs
+to PNG dimensions when the actual failing check is source-hash
+drift in `capi.cpp`/`mosaic_driver.py`; (iii) the explorer's
+bootstrap-CI evidence renders `ratio None (bootstrap {})` against
+a real artifact CI of [0.646, 0.952], and several result values
+(0.0 logit diff, 0.753x, 54–190×, 1.233×, 70 checks) are
+hard-coded; (iv) the static_ssd `0` caveat is honest in substance
+but misdescribes post-placement sampling as "not sampled". None of
+these overturns a stored number; all four should be fixed before
+the ultimate branch is described as fully verified.

@@ -85,6 +85,10 @@ def run_one(name: str, extra_args: list[str], resume: bool) -> dict:
     manifest = MANIFESTS / f"orch_{name}_{stamp}.json"
     before = {p.name for p in RESULTS.glob("*")} if RESULTS.exists() else set()
     frozen = frozen_paths()
+    # Experiments may only write benchmarks/results/ + manifests; hash-guard
+    # the frozen EVIDENCE subset (code legitimately evolves across versions).
+    frozen_hashes = {rel: sha256(ROOT / rel) for rel in frozen
+                     if rel.startswith("benchmarks/results/") and (ROOT / rel).is_file()}
     rec = {"experiment": name, "desc": spec["desc"], "cmd": spec["cmd"] + extra_args,
            "started": (t0 := time.time()), "machine": machine_meta(), "resume": resume}
     if resume and (done := list(MANIFESTS.glob(f"orch_{name}_*.json"))):
@@ -106,7 +110,11 @@ def run_one(name: str, extra_args: list[str], resume: bool) -> dict:
     for n in new:
         rel = f"benchmarks/results/{n}"
         if rel in frozen:
-            rec.setdefault("violations", []).append(f"overwrote frozen artifact: {rel}")
+            rec.setdefault("violations", []).append(f"wrote over frozen path: {rel}")
+    for rel, h in frozen_hashes.items():
+        pp = ROOT / rel
+        if not pp.is_file() or sha256(pp) != h:
+            rec.setdefault("violations", []).append(f"MODIFIED/DELETED frozen artifact: {rel}")
     rec["new_outputs"] = [{"path": f"benchmarks/results/{n}", "sha256": sha256(RESULTS / n)}
                           for n in new if (RESULTS / n).is_file()]
     rec["status"] = "completed" if proc.returncode == 0 and "violations" not in rec else "failed"
@@ -127,6 +135,22 @@ def validate() -> int:
         code, _, path = line.partition("\t")
         if code and code[0] in "MD":
             problems.append(f"frozen result modified/deleted: {path}")
+    # Verify frozen EVIDENCE checksums (results + frozen paper). Code files
+    # in the same manifest legitimately drift across versions (v1.1 C2/C4,
+    # ultimate stats fields) — reported as info, not failure.
+    code_drift = []
+    if FROZEN.exists():
+        for line in FROZEN.read_text().splitlines():
+            parts = line.split()
+            if len(parts) >= 2 and len(parts[0]) == 64:
+                rel = parts[-1].lstrip("*")
+                pp = ROOT / rel
+                evidence = rel.startswith("benchmarks/results/") or rel.startswith("research/PAPER_DRAFT")
+                if pp.is_file() and sha256(pp) != parts[0]:
+                    (problems if evidence else code_drift).append(
+                        f"frozen {'evidence' if evidence else 'code'} checksum mismatch: {rel}")
+    if code_drift:
+        print(f"info: {len(code_drift)} code files drifted vs v1.0 manifest (expected across versions)")
     for p in sorted(RESULTS.glob("*.json")):
         try:
             json.loads(p.read_text())

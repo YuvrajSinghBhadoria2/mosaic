@@ -30,3 +30,9 @@ pre-existing PNG-dimension check failures on architecture diagrams
 (exported via save_architecture at diagram size, below qa width threshold);
 data figures all PASS. Recorded honestly; arch PNG re-export at >=2000px
 is a cosmetic follow-up, not a data-integrity issue.
+
+## Correction (round-6 audit)
+The 5 arch/fig01 FAILs are `sources_hash_match=False` (manifest source
+hashes predate later code edits to capi.cpp/mosaic_driver.py), NOT PNG
+dimensions — all hashes/exports exist. Pre-existing, affects provenance
+freshness only; data figures (fig02-12) unaffected. Corrects the note above.

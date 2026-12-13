@@ -17,6 +17,6 @@ branch adds only). Frozen files byte-identical (orchestrator validate PASS).
 | C9 | oracle gap | 1.11x lossless EST / 2.15x any EST | PASS/FAIL split |
 | 17B-sub | cross-model | adaptive 83.7s < ssd 114.5s tight35%, n=1 | probe-ext. |
 
-Caveats: static_ssd accounted peak not sampled on 1.7B subset path (0 =
-not recorded, not zero); oracle values are labelled estimates; Exp I first
+Caveats: static_ssd accounted peak is sampled post-move every step (~0 by
+construction on the static path; not a budget-compliance measure); oracle values are labelled estimates; Exp I first
 runs superseded (documented, retained). Stats: research/STATISTICAL_VALIDATION.md.
