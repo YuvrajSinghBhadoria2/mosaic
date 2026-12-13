@@ -9,3 +9,5 @@ provenance, 1.7B subset artifact, frozen integrity. Auditor is a separate
 subagent session; main-agent claims were not inherited.
 Frozen tag mosaic-v1.0 = 144094b re-verified every round; results diff vs
 freeze remains add-only (orchestrator validate PASS).
+
+Round 7: scoped re-verification of round-6 fixes — ALL PASS (guard traces, fig12 sources, explorer CI, QA cause, frozen, remote). See V1_1_INDEPENDENT_AUDIT.md.

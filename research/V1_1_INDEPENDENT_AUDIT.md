@@ -910,3 +910,214 @@ hard-coded; (iv) the static_ssd `0` caveat is honest in substance
 but misdescribes post-placement sampling as "not sampled". None of
 these overturns a stored number; all four should be fixed before
 the ultimate branch is described as fully verified.
+
+---
+
+## Round-7 verification (scoped re-verification of round-6 defects) — independent subagent
+
+**Scope:** only the six round-6 defects below, on branch
+`research/ultimate-completion` at local HEAD
+`c4a99de1138bc1c5f6dfb08506097bfe400adefd`, verified from raw
+files/execution; no main-agent claim taken on trust. Allowed
+executions only: `orchestrator.py validate`, `qa_check.py`, explorer
+grep/read, git/`gh` read-only commands. No benchmarks run; nothing
+pushed; no files modified by this audit except this append
+(`qa_check.py`'s overwrite of `FIGURE_QA_REPORT.md` was restored
+with `git checkout`, as in round 6, leaving the tree clean apart
+from this append). The append itself is uncommitted by design, so
+local HEAD remains `c4a99de…` at verification time.
+
+| # | Item | Verdict |
+|---|---|---|
+| 1 | Orchestrator frozen-hash guard in `run_one` + checksum `validate()` | **PASS** (detection, not pre-run refusal — see caveat) |
+| 2 | fig12 manifest sources non-empty + hashes match disk | **PASS** |
+| 3 | Explorer ratio/CI, C9 label, hard-coded footnote, `static_ssd` wording | **PASS** |
+| 4 | QA-report cause correction + `qa_check.py` rerun | **PASS** |
+| 5 | Frozen integrity unchanged + repo PRIVATE | **PASS** |
+| 6 | Remote ultimate vs local HEAD | **PASS** |
+
+### R7-1. Orchestrator guard + validate — PASS
+
+`python3 benchmarks/orchestrator.py validate` (exit 0):
+
+```
+info: 3 code files drifted vs v1.0 manifest (expected across versions)
+VALIDATE: PASS — frozen tag intact, results add-only, manifests verify
+```
+
+exactly as required. Independent recomputation of every
+`V1_RELEASE_CHECKSUMS.txt` entry confirms the partition behind that
+line: **0 evidence mismatches** (all `benchmarks/results/*` +
+`research/PAPER_DRAFT*` entries present and matching) and exactly
+**3 code drifts**: `src/capi.cpp`, `python/mosaic_driver.py`,
+`tests/test_main.cpp`.
+
+Code trace (`benchmarks/orchestrator.py`):
+
+- `validate()` (ll. 141–153) now reads `V1_RELEASE_CHECKSUMS.txt`,
+  recomputes SHA-256 per entry, appends evidence mismatches
+  (`benchmarks/results/` or `research/PAPER_DRAFT…`) to `problems`
+  and non-evidence mismatches to `code_drift`, which is printed as
+  `info: … code files drifted` (l. 153) and never affects the
+  PASS/FAIL verdict (ll. 165–169). The tag check (ll. 128–131) and
+  the git `M`/`D` add-only leg over `benchmarks/results/`
+  (ll. 132–137) are retained.
+- `run_one()` (ll. 81–123) builds `frozen_hashes` **before** the
+  subprocess: `{rel: sha256(ROOT/rel) for rel in frozen_paths()
+  if rel.startswith("benchmarks/results/") and (ROOT/rel).is_file()}`
+  (ll. 90–91), where the subprocess runs at l. 105. **After** the
+  run it recomputes **every** pre-existing frozen evidence file
+  (ll. 114–117): `if not pp.is_file() or sha256(pp) != h` appends
+  `MODIFIED/DELETED frozen artifact: <rel>` to `violations`, and
+  `status` becomes `failed` whenever `violations` is present
+  (l. 120). The old new-filename check (ll. 108–113) is retained
+  in addition. **Hypothetical in-place overwrite trace (no file
+  was actually overwritten):** overwriting an existing frozen
+  results file in place produces no new filename, but its path is
+  in `frozen_hashes` with the pre-run hash `h`; post-run
+  `sha256(pp) != h`, so a violation is recorded and the run is
+  marked failed — the round-6 blind spot is closed. Deletion is
+  caught by the `not pp.is_file()` arm.
+- **Caveat (does not change the verdict against the stated
+  criterion):** the guard *detects* post-hoc; it does not refuse
+  pre-run — the subprocess (l. 105) executes before the comparison
+  (ll. 114–117), so a violating experiment could damage a file and
+  only then be flagged `failed`. `run_one` also hashes only frozen
+  files that exist at start and only under `benchmarks/results/`
+  (the frozen paper is covered by `validate()`, not `run_one`),
+  and `validate()`'s checksum loop silently skips missing files
+  (`if pp.is_file() and …`, l. 149), relying on the git-diff leg
+  for deletions. No evidence file is currently missing or
+  mismatched, so validate PASSes legitimately today.
+
+### R7-2. fig12 manifest — PASS
+
+`research/figures/manifests/fig12_oracle_overhead_manifest.json`
+`sources` is now non-empty (2 entries; round 6 found `[]`).
+Recomputed SHA-256 vs disk:
+
+| Path | Manifest sha256 | Recomputed | Match | Bytes |
+|---|---|---|---|---|
+| `benchmarks/results/analysis_c9_c8v2.json` | `2a446cef…4303c6` | `2a446cefb2937d26517f89b590d189325d8337b532db35002aab9a457b4303c6` | ✓ | 3669 = 3669 ✓ |
+| `benchmarks/results/probe_c4_20261213_122726.json` | `566856b4…b8748` | `566856b43f82ef1969117825299bb105eca72e5cc33ae1283348cdf5db5b8748` | ✓ | 314 = 314 ✓ |
+
+Both required paths present with both hash and byte count matching
+the files on disk (also confirmed by `shasum -a 256`). The fig12
+QA pass is no longer vacuous.
+
+### R7-3. Explorer — PASS
+
+In `research/explorer/index.html` (line 78, C1 row): **"ratio 0.804
+(bootstrap (0.646, 0.952))"** — present exactly once; `"None"`,
+`"{}"` and `"ratio None"` occur **0 times** in the generated HTML.
+These are the correct roundings of the stored artifact
+`bootstrap_c1.json` `v2.comparisons.static_ssd`:
+`median_ratio_of_medians = 0.8036493685 → 0.804`,
+`bootstrap_paired_95ci = [0.6457136164, 0.9517630279] → (0.646,
+0.952)`. Builder confirmation:
+`research/explorer/build_explorer.py:40`
+`_ssd = boot["v2"]["comparisons"]["static_ssd"]`, l. 41
+`ci = tuple(round(x,3) for x in _ssd["bootstrap_paired_95ci"])`,
+l. 42 `ratio_ssd = round(_ssd["median_ratio_of_medians"], 3)`,
+rendered at l. 45.
+
+- **C9 label:** "Within 1.15x of oracle (design §5.3)" — builder
+  l. 53 and index.html C9 row (§R7-3 grep: `Within 1.15x` ×1),
+  replacing the round-6 "1.25x" contradiction.
+- **Hard-coded footnote:** index.html ll. 79–83 (builder ll.
+  160–164): "Reference values quoted from audited text (not
+  regenerated here): C10 0.753x, v1.0-driver C2 1.233x, recompute
+  54–190x, C6 logit diff 0.0, 70 unit checks — see
+  `research/STATISTICAL_VALIDATION.md`." All five round-6
+  hard-coded values are now explicitly listed as quoted references.
+- **`static_ssd` peak wording:** index.html l. 64 (builder l.
+  145): "sampled post-move (~0 by construction; not a budget
+  measure)" — correctly describes the post-placement sampling
+  mechanism identified in round 6.
+
+### R7-4. QA cause + rerun — PASS
+
+`research/figures/FIGURE_QA_REPORT.md` ll. 34–38 now contain the
+correction: "The 5 arch/fig01 FAILs are `sources_hash_match=False`
+(manifest source hashes predate later code edits to
+capi.cpp/mosaic_driver.py), NOT PNG dimensions … Corrects the note
+above." (The original ultimate-run note at ll. 26–32 is preserved
+above the correction, explicitly superseded.)
+
+Rerun (`research/figures/scripts/qa_check.py`; the shell-default
+`python3` shim lacks matplotlib, so as in round 6 it was run with
+`PATH=/usr/local/bin:$PATH python3 …`, exit 0):
+
+- **fig10_pareto, fig11_residuals, fig12_oracle_overhead: PASS**,
+  every check `True` (exports, PDF/SVG headers, PNG dims,
+  `sources_hash_match`, `script_hash_match`).
+- **Overall 13/18 PASS** — exactly as required.
+- The 5 FAILs (`arch_controller`, `arch_lifecycle`,
+  `arch_pipeline`, `arch_system`, `fig01_architecture`) each show
+  `png_width_ge_2000=True, png_height_ge_800=True` with
+  `sources_hash_match=False` as the sole failing check —
+  independently corroborating the correction's cause.
+  `FIGURE_QA_REPORT.md` was then restored (`git checkout`) so the
+  committed correction text remains in the tree.
+
+### R7-5. Frozen integrity + PRIVATE — PASS
+
+- `git rev-parse 'mosaic-v1.0^{commit}'` →
+  `144094beb72e4b574829a01dfb143e0a4b8b8671` — exact required hash.
+- `git diff --name-status mosaic-v1.0 HEAD -- benchmarks/results/`:
+  **27 paths, all `A` (added), 0 `M`, 0 `D`** — results diff vs tag
+  remains add-only, unchanged in kind since round 6.
+- `gh repo view --json visibility,nameWithOwner,isPrivate` →
+  `{"isPrivate":true,"nameWithOwner":"YuvrajSinghBhadoria2/mosaic","visibility":"PRIVATE"}`
+  — **PRIVATE confirmed**.
+
+### R7-6. Remote — PASS
+
+Local HEAD (`research/ultimate-completion`):
+`c4a99de1138bc1c5f6dfb08506097bfe400adefd`.
+`git ls-remote origin`:
+
+```
+1406f9a2c0b885908db85cf6e17e22ac041c6b59  HEAD / refs/heads/main
+c4a99de1138bc1c5f6dfb08506097bfe400adefd  refs/heads/research/ultimate-completion
+4813eed6951f4d404ad275f5850f3e2daab5c5b0  refs/heads/research/v1.1-improvements
+ad31fef111ac9cd61bb2d22302aab1516331ef58  refs/pull/1/head
+5a74503c2a58cad87b04f43be75f107d3d7e4667  refs/tags/mosaic-v1.0
+144094beb72e4b574829a01dfb143e0a4b8b8671  refs/tags/mosaic-v1.0^{}
+```
+
+Remote `research/ultimate-completion` (`c4a99de…`) **equals local
+HEAD exactly** at verification time. This audit made no commit and
+no push: the present append is uncommitted, so once the parent
+session commits it, local will be one commit ahead of remote until
+pushed — reported here so that expected divergence is not mistaken
+for a pre-existing mismatch.
+
+### R7 overall
+
+**PASS (scoped).** All six round-6 defects are fixed as specified:
+(i) `run_one` now hashes every pre-existing frozen evidence file
+before the subprocess and compares after, so an in-place overwrite
+or deletion of a frozen file — invisible to the old filename-set
+guard — is traced to an explicit `MODIFIED/DELETED frozen artifact`
+violation and a `failed` status (detection after the run, not
+pre-run refusal); `validate()` verifies the frozen evidence
+checksums from `V1_RELEASE_CHECKSUMS.txt`, passes, and reports the
+exactly-three code drifts (`capi.cpp`, `mosaic_driver.py`,
+`test_main.cpp`) as info only. (ii) fig12's manifest lists both
+required sources with SHA-256s and byte counts recomputed
+byte-for-byte against disk. (iii) The explorer renders ratio
+0.804 with bootstrap CI (0.646, 0.952) from
+`boot["v2"]["comparisons"]["static_ssd"]` (no `None`/`{}` in the
+HTML), labels C9 "Within 1.15x", footnotes all hard-coded reference
+values as quoted-not-regenerated, and words the `static_ssd` peak
+"sampled post-move". (iv) `FIGURE_QA_REPORT.md` carries the
+`sources_hash_match=False` correction, and the `qa_check.py`
+rerun confirms fig10/11/12 PASS and 13/18 overall with PNG dims
+True on all five arch FAILs. (v) Frozen tag `144094b…` exact,
+results diff 27 A / 0 M / 0 D, repo PRIVATE. (vi) Remote ultimate
+equals local HEAD `c4a99de…`. Residual caveats are minor and
+previously-noted in kind: detection is post-hoc rather than
+pre-run refusal, `validate()` skips missing files in its checksum
+loop (none missing today), and `qa_check.py` needs the
+non-shim interpreter for matplotlib.
