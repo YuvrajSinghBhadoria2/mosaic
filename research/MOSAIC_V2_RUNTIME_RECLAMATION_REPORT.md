@@ -21,7 +21,9 @@ metadata; buffer RSS never returns. MADV_FREE was measured next.
   idle system. MADV_FREE alone FAILS the decisive condition here.
 - Same buffer via `mmap`: `munmap` of 120 MB → resident **205 → 82 MB**
   (immediate); `mmap(MAP_FIXED)` remap restores VA, writes land normally.
-Conclusion: genuine reclamation requires an mmap-backed KV buffer whose
+Evidence files: benchmarks/micro_madvise_test.c (+results/micro_madvise_output.txt),
+benchmarks/micro_munmap_test.c (+results/micro_munmap_output.txt) — rerun outputs
+captured verbatim. Conclusion: genuine reclamation requires an mmap-backed KV buffer whose
 pages we own outright — implemented as a custom ggml buffer type (HBM-style
 pattern) in the patch, selected by `MOSAIC_KV_MMAP=1` + CPU buffer type.
 
@@ -30,8 +32,8 @@ pattern) in the patch, selected by `MOSAIC_KV_MMAP=1` + CPU buffer type.
   (holes refilled anonymously first so whole-range munmap always succeeds).
 - `llama_kv_reclaim(ctx, seq, il, p0, n, kv_dim)`: resolves pos→cells,
   requires dim0-contiguous layout (`ne[0]==kv_dim`), F32, mmap buft;
-  page-rounds the byte span **inward** (partial edge pages stay resident —
-  that is the ~5% gap between munmapped bytes and RSS delta), munmaps,
+  page-rounds the byte span **inward** (partial edge pages stay resident;
+  measured RSS delta / munmapped = 0.999–1.000 across cycles), munmaps,
   records holes. Idempotent (overlap → 0 new bytes). Returns bytes or -1.
 - `llama_kv_copy_in` remaps holes (`MAP_FIXED` anon) before writing, so
   restore is transparent and byte-exact (fault test T6).
@@ -56,8 +58,8 @@ Run 2 (authoritative; run 1 identical deltas, its `kv_total_mb` field had a
 | B | 0 | flat (no reclaim) | ~0 | ~0 | — | flat |
 | C | 0/1/2 | 744.4→681.9 MB | **−62.5 MB** | −62.5 MB | 65.6 MB | 744.6 MB |
 | D | 0/1/2 | 684.5→567.6 MB | **−117.0 MB** | −117.0 MB | 122.7 MB | 684.6 MB |
-Tokens: A=B=C=D exact (32/32 greedy). Demote 0.07–4.1 s (SSD writes dominate
-in C), reclaim 0.07–0.19 s, restore 0.5–1.1 s. Fig14 visualizes phases.
+Tokens: A=B=C=D exact (32/32 greedy). Demote 0.06–3.6 s (SSD writes dominate
+in C), reclaim 0.07–0.19 s, restore 0.44–1.43 s. Fig14 visualizes phases.
 Caveat: libmosaic snapshot buffers inflate RSS ~180 MB during snapshot and
 malloc arenas retain part afterwards (visible in B absolutes) — disclosed,
 does not affect demote→reclaim deltas.

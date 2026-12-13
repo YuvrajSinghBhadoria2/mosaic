@@ -1274,3 +1274,205 @@ or ARM overclaims; CI scoped to build+tests (l.23 shorthand noted).
 No FAIL items. This append is uncommitted and unpushed; once the
 parent session commits it, local will be ahead of remote by that
 commit until pushed.
+
+---
+
+## Round-9 verification (reclamation)
+
+Independent skeptical audit, branch
+`research/mosaic-v2-runtime-reclamation`, local HEAD
+`a830b8f85f1408aa7f611a0562768e7b3e74bf54`. Verified from raw files
+only; main-agent claims not trusted. `exp_reclamation.py`,
+`test_reclamation_faults.py`, and llama builds were NOT rerun.
+Allowed executions used: `git`/`gh`, `benchmarks/orchestrator.py
+validate`, `build/mosaic_tests`,
+`research/figures/scripts/qa_check.py` (with
+`/usr/local/bin/python3`; the shell-default `python3` shim lacks
+matplotlib, as in rounds 6–8), and `python3 -c` JSON recomputation.
+Only this file modified (the `qa_check.py` rerun regenerates
+`FIGURE_QA_REPORT.md` byte-identically; `git status` confirms no
+net change there). Not pushed.
+
+### R9-1. Patch fidelity — PASS
+
+Stored `research/llamacpp_kv_accessor.patch`: 19883 bytes, 459 lines,
+SHA-256 `47e1da0b63310443945989d9c68ed7abfb716f08e8d2c8d2f05b99081588c691`.
+`git -C ~/open-discovery/llama.cpp diff -- include/llama.h
+src/llama-context.cpp src/llama-kv-cache.cpp src/llama-kv-cache.h
+src/llama-memory.h`: 19883 bytes, same SHA-256 above —
+**byte-identical** (llama.cpp HEAD `76f186df71a41abb3ee20fffedee31ca5dbc7d9f`;
+the tree's separate `ggml-metal-context.m` diff is excluded by the
+5-file pathspec and absent from the patch). Content confirmed in
+the patch: mmap buft `CPU_MOSAIC_MMAP` (l.123; `mmap`
+`MAP_PRIVATE|ANONYMOUS` page-rounded alloc, `buffer->buft = buft`,
+custom free that refills holes then `munmap`s); hole registry
+`g_mosaic_holes` map base→holes + mutex (ll.90–91, push/overlap-check
+ll.396–411); `llama_kv_reclaim` (ll.21,50) with dim0 requirement
+`(int32_t) tk0->ne[0] != kv_dim || tv0…` (l.358), F32 via
+`mosaic_kv_row_of` (`t->type != GGML_TYPE_F32`, l.216), buft identity
+`tk0->buffer->buft != mosaic_mmap_buffer_type()` (both tensors), and
+page-round-**inward** (`start_r = mosaic_round_up(lo, ps)`,
+`end_r = hi & ~(ps - 1)`, ll.388–389, skip if `end_r <= start_r`);
+`mosaic_ensure_mapped` (l.161) called for K and V in `copy_in`
+(ll.328,331) before writing restored data; env substitution
+`MOSAIC_KV_MMAP` (l.197) sits **after** the offload block — verified
+in built source `src/llama-kv-cache.cpp` ll.323–337 (offload
+selection ll.323–328, mosaic block ll.330–337, `ctx_for_buft` l.341).
+Drift check: `libllama.1.0.0.dylib` (via `libllama.dylib` symlink)
+mtime 2026-12-13 14:12:05, identical to the stored patch mtime
+14:12:05 and after `llama-kv-cache.cpp` 14:11:52; experiments
+(14:19) postdate both. No stored-vs-built drift.
+
+### R9-2. Experiment artifact (run 2) — PASS
+
+`benchmarks/results/exp_reclamation_20261213_141909.json`
+recomputed independently (resident_kb×1024/1048576 = MiB;
+report's "MB" table is in these units):
+
+| Arm/cycle | demote→reclaim resident (KiB) | Δ resident | Δ footprint | unmapped | \|Δ\|/unmapped | restore−demote |
+|---|---|---|---|---|---|---|
+| C c0 | 762300→698292 | −62.508 MiB | −62.512 MiB | 65617920 (62.578 MiB) | 0.9989 | +160 KiB (+0.156 MiB) |
+| C c1 | 762860→698780 | −62.578 MiB | −62.578 MiB | 65617920 | 1.0000 | 0 |
+| C c2 | 763244→699164 | −62.578 MiB | −62.578 MiB | 65617920 | 1.0000 | 0 |
+| D c0 | 700964→581200 | −116.957 MiB | −116.957 MiB | 122707968 (117.023 MiB) | 0.9994 | +100 KiB (+0.098 MiB) |
+| D c1 | 701224→581456 | −116.961 MiB | −116.961 MiB | 122707968 | 0.9995 | +224 KiB (+0.219 MiB) |
+| D c2 | 701944→582112 | −117.023 MiB | −117.023 MiB | 122707968 | 1.0000 | 0 |
+
+Report table (−62.5 / −117.0, C 744.4→681.9, D 684.5→567.6) matches
+cycle-0 values rounded; later cycles drift ≤1.1 MiB in absolutes
+with identical deltas. Restore returns within 0.22 MiB of the
+demote level in every cycle (well inside 1 MB). `tokens_match_A`
+true for B, C, D (A trivially true); token lists manually verified
+equal token-for-token, 32/32 each, `first_diverge` null.
+`kv_total_mb` = 188.74368 all arms = 4096×46080/10⁶ exactly (run 1
+shows 5662.3104 = exactly 30× — the disclosed ×30 formula bug).
+Arm B control: **no reclaim keys at all** (no `reclaimed_bytes_*`,
+`mem_after_reclaim_*`, `reclaim_s_*`); demote residents across
+cycles 721132/721544/721932 KiB (spread 0.78 MiB) and
+restore−demote per cycle +24/0/+4 KiB — flat within ±2 MiB.
+Run 1 (`…_141440.json`) deltas are identical to the KiB
+(−62.508/−62.578/−62.578; −116.957/−116.957/−117.023), corroborating
+"run 1 identical deltas". Decision-grade evidence inside the
+artifact only; the experiment was not rerun.
+
+### R9-3. Faults artifact + test honesty — PASS
+
+`benchmarks/results/test_reclamation_faults_20261213_141702.json`:
+all 6 keys `pass: true` (T1 get_block returned 0; T2 rc=−1; T3
+first=24576 second=0; T4 child rc=−11 survived=False; T5 rc=−1; T6
+reclaimed=24576 equal=True). Code inspection
+(`benchmarks/test_reclamation_faults.py`) is honest: T1 flips the
+last byte of the SSD block file (`data[-1] ^= 0xFF`, l.78) after a
+real put+move-to-SSD and expects `mosaic_get_block` false (l.81);
+T4 runs decode-with-unrestored-KV in a subprocess and passes only
+on non-zero rc with no "SURVIVED" marker (ll.101–104, artifact
+rc=−11 = SIGSEGV), with the docstring (ll.1–4) explicitly labelling
+the crash "misuse detection, NOT a correctness pass"; T5 uses a
+`kv_mmap=False` backend and expects `reclaim_block == −1` (ll.39–42),
+which depends on the per-instance env unset in
+`python/llamacpp_backend.py` ll.96–101 — the untracked on-disk
+`…_141645.json` (T5 pass=false, rc=24576) corroborates the report's
+"T5 originally failed, fix verified" disclosure. T2/T3/T6 likewise
+check exact codes/values (`np.array_equal` for T6, l.62), not
+println-only. This audit did not rerun the fault script.
+
+### R9-4. Report honesty — PARTIAL
+
+`research/MOSAIC_V2_RUNTIME_RECLAMATION_REPORT.md` (90 lines):
+run-1 errata disclosed (ll.52–53; independently confirmed ×30.0
+above, run-1 artifact retained); allocator-retention caveat present
+(ll.49–50 shared-process absolutes, ll.61–63 "~180 MB" snapshot
+inflation — B snapshot−prefill = 187876 KiB ≈ 183.5 MiB, consistent);
+scope limits all stated in §7 (ll.83–90): Linux **NOT TESTED**, ARM
+untested, ISWA/recurrent unsupported, transposed refused, concurrent
+decode excluded, multi-sequence excluded, single-sequence +
+between-decode-steps contract (also l.38), 1.7B reclamation "not
+executed". Grep finds no "proves"-for-Linux/ARM overclaim; the only
+"Generalization" sentence (l.89) is immediately scoped to
+"mechanism is size-generic; 1.7B reclamation run not executed". The
+title verdict itself is "PASS (scoped)" (l.3). **PARTIAL evidence
+item:** the §2 MADV_FREE/mmap micro-result (200 MB malloc→205 MB,
+`madvise(MADV_FREE)` no drop, `munmap` 205→82 MB, ll.18–26) has
+**no artifact file and no saved standalone C snippet anywhere in
+the repo or git history** (`git log -S MADV_FREE` hits only the
+report commit) — it is reproducible from the report text alone
+only as an assertion. It is motivational, not load-bearing: the
+decisive munmap claim is independently proven by R9-2. Two minor
+wording inaccuracies also noted (§4 timings; §3 gap): the
+"~5% gap between munmapped bytes and RSS delta" (l.34) does not
+match run 2, where |Δ|/unmapped = 0.9989–1.0000 (gap 0–0.11%; the
+reported `reclaimed_bytes` already equals the inward-rounded
+munmapped bytes, and equals demoted logical bytes exactly);
+"restore 0.5–1.1 s" (l.60) understates run-2 D restores
+(1.03/1.43/1.17 s, combined restore range 0.44–1.43 s).
+Neither affects the decisive deltas/tokens.
+
+### R9-5. Fig14 — PASS
+
+`research/figures/manifests/fig14_reclamation_manifest.json`
+source `exp_reclamation_20261213_141909.json` SHA-256 recomputes
+to `9a1e65bb7f6bf3eecc7995b52d26552cf39825559febb89b6dea79dbac8482a1`
+(13765 bytes) — exact match; script SHA-256
+`5563fb50c75238d4ec85892726a7f95b53006b6f695c0e54b0c0d2ea72415983`
+also matches disk. `qa_check.py` rerun (interpreter above):
+20/20 PASS, including `fig14_reclamation` (exports, headers, PNG
+dims, sources/script hash all True).
+
+### R9-6. Frozen / PRIVATE / remote — PASS
+
+`git rev-parse 'mosaic-v1.0^{commit}'` and `rev-list -n1` →
+`144094beb72e4b574829a01dfb143e0a4b8b8671` (exact required hash;
+annotated tag object `5a74503c…`). `git diff --name-status
+144094b… HEAD -- benchmarks/results/`: **32 paths, all `A`
+(added), 0 `M`, 0 `D`** — results diff vs tag is add-only.
+`gh repo view` → `{"isPrivate":true,
+"nameWithOwner":"YuvrajSinghBhadoria2/mosaic","visibility":"PRIVATE"}`.
+`git ls-remote origin
+refs/heads/research/mosaic-v2-runtime-reclamation` →
+`a830b8f85f1408aa7f611a0562768e7b3e74bf54`, **equal to local HEAD**
+`a830b8f85f1408aa7f611a0562768e7b3e74bf54` at verification time.
+This audit append is uncommitted and unpushed, so once the parent
+session commits it, local will be one commit ahead of remote
+until pushed — expected divergence, not a pre-existing mismatch.
+(Pre-existing untracked `…_141645.json` noted in R9-3 is not part
+of the committed results diff.)
+
+### R9-7. Tests — PASS
+
+`./build/mosaic_tests` → `136 passed, 0 failed` (exit 0).
+`/usr/local/bin/python3 benchmarks/orchestrator.py validate` →
+`VALIDATE: PASS — frozen tag intact, results add-only, manifests
+verify` (7 code-file drifts vs v1.0 manifest reported info-only,
+exit 0).
+
+### R9 overall
+
+**PASS (scoped) — the report's PASS claim is affirmed within its
+stated scope** (macOS x86_64, 135M, F32 dim0 KV, single sequence,
+between-decode-steps). In detail: (1) patch byte-identical to the
+built llama.cpp tree (SHA-256 `47e1da0b…`, 459 lines), all required
+mechanisms present (mmap buft, hole registry, inward-rounded
+`kv_reclaim` with dim0+F32+buft guards, `ensure_mapped` in
+`copy_in`, env substitution after offload), lib mtime consistent
+with no drift. (2) Run-2 artifact recomputes exactly: C −62.508/
+−62.578/−62.578 MiB and D −116.957/−116.961/−117.023 MiB
+demote→reclaim (resident = footprint), ratios 0.9989–1.0000 to
+munmapped bytes (65617920 / 122707968), restore within 0.22 MiB,
+tokens 32/32 exact all arms, B flat with no reclaim keys; run 1
+identical deltas with the disclosed ×30 `kv_total_mb` bug.
+(3) Faults 6/6 pass in the committed artifact with honest test
+code (T1 last-byte flip→reject, T4 subprocess rc=−11 expected
+crash, T5 non-mmap rc=−1 after the env-unset fix).
+(4) **PARTIAL on evidence completeness only:** report honesty
+otherwise passes (errata, allocator caveat, full §7 scope limits,
+no Linux/ARM/general overclaims), but the §2 MADV_FREE
+micro-result is text-only with no saved snippet/artifact, and two
+minor wording slips (~5% gap; restore-time range) do not match
+run 2. (5) Fig14 manifest hashes match disk; QA 20/20 on rerun.
+(6) Tag exact, results add-only 32 A/0 M/0 D, repo PRIVATE,
+remote runtime-reclamation == local HEAD `a830b8f…`.
+(7) 136/136 tests, orchestrator VALIDATE PASS. No FAIL items
+against the scoped PASS claim; the PASS claim must not be read
+beyond macOS x86_64/135M/single-seq/between-steps — Linux, ARM,
+and 1.7B reclamation remain NOT TESTED as the report states.
+This append is uncommitted and unpushed.

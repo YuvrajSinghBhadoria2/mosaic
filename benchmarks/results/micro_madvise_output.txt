@@ -1,0 +1,4 @@
+after touch:    resident=205360KB footprint=205140KB
+madvise(FREE) rc=0 resident=205368KB footprint=205148KB
+after re-read:  resident=205368KB footprint=205148KB byte=-85
+after free:     resident=568KB footprint=348KB
