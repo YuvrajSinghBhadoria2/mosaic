@@ -1,4 +1,6 @@
 #include "mosaic/cost_model.hpp"
+
+#include <cmath>
 #include <algorithm>
 #include <cstdio>
 

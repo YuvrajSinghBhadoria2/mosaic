@@ -40,6 +40,10 @@ REGISTRY = {
                   "desc": "1.7B tight-budget subset (n=1/arm, labelled probe)", "est_min": 8},
     "17bprobe": {"cmd": ["python3", "benchmarks/exp_17b_probe.py"],
                  "desc": "1.7B ample-budget feasibility probe", "est_min": 6},
+    "llamademo": {"cmd": ["python3", "benchmarks/demo_llamacpp.py"],
+                  "desc": "llama.cpp MOSAIC end-to-end managed demo (needs patched libllama)", "est_min": 5},
+    "llamasweep": {"cmd": ["python3", "benchmarks/exp_llama_sweep.py"],
+                   "desc": "llama.cpp multi-model subset (135M/1.7B-Q8/1.7B-Q4, labelled n=3)", "est_min": 20},
 }
 SUITES = {"probes": ["baseline", "c4probe", "c2profile"],
           "subset": ["17bsubset"], "all-cheap": ["baseline", "c4probe", "c2profile", "17bprobe"]}

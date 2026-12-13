@@ -1,0 +1,198 @@
+diff --git a/include/llama.h b/include/llama.h
+index 7122143..c049f44 100644
+--- a/include/llama.h
++++ b/include/llama.h
+@@ -838,6 +838,14 @@ extern "C" {
+     // Check if the memory supports shifting
+     LLAMA_API bool llama_memory_can_shift(llama_memory_t mem);
+ 
++    // MOSAIC patch: copy raw F32 KV for one layer and a contiguous position
++    // range of a sequence in/out of the cache. Buffers are row-major
++    // [n][kv_dim]. Returns false if unsupported, tensor not F32, or any
++    // position in [p0, p0+n) has no cell for seq_id. Requires the context
++    // to use F32 K/V cache types (llama_context_params.type_k/type_v).
++    LLAMA_API bool llama_kv_copy_out(const struct llama_context * ctx, llama_seq_id seq_id, int32_t il, llama_pos p0, int32_t n, int32_t kv_dim, float * k_out, float * v_out);
++    LLAMA_API bool llama_kv_copy_in (struct llama_context * ctx, llama_seq_id seq_id, int32_t il, llama_pos p0, int32_t n, int32_t kv_dim, const float * k_in, const float * v_in);
++
+     //
+     // State / sessions
+     //
+diff --git a/src/llama-context.cpp b/src/llama-context.cpp
+index 6cd39ac..98014c3 100644
+--- a/src/llama-context.cpp
++++ b/src/llama-context.cpp
+@@ -4908,6 +4908,22 @@ bool llama_memory_seq_rm(
+     return mem->seq_rm(seq_id, p0, p1);
+ }
+ 
++bool llama_kv_copy_out(const struct llama_context * ctx, llama_seq_id seq_id, int32_t il, llama_pos p0, int32_t n, int32_t kv_dim, float * k_out, float * v_out) {
++    if (!ctx) {
++        return false;
++    }
++    auto * mem = llama_get_memory(ctx);
++    return mem ? mem->kv_copy_out(seq_id, il, p0, n, kv_dim, k_out, v_out) : false;
++}
++
++bool llama_kv_copy_in(struct llama_context * ctx, llama_seq_id seq_id, int32_t il, llama_pos p0, int32_t n, int32_t kv_dim, const float * k_in, const float * v_in) {
++    if (!ctx) {
++        return false;
++    }
++    auto * mem = llama_get_memory(ctx);
++    return mem ? mem->kv_copy_in(seq_id, il, p0, n, kv_dim, k_in, v_in) : false;
++}
++
+ void llama_memory_seq_cp(
+         llama_memory_t mem,
+           llama_seq_id seq_id_src,
+diff --git a/src/llama-kv-cache.cpp b/src/llama-kv-cache.cpp
+index 5dd0e5f..e20e3e6 100644
+--- a/src/llama-kv-cache.cpp
++++ b/src/llama-kv-cache.cpp
+@@ -437,6 +437,116 @@ void llama_kv_cache::clear(bool data) {
+     }
+ }
+ 
++// MOSAIC patch: raw KV copy out/in for (seq, model layer, pos range).
++// Orientation-agnostic: handles both [kv_dim, n_ctx] and transposed
++// [n_ctx, kv_dim] ggml layouts via tensor strides. F32 tensors only.
++namespace {
++
++bool mosaic_kv_row_of(const ggml_tensor * t, int32_t kv_dim, int32_t & row) {
++    if (t == nullptr || t->type != GGML_TYPE_F32 || kv_dim <= 0) {
++        return false;
++    }
++    if (t->ne[2] != 1 || t->ne[3] != 1) {
++        return false;  // rank >2 layouts unsupported by this patch
++    }
++    if ((int32_t) t->ne[0] == kv_dim || (int32_t) t->ne[1] == kv_dim) {
++        row = kv_dim;
++        return true;
++    }
++    return false;
++}
++
++void mosaic_kv_copy_tensor(const ggml_tensor * t, const std::vector<uint32_t> & cells,
++                           int32_t kv_dim, float * buf32, bool to_kernel) {
++    char * base = (char *) t->data;
++    const bool dim0 = (int32_t) t->ne[0] == kv_dim;
++    for (int32_t i = 0; i < (int32_t) cells.size(); ++i) {
++        const uint32_t c   = cells[i];
++        float * dst        = buf32 + (size_t) i * kv_dim;
++        for (int32_t d = 0; d < kv_dim; ++d) {
++            float * p = (float *) (base + (dim0 ? (size_t) c * t->nb[1] + (size_t) d * t->nb[0]
++                                                 : (size_t) d * t->nb[1] + (size_t) c * t->nb[0]));
++            if (to_kernel) {
++                *p = dst[d];
++            } else {
++                dst[d] = *p;
++            }
++        }
++    }
++}
++
++} // namespace
++
++bool llama_kv_cache::kv_copy_out(llama_seq_id seq_id, int32_t il, llama_pos p0, int32_t n, int32_t kv_dim, float * k_out, float * v_out) const {
++    if (n <= 0 || k_out == nullptr || v_out == nullptr) {
++        return false;
++    }
++    const kv_layer * layer = nullptr;
++    for (const auto & L : layers) {
++        if ((int32_t) L.il == il) {
++            layer = &L;
++            break;
++        }
++    }
++    if (layer == nullptr) {
++        return false;
++    }
++    const ggml_tensor * tk = layer->k_stream.empty() ? layer->k : layer->k_stream[0];
++    const ggml_tensor * tv = layer->v_stream.empty() ? layer->v : layer->v_stream[0];
++    int32_t rowk = 0, rowv = 0;
++    if (!mosaic_kv_row_of(tk, kv_dim, rowk) || !mosaic_kv_row_of(tv, kv_dim, rowv)) {
++        return false;
++    }
++    const auto & spos = v_cells.at(seq_to_stream.at(seq_id)).seq_pos_get(seq_id);
++    std::vector<uint32_t> cells;
++    cells.reserve(n);
++    for (int32_t i = 0; i < n; ++i) {
++        auto it = spos.lower_bound({p0 + i, 0});
++        if (it == spos.end() || it->first != p0 + i) {
++            return false;
++        }
++        cells.push_back(it->second);
++    }
++    mosaic_kv_copy_tensor(tk, cells, rowk, k_out, false);
++    mosaic_kv_copy_tensor(tv, cells, rowv, v_out, false);
++    return true;
++}
++
++bool llama_kv_cache::kv_copy_in(llama_seq_id seq_id, int32_t il, llama_pos p0, int32_t n, int32_t kv_dim, const float * k_in, const float * v_in) {
++    if (n <= 0 || k_in == nullptr || v_in == nullptr) {
++        return false;
++    }
++    const kv_layer * layer = nullptr;
++    for (const auto & L : layers) {
++        if ((int32_t) L.il == il) {
++            layer = &L;
++            break;
++        }
++    }
++    if (layer == nullptr) {
++        return false;
++    }
++    ggml_tensor * tk = layer->k_stream.empty() ? layer->k : layer->k_stream[0];
++    ggml_tensor * tv = layer->v_stream.empty() ? layer->v : layer->v_stream[0];
++    int32_t rowk = 0, rowv = 0;
++    if (!mosaic_kv_row_of(tk, kv_dim, rowk) || !mosaic_kv_row_of(tv, kv_dim, rowv)) {
++        return false;
++    }
++    const auto & spos = v_cells.at(seq_to_stream.at(seq_id)).seq_pos_get(seq_id);
++    std::vector<uint32_t> cells;
++    cells.reserve(n);
++    for (int32_t i = 0; i < n; ++i) {
++        auto it = spos.lower_bound({p0 + i, 0});
++        if (it == spos.end() || it->first != p0 + i) {
++            return false;
++        }
++        cells.push_back(it->second);
++    }
++    mosaic_kv_copy_tensor(tk, cells, rowk, const_cast<float *>(k_in), true);
++    mosaic_kv_copy_tensor(tv, cells, rowv, const_cast<float *>(v_in), true);
++    return true;
++}
++
+ bool llama_kv_cache::seq_rm(llama_seq_id seq_id, llama_pos p0, llama_pos p1) {
+     // TODO: refactor [TAG_KV_CACHE_SHARE_CELLS]
+     if (other) {
+diff --git a/src/llama-kv-cache.h b/src/llama-kv-cache.h
+index 1b40f6f..53b26ac 100644
+--- a/src/llama-kv-cache.h
++++ b/src/llama-kv-cache.h
+@@ -138,6 +138,10 @@ public:
+     void clear(bool data) override;
+ 
+     bool seq_rm  (llama_seq_id seq_id,                              llama_pos p0, llama_pos p1) override;
++
++    // MOSAIC patch overrides (see llama_memory_i)
++    bool kv_copy_out(llama_seq_id seq_id, int32_t il, llama_pos p0, int32_t n, int32_t kv_dim, float * k_out, float * v_out) const override;
++    bool kv_copy_in (llama_seq_id seq_id, int32_t il, llama_pos p0, int32_t n, int32_t kv_dim, const float * k_in, const float * v_in) override;
+     void seq_cp  (llama_seq_id seq_id_src, llama_seq_id seq_id_dst, llama_pos p0, llama_pos p1) override;
+     void seq_keep(llama_seq_id seq_id)                                                          override;
+     void seq_add (llama_seq_id seq_id,                              llama_pos p0, llama_pos p1, llama_pos shift) override;
+diff --git a/src/llama-memory.h b/src/llama-memory.h
+index 37d01ed..22a7d17 100644
+--- a/src/llama-memory.h
++++ b/src/llama-memory.h
+@@ -145,6 +145,11 @@ struct llama_memory_i {
+     virtual void seq_add (llama_seq_id seq_id,                              llama_pos p0, llama_pos p1, llama_pos shift) = 0;
+     virtual void seq_div (llama_seq_id seq_id,                              llama_pos p0, llama_pos p1, int d) = 0;
+ 
++    // MOSAIC patch: raw KV block copy for (layer, pos range). Default
++    // unsupported (false) for memory types that cannot expose it safely.
++    virtual bool kv_copy_out(llama_seq_id /*seq_id*/, int32_t /*il*/, llama_pos /*p0*/, int32_t /*n*/, int32_t /*kv_dim*/, float * /*k_out*/, float * /*v_out*/) const { return false; }
++    virtual bool kv_copy_in (llama_seq_id /*seq_id*/, int32_t /*il*/, llama_pos /*p0*/, int32_t /*n*/, int32_t /*kv_dim*/, const float * /*k_in*/, const float * /*v_in*/) { return false; }
++
+     virtual llama_pos seq_pos_min(llama_seq_id seq_id) const = 0;
+     virtual llama_pos seq_pos_max(llama_seq_id seq_id) const = 0;
+ 

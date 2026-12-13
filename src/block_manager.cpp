@@ -20,6 +20,17 @@ BlockManager::BlockManager(ManagerConfig cfg) : cfg_(std::move(cfg)) {
     if (!cfg_.ssd_dir.empty()) {
         std::error_code ec;
         fs::create_directories(cfg_.ssd_dir, ec);
+        // Crash recovery: remove orphan temp files from interrupted atomic
+        // writes (see ssd_write). Final .bin files are never touched here;
+        // corrupt finals are detected by CRC on read, never silently used.
+        if (fs::exists(cfg_.ssd_dir, ec)) {
+            for (const auto& e : fs::directory_iterator(cfg_.ssd_dir, ec)) {
+                const std::string name = e.path().filename().string();
+                if (name.size() > 4 && name.compare(name.size() - 4, 4, ".tmp") == 0) {
+                    fs::remove(e.path(), ec);
+                }
+            }
+        }
     }
 }
 BlockManager::~BlockManager() {
@@ -428,7 +439,8 @@ bool BlockManager::ssd_write(const BlockId& id, const uint8_t* data, size_t byte
     std::snprintf(name, sizeof(name), "/blk_%llu_%d_%d.bin",
                   (unsigned long long)id.seq, id.layer, id.block_idx);
     std::string path = cfg_.ssd_dir + name;
-    int fd = ::open(path.c_str(), O_WRONLY | O_CREAT | O_TRUNC, 0644);
+    const std::string tmp_path = path + ".tmp";  // atomic publish via rename
+    int fd = ::open(tmp_path.c_str(), O_WRONLY | O_CREAT | O_TRUNC, 0644);
     if (fd < 0) return false;
     struct Hdr { char magic[8]; uint64_t seq; int32_t layer, block_idx, token_start, token_count, kv_dim, codec; uint64_t payload_bytes; uint32_t crc; uint32_t pad; } h {};
     std::memcpy(h.magic, "MOSAIC1", 8);
@@ -458,12 +470,17 @@ bool BlockManager::ssd_write(const BlockId& id, const uint8_t* data, size_t byte
     if (ok && cfg_.ssd_fsync) { if (::fsync(fd) != 0) ok = false; }
     ::close(fd);
     stats_.ssd_write_seconds += secs_since(t0);
+    if (ok && ::rename(tmp_path.c_str(), path.c_str()) != 0) ok = false;
+    if (ok && cfg_.ssd_fsync) {
+        int dfd = ::open(cfg_.ssd_dir.c_str(), O_RDONLY);
+        if (dfd >= 0) { ::fsync(dfd); ::close(dfd); }
+    }
     if (ok) {
         stats_.ssd_writes++;
         stats_.ssd_bytes_written += bytes + sizeof(h);
         path_out = path;
     } else {
-        ::unlink(path.c_str());
+        ::unlink(tmp_path.c_str());
     }
     return ok;
 }

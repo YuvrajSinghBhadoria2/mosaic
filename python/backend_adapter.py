@@ -122,7 +122,10 @@ class TorchlessBackend(Backend):
 
 
 class LlamaCppBackend(Backend):
-    """Stub by design: no verified ggml KV accessor exists in this repo.
+    """V1.1 honest stub — SUPERSEDED in V2 by python/llamacpp_backend.py
+    (real integration via research/llamacpp_kv_accessor.patch). Kept so
+    v1.1 imports/references stay valid; import the V2 class for real use.
+    Original stub rationale: no verified ggml KV accessor existed in this repo.
     See research/FINAL_BACKEND_COMPATIBILITY.md for the porting requirements
     (stable per-(layer, token_range) KV read/write, GQA layout translation,
     token-exactness oracle) that must be met before this can be enabled."""

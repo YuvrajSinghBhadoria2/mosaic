@@ -79,6 +79,25 @@ mape_rows = "".join(
     f'<tr><td>{esc(op)}</td><td>{m["MAPE_pct"]:.1f}%</td><td>{m["bias_pct"]:+.1f}%</td><td>{m["n_cells"]}</td></tr>'
     for op, m in expj["metrics"].items())
 
+_demo_files = sorted(R.glob("demo_llamacpp_*.json"))
+if _demo_files:
+    _d = json.loads(_demo_files[-1].read_text())
+    _rows = "".join(
+        f'<tr><td>{esc(a)}</td><td>{r["n_match_ref"]}/{len(_d["ref"]["tokens"])}</td>'
+        f'<td>{esc(r["first_diverge_idx"])}</td><td>{esc(r["phases_s"].get("tier_counts_after_demote", ""))}</td></tr>'
+        for a, r in _d.get("arms", {}).items())
+    demo_live = (f'<p>Real llama.cpp execution with MOSAIC tiers (snapshot → demote → '
+                 f'eviction-simulated zero → restore → continue). Unmanaged wall '
+                 f'{_d["ref"]["wall_s"]:.1f}s.</p><table><tr><th>arm</th><th>tokens match</th>'
+                 f'<th>first diverge</th><th>tiers after demote</th></tr>{_rows}</table>'
+                 f'<p class="src">Source: {esc(_demo_files[-1].name)}. Reproduce: '
+                 f'python3 benchmarks/demo_llamacpp.py (needs patched libllama, see '
+                 f'research/llamacpp_kv_accessor.patch).</p>')
+else:
+    demo_live = ('<p class="note">No demo artifact yet — run '
+                 '<code>python3 benchmarks/demo_llamacpp.py</code> with a patched '
+                 'libllama build, then regenerate this page.</p>')
+
 html_doc = f"""<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -107,7 +126,7 @@ h2{{font-size:20px;margin:6px 0 10px}} p{{max-width:72ch}} .note{{color:var(--mu
 <nav id="tabs">
 <button data-t="overview" class="on">Overview</button><button data-t="arch">Architecture</button>
 <button data-t="bench">Benchmarks</button><button data-t="cost">Cost model</button>
-<button data-t="evidence">Evidence</button><button data-t="repro">Reproducibility</button></nav>
+<button data-t="evidence">Evidence</button><button data-t="live">Live demo</button><button data-t="repro">Reproducibility</button></nav>
 <main>
 <section id="overview" class="on"><h2>Research question</h2>
 <p>Can an online, measured, cost-aware controller manage transformer KV-cache across RAM retention,
@@ -162,6 +181,10 @@ C10 0.753x, v1.0-driver C2 1.233x, recompute 54–190x, C6 logit diff 0.0, 70 un
 see research/STATISTICAL_VALIDATION.md. *C1 PASS is formal at n=5 (see STATISTICAL_VALIDATION.md for CI + caveats).
 C2 PASS applies to the v1.1+ driver; the v1.0 driver measurement (1.233× FAIL) is preserved in
 frozen artifacts. Negative results (C7, C8) are first-class findings, not hidden.</p></section>
+
+<section id="live"><h2>Live inference demonstration (recorded run, llama.cpp backend)</h2>
+{demo_live}
+</section>
 
 <section id="repro"><h2>Reproduction</h2>
 <pre>cmake -S . -B build -DCMAKE_BUILD_TYPE=Release &amp;&amp; cmake --build build -j

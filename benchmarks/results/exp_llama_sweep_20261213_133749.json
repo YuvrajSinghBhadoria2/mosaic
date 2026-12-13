@@ -1,0 +1,80 @@
+{
+  "kind": "llama.cpp multi-model subset (n=1/arm, labelled exploratory)",
+  "models": {
+    "smollm2-135m-q8_0": {
+      "n_layers": 30,
+      "kv_dim": 192,
+      "prompt_len": 256,
+      "unmanaged_wall_s": 3.9661554030608386,
+      "adaptive_tokens_match": true,
+      "adaptive_n_match": 24,
+      "adaptive_phases_s": {
+        "prefill_gen1_s": 3.4578943530796096,
+        "snapshot_s": 0.039119836990721524,
+        "demote_s": 0.2460675280308351,
+        "demoted_by_controller": 623,
+        "evict_zero_s": 0.024824009044095874,
+        "tier_counts_after_demote": {
+          "2": 623,
+          "0": 367
+        },
+        "restore_s": 0.060584596008993685,
+        "gen2_s": 0.24780789203941822
+      },
+      "adaptive_tier_counts": {
+        "2": 623,
+        "0": 367
+      }
+    },
+    "smollm2-1.7b-q8_0": {
+      "n_layers": 24,
+      "kv_dim": 2048,
+      "prompt_len": 256,
+      "unmanaged_wall_s": 24.246517981984653,
+      "adaptive_tokens_match": true,
+      "adaptive_n_match": 24,
+      "adaptive_phases_s": {
+        "prefill_gen1_s": 22.655064107035287,
+        "snapshot_s": 0.12311583792325109,
+        "demote_s": 0.32291637698654085,
+        "demoted_by_controller": 498,
+        "evict_zero_s": 0.03134343901183456,
+        "tier_counts_after_demote": {
+          "0": 294,
+          "2": 498
+        },
+        "restore_s": 0.0939683630131185,
+        "gen2_s": 1.808660087059252
+      },
+      "adaptive_tier_counts": {
+        "0": 294,
+        "2": 498
+      }
+    },
+    "smollm2-1.7b-q4_0": {
+      "n_layers": 24,
+      "kv_dim": 2048,
+      "prompt_len": 256,
+      "unmanaged_wall_s": 14.592007094994187,
+      "adaptive_tokens_match": true,
+      "adaptive_n_match": 24,
+      "adaptive_phases_s": {
+        "prefill_gen1_s": 13.661000301945023,
+        "snapshot_s": 0.12398387002758682,
+        "demote_s": 0.31608200795017183,
+        "demoted_by_controller": 498,
+        "evict_zero_s": 0.03328866104129702,
+        "tier_counts_after_demote": {
+          "0": 294,
+          "2": 498
+        },
+        "restore_s": 0.090649917954579,
+        "gen2_s": 1.078644137014635
+      },
+      "adaptive_tier_counts": {
+        "0": 294,
+        "2": 498
+      }
+    }
+  }
+}
