@@ -133,6 +133,7 @@ class Session:
         _lib.mosaic_set_recompute.argtypes = [_CP, RECOMPUTE_FN, _CP]
         _lib.mosaic_set_recompute(self.h, self._recompute_cb, None)
         self.switch_log = []
+        self._demoted = set()  # (layer, blk) currently non-RAM (tiered-decode cache)
 
     # -- recompute callback (valid prefix replay on scratch ctx) -------------
     def _ensure_replayed(self, seq, upto):
@@ -224,6 +225,7 @@ class Session:
                                        K.ctypes.data_as(_F32P), V.ctypes.data_as(_F32P))
             if not ok:
                 raise MosaicError(f"snapshot put failed seq={seq} layer={l} blk={b}")
+            self._demoted.discard((l, b))
         return time.perf_counter() - t0
 
     def place_dormant(self, seq, policy):
@@ -355,14 +357,15 @@ class Session:
         Blocks demoted to non-RAM tiers had their window slots zeroed at
         placement time, so restoration here is genuine (not a stale copy)."""
         tpb = self.tokens_per_block
+        if not self._demoted:
+            return  # nothing demoted: window already valid (fast path, C2 fix)
         nb = upto // tpb
         K = np.empty((tpb, self.kv_dim), dtype=np.float32)
         V = np.empty_like(K)
         for b in range(nb):
             ts = b * tpb
             for l in range(self.n_layers):
-                m = self._meta(seq, l, b)
-                if m is None or m["tier"] == TIER_RAM:
+                if (l, b) not in self._demoted:
                     continue
                 ok = _lib.mosaic_get_block(self.h, int(seq), int(l), int(b),
                                            K.ctypes.data_as(_F32P), V.ctypes.data_as(_F32P))
@@ -403,6 +406,9 @@ class Session:
                 m = self._meta(seq, l, blk)
                 if m is not None and m["tier"] != TIER_RAM:
                     self.zero_window_block(l, ts, tpb)
+                    self._demoted.add((l, blk))
+                else:
+                    self._demoted.discard((l, blk))
 
     def decode_tiered(self, seq, policy, gen_n, budget_at,
                       record_logits=False, prompt_already_fed=False):
