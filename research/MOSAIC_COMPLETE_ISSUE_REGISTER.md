@@ -94,3 +94,12 @@ paths) — see AUD-20. AUD-03 cache-invariant hazard remains SUSPECTED
   refresh logits (idempotent overwrite), or primes pending from restored KV.
 - Regression test: switch-before-first-generation round-trip token match.
 - Status: REPRODUCED (2026-12-13 loop iteration 2).
+
+## Addendum (loop iteration 3, 2026-12-13): static analysis pass
+Ran `clang++ --analyze` (Apple clang 21) over all 6 core .cpp files:
+- capi.cpp:169-171 dead stores dec_p50/p95/mean in sync_costs — corroborates AUD-13.
+- compression.cpp:111 core.NullDereference warning — DISPOSITIONED FALSE
+  POSITIVE by execution: scratch harness confirms codec_encode(INT8,nullptr,4,192)
+  returns false (guard at compression.cpp:81); empty-input INT8 returns true
+  with no dereference. No new issue opened.
+- No other analyzer findings in block_manager/cost_model/hwinfo/pressure.

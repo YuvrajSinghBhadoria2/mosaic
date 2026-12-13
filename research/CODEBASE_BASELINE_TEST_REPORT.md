@@ -42,3 +42,12 @@ have been caught), restart recovery (absent feature), same-block contention,
 demote_from_COMPRESSED/promote_from_DROPPED matrix, llams multi-seq >2,
 reclaim at stream>1 with n_seq_max>2, partial-block (tc<tpb) reclaim spans,
 C ABI null/invalid-arg fuzzing, driver mixed-mode _demoted invariant.
+
+## Addendum (loop iteration 3): static analysis + claim spot-checks
+- `clang++ --analyze` over src/*.cpp: 1 corroborated dead-store (AUD-13),
+  1 false-positive null-deref (dispositioned by execution, see register).
+- README/BENCHMARK_RESULTS spot-checks: "12/12 oracle" and C1 0.80/1.96
+  ratios match artifacts; "68/68" in BENCHMARK_RESULTS.md is the frozen
+  v1.0-era suite snapshot (current suite: 136 checks incl. property-loop
+  iterations) — historical accuracy, not a current-code claim.
+- No source modified; working tree clean except this addendum.
