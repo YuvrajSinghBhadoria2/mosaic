@@ -50,7 +50,7 @@ static ManagerConfig test_cfg(const std::string& dir, size_t budget = 1ull<<30) 
 }
 
 int main() {
-    std::string base = "/private/var/folders/nj/h1w18l5s13x_9wv503_132980000gn/T/opencode/mosaic_test_ssd";
+    std::string base = (fs::temp_directory_path() / "mosaic_test_ssd").string();  // portable (was macOS-only sandbox path)
     std::error_code ec; fs::remove_all(base, ec); fs::create_directories(base);
 
     // --- HW info ---
