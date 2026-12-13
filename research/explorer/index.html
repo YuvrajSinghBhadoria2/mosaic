@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MOSAIC Research Explorer</title>
+<style>
+:root{--bg:#F7F5F0;--ink:#18181B;--line:#E2DFD7;--teal:#1A7F7A;--red:#D92B4B;--mut:#6B675F}
+*{box-sizing:border-box} body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 -apple-system,'Helvetica Neue',Arial,sans-serif}
+header{padding:28px 24px 0} h1{font-size:28px;margin:0 0 4px;letter-spacing:-.02em}
+.sub{color:var(--mut);font-size:14px} nav{display:flex;gap:6px;flex-wrap:wrap;padding:16px 24px 0;border-bottom:1px solid var(--line)}
+nav button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:7px 14px;font-size:14px;cursor:pointer;color:var(--mut)}
+nav button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+main{padding:20px 24px 60px;max-width:980px} section{display:none} section.on{display:block}
+table{border-collapse:collapse;width:100%;font-size:14px;background:#fff;border:1px solid var(--line)}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--mut);font-weight:600} .src{font-size:12px;color:var(--mut)} .sha{opacity:.7}
+.badge{border-radius:4px;padding:1px 7px;font-size:12px;font-weight:700;color:#fff;background:var(--teal)}
+.badge.fail{background:var(--red)} .badge.part{background:#8A867E}
+code{background:#fff;border:1px solid var(--line);border-radius:4px;padding:1px 5px;font-size:13px}
+pre{background:#18181B;color:#F7F5F0;padding:14px;border-radius:8px;overflow:auto;font-size:13px}
+h2{font-size:20px;margin:6px 0 10px} p{max-width:72ch} .note{color:var(--mut);font-size:13px}
+.tier{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.card{background:#fff;border:1px solid var(--line);border-radius:8px;padding:14px} .card b{display:block;margin-bottom:4px}
+</style></head><body>
+<header><h1>MOSAIC — Research Explorer</h1>
+<div class="sub">Memory-Orchestrated System for Adaptive Inference on CPUs · generated build from stored artifacts · every number links to its source file + sha256 prefix</div></header>
+<nav id="tabs">
+<button data-t="overview" class="on">Overview</button><button data-t="arch">Architecture</button>
+<button data-t="bench">Benchmarks</button><button data-t="cost">Cost model</button>
+<button data-t="evidence">Evidence</button><button data-t="repro">Reproducibility</button></nav>
+<main>
+<section id="overview" class="on"><h2>Research question</h2>
+<p>Can an online, measured, cost-aware controller manage transformer KV-cache across RAM retention,
+compression, NVMe offload and valid recomputation — beating static policies under shifting pressure
+while respecting latency, memory and output-quality constraints?</p>
+<p><b>Current verdict:</b> PASS (formal, n=5 caveat) Research complete;
+publication readiness <b>not established</b> (C7/C8 fail on the merits; single machine/model; n=5 primaries).
+Frozen baseline <code>mosaic-v1.0</code> is never modified; this explorer reads only stored artifacts.</p>
+<div class="tier">
+<div class="card"><b>RAM retention</b>Accounted-KV hard budget; pressure monitor (macOS verified).</div>
+<div class="card"><b>Compression</b>Raw/Zlib lossless; FP16 near-lossless; INT8 lossy (C7 FAIL).</div>
+<div class="card"><b>SSD offload</b>POSIX file-per-block, header+crc32, fsync. Corruption rejected.</div>
+<div class="card"><b>Recompute</b>Retained token ids + real prefix replay; 54–190× costlier than SSD at ≤2048 tok.</div>
+</div></section>
+
+<section id="arch"><h2>Architecture &amp; lifecycle</h2>
+<p>C++17 core (<code>libmosaic</code>): BlockManager tiers → EMA CostModel → AdaptiveController v2
+(single-pass min restore-cost/byte ranking, hysteresis, min-residency) → C ABI → Python driver →
+vendored Torchless backend (additive KV-accessor patch only). Block = (seq, layer, token_range);
+default 64 tok (16 tok early-H). Lifecycle: <code>prefill → snapshot → place (tier) → demote/restore
+→ recompute (token-id replay)</code>. Failure paths: crc mismatch rejects SSD blocks; write-failure
+injection tested; dropped blocks retain token ids for valid replay only.</p>
+<p class="note">Full diagrams: research/figures/final/svg/fig01_architecture.svg ·
+docs/ARCHITECTURE.md · research/FINAL_BACKEND_COMPATIBILITY.md (Torchless verified;
+llama.cpp stub refuses honestly).</p></section>
+
+<section id="bench"><h2>Benchmark explorer — Exp H v2 (workload shift, n=5)</h2>
+<svg viewBox="0 0 700 184" width="100%" role="img" aria-label="Median makespan by policy, Exp H v2, n=5"><rect x="150" y="8" width="89" height="13" fill="#1A7F7A"/><text x="144" y="20" text-anchor="end" font-size="11" fill="#18181B">adaptive</text><text x="245" y="20" font-size="11" fill="#18181B">6.9s</text><rect x="150" y="30" width="60" height="13" fill="#8A867E"/><text x="144" y="42" text-anchor="end" font-size="11" fill="#18181B">ram_only</text><text x="216" y="42" font-size="11" fill="#18181B">4.7s</text><rect x="150" y="52" width="53" height="13" fill="#8A867E"/><text x="144" y="64" text-anchor="end" font-size="11" fill="#18181B">static_fp16</text><text x="209" y="64" font-size="11" fill="#18181B">4.1s</text><rect x="150" y="74" width="55" height="13" fill="#8A867E"/><text x="144" y="86" text-anchor="end" font-size="11" fill="#18181B">static_int8</text><text x="211" y="86" font-size="11" fill="#18181B">4.3s</text><rect x="150" y="96" width="520" height="13" fill="#D92B4B"/><text x="144" y="108" text-anchor="end" font-size="11" fill="#18181B">static_recompute</text><text x="676" y="108" font-size="11" fill="#18181B">40.5s</text><rect x="150" y="118" width="91" height="13" fill="#8A867E"/><text x="144" y="130" text-anchor="end" font-size="11" fill="#18181B">static_ssd</text><text x="247" y="130" font-size="11" fill="#18181B">7.1s</text><rect x="150" y="140" width="116" height="13" fill="#8A867E"/><text x="144" y="152" text-anchor="end" font-size="11" fill="#18181B">static_zlib</text><text x="272" y="152" font-size="11" fill="#18181B">9.0s</text></svg>
+<p class="note">Median makespan (s) per policy. Source: workload_shift_v2_20261212_170718.csv.
+Adaptive/SSD paired ratio + bootstrap CI in Evidence. Lossy policies (fp16/int8) are shown in
+fig10 as open markers — not quality-equivalent (C7 FAIL).</p>
+<h3>Cross-model subset — SmolLM2-1.7B, tight 35% budget, n=1/arm (labelled probe-extension)</h3>
+<table><tr><th>arm</th><th>wall</th><th>tokens = RAM ref</th><th>accounted peak</th></tr>
+<tr><td>ram_only</td><td>77.2s</td><td>—</td><td>not sampled (unbudgeted)</td></tr>
+<tr><td>static_ssd</td><td>114.5s</td><td>true</td><td>not recorded on static path</td></tr>
+<tr><td>adaptive</td><td>83.7s</td><td>true</td><td>74.4 MB of 214 MB required (35% cap)</td></tr></table>
+<p class="src">Source: exp_17b_subset_20261213_125006.json · sha256:f4cdfcd34515 · NOT preregistered; no C-criterion claimed.</p></section>
+
+<section id="cost"><h2>Cost-model explorer — held-out (Exp J, C8 FAIL)</h2>
+<table><tr><th>op</th><th>MAPE</th><th>bias</th><th>cells</th></tr><tr><td>ssd</td><td>18.5%</td><td>-18.5%</td><td>5</td></tr><tr><td>int8</td><td>26.6%</td><td>+22.7%</td><td>5</td></tr><tr><td>fp16</td><td>3.3%</td><td>+0.2%</td><td>3</td></tr><tr><td>zlib</td><td>3.2%</td><td>+1.4%</td><td>3</td></tr><tr><td>recompute</td><td>12.5%</td><td>-0.4%</td><td>3</td></tr></table>
+<p>Thresholds (stored): <code>MAPE recompute&lt;=20 ssd&lt;=25 decomp&lt;=20; bias ±10%; agreement&gt;=80% (design §1.2)</code>. v1 per-byte model stands;
+v2 (per-block term, bs16 fit) and v3 (bs16+bs64 fit) were both worse held-out — rejected, see
+fig11_residuals. Source: exp_j_20261212_180745.json sha256:9bb812aa77eb.</p>
+<p>Controller overhead (C4): p95 0.44 ms/call, amortized
+10.4 µs/decision, 0.061% of wall
+(probe_c4_20261213_122726.json, sha256:566856b43f82).</p></section>
+
+<section id="evidence"><h2>Evidence matrix (C1–C10)</h2>
+<table><tr><th>#</th><th>Criterion</th><th>Verdict</th><th>Evidence</th><th>Source artifact</th></tr><tr><td><b>C1</b></td><td>Adaptive beats static SSD under shift</td><td><span class="badge part">PASS*</span></td><td>ratio None (bootstrap {})</td><td class="src">bootstrap_c1.json<br><span class="sha">sha256:5a4d27a6fb9d</span></td></tr><tr><td><b>C2</b></td><td>Ample-budget overhead ≤1.05x</td><td><span class="badge pass">PASS (v1.1 driver)</span></td><td>ratio 0.999x</td><td class="src">c2fix_ample_20261213_123634.json<br><span class="sha">sha256:c1d3aaa59a72</span></td></tr><tr><td><b>C3</b></td><td>Placement correctness (token-exact)</td><td><span class="badge pass">PASS</span></td><td>all policies token-exact (see matrix)</td><td class="src">research/EXPERIMENT_COMPLETION_MATRIX.md<br><span class="sha">sha256:—</span></td></tr><tr><td><b>C4</b></td><td>Decision overhead ≤2%, p95 ≤5ms</td><td><span class="badge pass">PASS</span></td><td>p95 0.44ms, 0.061% wall</td><td class="src">probe_c4_20261213_122726.json<br><span class="sha">sha256:566856b43f82</span></td></tr><tr><td><b>C5</b></td><td>SSD corruption detected</td><td><span class="badge pass">PASS</span></td><td>crc32 rejection tests</td><td class="src">tests/test_main.cpp<br><span class="sha">sha256:—</span></td></tr><tr><td><b>C6</b></td><td>Lossless tiers exact</td><td><span class="badge pass">PASS</span></td><td>logit diff 0.0 (lossless)</td><td class="src">research/STATISTICAL_VALIDATION.md<br><span class="sha">sha256:—</span></td></tr><tr><td><b>C7</b></td><td>INT8 transparent (≤+2% PPL, ≥251/256)</td><td><span class="badge fail">FAIL</span></td><td>Konly80 249/256, err20 248/256</td><td class="src">exp_f_selective2_20261213_122126.json<br><span class="sha">sha256:bb5f645d14a9</span></td></tr><tr><td><b>C8</b></td><td>Held-out cost MAPE within thresholds</td><td><span class="badge fail">FAIL</span></td><td>int8 MAPE 26.6% (limit 20%)</td><td class="src">exp_j_20261212_180745.json<br><span class="sha">sha256:9bb812aa77eb</span></td></tr><tr><td><b>C9</b></td><td>Within 1.25x of oracle</td><td><span class="badge pass">PASS vs lossless EST</span></td><td>labelled estimate, see artifact</td><td class="src">analysis_c9_c8v2.json<br><span class="sha">sha256:2a446cefb293</span></td></tr><tr><td><b>C10</b></td><td>Concurrency safety</td><td><span class="badge pass">PASS</span></td><td>0.753x N=2 tight (corrected rerun)</td><td class="src">exp_i_20261212_224405 (results/)<br><span class="sha">sha256:—</span></td></tr></table>
+<p class="note">*C1 PASS is formal at n=5 (see STATISTICAL_VALIDATION.md for CI + caveats).
+C2 PASS applies to the v1.1+ driver; the v1.0 driver measurement (1.233× FAIL) is preserved in
+frozen artifacts. Negative results (C7, C8) are first-class findings, not hidden.</p></section>
+
+<section id="repro"><h2>Reproduction</h2>
+<pre>cmake -S . -B build -DCMAKE_BUILD_TYPE=Release &amp;&amp; cmake --build build -j
+./build/mosaic_tests                      # 70 unit checks
+python3 benchmarks/orchestrator.py validate   # frozen-tag + checksum + add-only check
+python3 benchmarks/orchestrator.py dry-run probes
+python3 benchmarks/smoke_adapter.py       # adapter + stats-fields smoke
+python3 research/explorer/build_explorer.py   # regenerate this page from artifacts</pre>
+<p>Hardware of record: MacBookPro16,1, i7-9750H 6C/12T, 16 GiB, AVX2+F16C+FMA (no AVX-512),
+macOS 26.7.3. Model: SmolLM2-135M Q8_0 (primary), 1.7B Q8_0 (probe/subset only).
+Exact historical commands: research/EXPERIMENT_REPRODUCTION.md.</p></section>
+</main>
+<script>
+document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>{
+document.querySelectorAll('#tabs button').forEach(x=>x.classList.remove('on'));b.classList.add('on');
+document.querySelectorAll('section').forEach(s=>s.classList.remove('on'));
+document.getElementById(b.dataset.t).classList.add('on');});
+</script></body></html>

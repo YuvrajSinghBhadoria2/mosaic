@@ -48,3 +48,9 @@ Regenerate all: `python3 research/figures/scripts/make_figures.py`
   Fig 6 asserts agreement <1e-9).
 - Medians/IQR: numpy median over repeats; n stated on every panel.
 - PPL: teacher-forced NLL on fixed 256-token span (Exp F §4.3 method).
+
+## Ultimate additions (2026-12-13)
+- fig10_pareto — Pareto makespan vs SSD writes (H v2) + adaptive budget sweep. Script: scripts/fig10_pareto.py. Lossy = open markers (C7).
+- fig11_residuals — Exp J held-out parity (log-log) + MAPE vs C8 thresholds (v3 worse). Script: scripts/fig11_residuals.py.
+- fig12_oracle_overhead — C9 oracle EST bars + C4 p95 vs 5ms. Script: scripts/fig12_oracle_overhead.py.
+All visually inspected; SVG/PDF/PNG + manifests in final/ + manifests/.

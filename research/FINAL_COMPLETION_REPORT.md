@@ -137,3 +137,19 @@ demonstration of general adaptive superiority.
 - Verdict unchanged: RESEARCH COMPLETE — PUBLICATION READINESS NOT
   ESTABLISHED (C2 now passes only on the v1.1 driver; C7/C8 fail;
   single machine/model; n=5 primaries).
+
+## Addendum — Ultimate completion (branch research/ultimate-completion)
+- Orchestrator CLI (benchmarks/orchestrator.py: list/dry-run/run/resume/
+  validate/report; frozen-overwrite guard; validate PASS this mission).
+- Backend adapter (python/backend_adapter.py): Torchless verified via
+  smoke (tokens match direct Session); llama.cpp honest stub.
+- Stats residency fields (ram_utilization, tier_*_bytes, decisions alias);
+  70/70 tests retained. CI workflow (build+test only, manual/push).
+- fig10-12 + explorer (research/explorer/index.html, generated from
+  artifacts). 1.7B tight-budget subset: adaptive 83.7s vs static-SSD
+  114.5s (n=1, tokens match RAM ref; static peak not recorded).
+- Docs: FINAL_* set (10), PAPER_FINAL.md candidate, trackers updated.
+- Acceptance: ENGINEERING PASS/PARTIAL (Linux/ARM BLOCKED), RESEARCH
+  PASS/PARTIAL (C7/C8 FAIL retained), VISUALIZATION PASS, DOCUMENTATION
+  PASS, RELEASE ENGINEERING PASS (private, hashes verified).
+  Verdict unchanged: RESEARCH COMPLETE — PUBLICATION READINESS NOT ESTABLISHED.

@@ -1,0 +1,73 @@
+# MOSAIC: Memory-Orchestrated System for Adaptive Inference on CPUs
+## Consolidated candidate (post-v1.1 + ultimate-completion; supersedes nothing — frozen v1.0 draft untouched)
+
+### Abstract
+We study CPU-only LLM inference under shifting memory pressure. MOSAIC is a
+C++17 KV-cache block manager plus an online, EMA-calibrated cost-model
+controller that chooses, per block (sequence, layer, token range), among RAM
+retention, compression (Raw/Zlib/FP16/INT8), NVMe SSD offload, and valid
+prefix recomputation, under a hard accounted-KV budget. On SmolLM2-135M
+(Q8_0, Torchless AVX2 backend, i7-9750H/macOS), adaptive placement beats the
+best lossless static policy under workload shift (paired median ratio 0.80×,
+bootstrap 95% CI [0.646, 0.952], n=5). Lossless tiers are token-exact;
+recomputation never wins at ≤2048 tokens (54–190× SSD restore cost). Two
+preregistered quality/prediction criteria fail and are reported as negative
+results: INT8 transparency (94.5% argmax agreement; best selective hybrid
+249/256 < 251 required) and held-out cost prediction (INT8 MAPE 26.6% > 20%
+after three model forms). A labelled 1.7B tight-budget subset (adaptive
+83.7 s vs static-SSD 114.5 s, tokens identical, n=1) extends feasibility
+evidence. We release the full measurement corpus, frozen v1.0 baseline,
+and reproduction tooling; publication readiness is explicitly not claimed.
+
+### 1. Introduction — question, identity, novelty scope
+CPU-only inference makes KV memory a first-order constraint. Prior systems
+(KVPR, MTDS, EVICPRESS, Stream2LLM, RDKV, …) combine retention/compression/
+offload/recompute in GPU contexts; the broad combination is prior art. Our
+falsifiable claim is narrower: *on CPU-only hardware with measured costs,
+an online controller beats the best lossless static policy under shifting
+pressure without violating quality gates.* Criteria C1–C10 were
+preregistered (research/EXPERIMENT_DESIGN.md) and thresholds never relaxed.
+
+### 2. System architecture
+BlockManager tiers + codecs + EMA CostModel + AdaptiveController v2
+(single-pass min predicted restore-cost/byte, hysteresis, min-residency)
+over a vendored Torchless backend with an additive KV-accessor patch.
+SSD tier: POSIX file-per-block, header+CRC32, fsync. Recompute: retained
+token ids + real prefix replay only. Details: research/FINAL_SYSTEM_ARCHITECTURE.md.
+
+### 3. Methodology
+Hardware of record, models, workloads, budgets, n=5 primaries, randomized
+ordering, bootstrap CIs (B=10000, seed 20261212), oracle construction as
+labelled estimate, Exp I corrected rerun history — see
+research/STATISTICAL_VALIDATION.md and EXPERIMENT_COMPLETION_MATRIX.md.
+Raw CSV/JSON preserved unmodified since freeze; additions only.
+
+### 4. Results (traceable; artifacts in benchmarks/results/)
+C1 PASS* (0.80×, CI above). C2: v1.0 driver 1.233× FAIL preserved; v1.1+
+demoted-set-cache driver 0.999× (profiled cause removed). C4 PASS
+instrumented (p95 0.44 ms/call). C7 FAIL, C8 FAIL (three model forms
+exhausted; v1 retained). C9 PASS vs lossless oracle EST (1.11×), FAIL vs
+any-policy EST (2.15×) — both reported. C10 PASS (0.753×, N=2 tight).
+Figures fig10–fig12 (Pareto, residuals, oracle+overhead) generated from
+stored artifacts with provenance manifests.
+
+### 5. Failure analysis & limitations
+INT8 degrades argmax agreement below transparency threshold for every
+selective scheme tried; cost prediction for INT8 restore is systematically
+biased (+22.7%) under all fitted forms. Single machine/model class,
+n=5, macOS-only, repetitive greedy workloads. SSD file-per-block+fsync
+dominates place cost. These bound external validity.
+
+### 6. Reproducibility
+research/FINAL_REPRODUCTION_GUIDE.md; `benchmarks/orchestrator.py validate`
+checks frozen-tag integrity + add-only results; explorer regenerates from
+artifacts. Frozen v1.0: commit 144094b, tag mosaic-v1.0.
+
+### 7. Conclusion
+Adaptive measured control wins where it should (shift, tight budgets,
+lossless regime) and fails where reported (lossy transparency, INT8 cost
+prediction). The negative results are part of the contribution.
+
+### References (selected, verified in research/LITERATURE_REVIEW.md)
+KVPR; MTDS; EVICPRESS; Stream2LLM; RDKV; plus 22 further verified works
+(full list + matrix in research/LITERATURE_REVIEW.md, RELATED_WORK_MATRIX.md).
