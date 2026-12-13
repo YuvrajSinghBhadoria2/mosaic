@@ -1121,3 +1121,156 @@ previously-noted in kind: detection is post-hoc rather than
 pre-run refusal, `validate()` skips missing files in its checksum
 loop (none missing today), and `qa_check.py` needs the
 non-shim interpreter for matplotlib.
+
+---
+
+## Round-8 verification (V2)
+
+Independent skeptical audit, branch `research/mosaic-v2`, local HEAD
+`40b68682bb8bb0e06a18f2e1a3c4564799401806`. Verified from raw files /
+execution only; main-agent claims not trusted. Demo and sweep were
+NOT rerun (long); their stored artifacts were verified instead.
+Allowed executions used: `git`, `gh run view`, `benchmarks/orchestrator.py
+validate`, `build/mosaic_tests`, `research/figures/scripts/qa_check.py`
+(with `/usr/local/Caskroom/miniconda/base/bin/python`; system `python3`
+lacks matplotlib, as in round 7).
+
+### R8-1. Patch fidelity — PASS
+
+`research/llamacpp_kv_accessor.patch` (198 lines, 8642 bytes,
+SHA-256 `9ad3551cecf19c35a39ad5a2b32165c1c6030ddddca67435c5b19b59f34ffa5f`)
+is **byte-for-byte identical** to
+`git -C ~/open-discovery/llama.cpp diff -- include/llama.h
+src/llama-context.cpp src/llama-kv-cache.cpp src/llama-kv-cache.h
+src/llama-memory.h` (same length 8642, same SHA-256 above). llama.cpp
+tree HEAD is `76f186df71a41abb3ee20fffedee31ca5dbc7d9f`. The separate
+pre-existing working-tree diff in
+`ggml/src/ggml-metal/ggml-metal-context.m` is present in that tree but
+is **not** in the stored patch (`ggml-metal` grep: 0 hits) and is
+correctly excluded from the 5-file diff. Patch content confirmed:
+F32-only + `kv_dim <= 0` rejection (`t->type != GGML_TYPE_F32`, patch
+l.61); rank<=2 (`ne[2] != 1 || ne[3] != 1`, l.64); kv_dim-validated row
+check (`ne[0] == kv_dim || ne[1] == kv_dim`, l.67); `seq_to_stream`
+indexing in both directions
+(`v_cells.at(seq_to_stream.at(seq_id))`, ll.115,150); default-false
+virtuals on `llama_memory_i` returning `false` (ll.193–194).
+
+### R8-2. Demo artifact — PASS
+
+`benchmarks/results/demo_llamacpp_20261213_133601.json`: ref
+`kv_dim=192, n_layers=30, prompt_len=256`. All arms
+`n_match_ref == 24`, `first_diverge_idx == null`: ssd, adaptive, int8.
+Adaptive `demoted_by_controller == 623`. `tier_counts_after_demote`
+sums to 990 (= 30 layers × 33 blocks) in every arm: ssd `{2:990}`,
+adaptive `{2:623, 0:367}`, int8 `{1:990}`. All phases present and
+positive in all arms (`prefill_gen1_s`, `snapshot_s`, `demote_s`,
+`evict_zero_s`, `restore_s`, `gen2_s`; e.g. adaptive
+3.9505/0.0397/0.3338/0.0271/0.0583/0.2826 s). Code honesty confirmed:
+`benchmarks/demo_llamacpp.py` ll.7–9 docstring labels eviction as
+zeroing via `llama_kv_copy_in` (no per-block evict API; `seq_rm` would
+destroy positions; "zeroing is the honest simulation, labelled"),
+and l.97 comments "eviction simulation (zero every block in cache)";
+zeroing is via `be.set_kv_block(l, b, Z, Z)` (ll.99–102).
+`research/MOSAIC_V2_BACKEND_INTEGRATION.md` l.15 likewise says
+"eviction-SIMULATED zeroing … labelled", and l.28 states llama.cpp
+recompute replay is "NOT IMPLEMENTED in demo … not demonstrated —
+do not claim".
+
+### R8-3. Sweep artifact — PASS
+
+`benchmarks/results/exp_llama_sweep_20261213_133749.json`: 3 models,
+each `adaptive_tokens_match == true`, `adaptive_n_match == 24`:
+`smollm2-135m-q8_0` (30 layers / kv_dim 192, unmanaged 3.9662 s,
+demoted 623, tiers `{2:623, 0:367}` sum 990);
+`smollm2-1.7b-q8_0` (24 / 2048, unmanaged 24.2465 s, demoted 498,
+tiers `{0:294, 2:498}` sum 792 = 24×33);
+`smollm2-1.7b-q4_0` (24 / 2048, unmanaged 14.5920 s, demoted 498,
+tiers `{0:294, 2:498}` sum 792). kv_dim/n_layers plausible and as
+specified (135M: 30/192; 1.7B: 24/2048).
+
+### R8-4. CI evidence — PASS (scoped; run SHA predates docs/figs HEAD)
+
+`gh run view 49085764671`: conclusion `success`, status `completed`,
+single job `build-and-test` (id 150990715506) `success`, event `push`,
+branch `research/mosaic-v2`, headSha
+`36859697445b4602fe42b43ee3b0170729bbae0e`. Logs show
+`136 passed, 0 failed` (mosaic_tests) and
+`VALIDATE: PASS — frozen tag intact, results add-only, manifests verify`.
+`.github/workflows/ci.yml` at that SHA is identical to the working
+tree (`fetch-depth: 0`, l.19; `-DMOSAIC_BUILD_TORCHLESS=OFF`, l.23;
+job runs build + unit tests + orchestrator validate only, no
+benchmarks). Note: the run predates current HEAD `40b6868…`; the
+intervening commits (`3685969..HEAD`, 34 files) touch only
+`research/MOSAIC_V2_*.md` docs and `research/figures/` outputs — no
+`src/`, `tests/`, or workflow changes. Local rerun at HEAD:
+`orchestrator.py validate` → `VALIDATE: PASS` (exit 0, 7 code-file
+drifts info-only); `./build/mosaic_tests` → `136 passed, 0 failed`.
+
+### R8-5. Fig13 / QA — PASS
+
+`research/figures/manifests/fig13_cross_model_manifest.json` sources
+are non-empty (2 entries) and hashes recompute exactly against disk:
+demo `a0618a2bd80e48399d5073e41d48f486756ccf3c6ab0c9374558a3db8273d21d`
+(7134 bytes), sweep
+`1fd922158a1b2f88a7d3ae2f51262e420545b35b9629164501615e39b3a879b0`
+(2218 bytes); script hash `42171701…` also matches. `FIGURE_QA_REPORT.md`
+shows 19 PASS rows / 0 FAIL; rerun of `qa_check.py` (conda python,
+above) printed `PASS` for all 19 figures including `fig13_cross_model`
+and wrote `19/19 PASS`, leaving the tracked report byte-unchanged
+(`git status` clean for that file). Spot-check: fig13 script reads
+`sweep["models"][...]["unmanaged_wall_s"]` directly and formats
+`{:.1f}s`; for `smollm2-1.7b-q8_0` the artifact value 24.2465 s →
+`24.2s`, which is present verbatim in
+`research/figures/final/svg/fig13_cross_model.svg`. Match confirmed.
+
+### R8-6. Frozen / private — PASS
+
+`git rev-list -n1 mosaic-v1.0` and `git rev-parse
+mosaic-v1.0^{commit}` both →
+`144094beb72e4b574829a01dfb143e0a4b8b8671` (exact required hash).
+`git diff --name-status 144094b… HEAD -- benchmarks/results/`: 29
+paths, **all `A` (added), 0 `M`, 0 `D`** — results diff vs tag is
+add-only. `gh repo view` → `visibility: PRIVATE`,
+`YuvrajSinghBhadoria2/mosaic`. `git ls-remote origin`:
+`research/mosaic-v2` = `40b68682bb8bb0e06a18f2e1a3c4564799401806`
+**== local HEAD**; `research/ultimate-completion` =
+`59c962d065bfdceac031e09de87e1e3a7b131634` == local
+`research/ultimate-completion` branch.
+
+### R8-7. Capability honesty — PASS (one shorthand noted)
+
+Grep of `MOSAIC_V2_FINAL_COMPLETION_REPORT.md` +
+`MOSAIC_V2_BACKEND_INTEGRATION.md`: no Linux-benchmark claim
+(`PORTABILITY: PARTIAL — Linux build/tests PASS in CI; Linux
+benchmarks + llama runtime on Linux NOT TESTED`, FINAL ll.16–17);
+no llama-recompute claim (BACKEND l.28: `NOT IMPLEMENTED in demo …
+do not claim`); no ARM claim (`ARM BLOCKED (no hardware)`, FINAL
+l.17; corroborated by `MOSAIC_V2_PLATFORM_COMPATIBILITY.md`, ARM64
+row NOT TESTED/BLOCKED). CI is scoped to build+tests via FINAL
+l.16 ("Linux build/tests PASS in CI") alongside the run id at l.14;
+the l.23 shorthand "CI green on Linux" is only interpretable under
+that scope and is not a benchmark claim (ll.16–17 explicitly deny
+Linux benchmarks). No overclaim found in the four probed categories.
+
+### R8 overall
+
+**PASS (scoped).** (1) Stored patch is byte-identical to the built
+llama.cpp tree (SHA-256 `9ad3551c…`), ggml-metal diff correctly
+excluded, all five required guards present. (2) Demo arms
+ssd/adaptive/int8 all 24/24, diverge null, adaptive demoted 623,
+tier sums 990, phases positive; eviction zeroing labelled simulation
+in code and docs. (3) Sweep: 3 models, adaptive match true / 24 each,
+135M 30/192, 1.7B 24/2048, demoted 498 with tier sum 792 on the 1.7B
+models. (4) CI run 49085764671 success, `build-and-test`, log
+136 passed + VALIDATE PASS, workflow matches (fetch-depth 0,
+TORCHLESS=OFF); run SHA `3685969…` predates HEAD by docs/figs-only
+commits, locally revalidated at HEAD (136/136, VALIDATE PASS).
+(5) Fig13 manifest sources non-empty with hashes matching disk,
+QA 19/19 on rerun, fig13 `24.2s` = 1.7B-Q8 unmanaged 24.2465 s in the
+SVG. (6) Tag == `144094b…`, results add-only (29 A / 0 M / 0 D),
+repo PRIVATE, remote `research/mosaic-v2` == local HEAD `40b6868…`
+(ultimate `59c962d…` likewise). (7) No Linux-benchmark, llama-recompute,
+or ARM overclaims; CI scoped to build+tests (l.23 shorthand noted).
+No FAIL items. This append is uncommitted and unpushed; once the
+parent session commits it, local will be ahead of remote by that
+commit until pushed.

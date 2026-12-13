@@ -20,5 +20,5 @@ PORTABILITY: PARTIAL — Linux build/tests PASS in CI; Linux benchmarks +
 Patch: research/llamacpp_kv_accessor.patch. Backend: python/llamacpp_backend.py.
 Demo: benchmarks/demo_llamacpp.py + results/demo_llamacpp_20261213_133601.json.
 Sweep: benchmarks/exp_llama_sweep.py + exp_llama_sweep_20261213_133749.json.
-Fig13 + QA 19/19. CI green on Linux. Docs: MOSAIC_V2_* (10 files).
+Fig13 + QA 19/19. CI green on Linux (build+tests+validate scope only). Docs: MOSAIC_V2_* (10 files).
 Exact refs: branch research/mosaic-v2 (see git log); run: MOSAIC_V2_REPRODUCTION_GUIDE.md.
