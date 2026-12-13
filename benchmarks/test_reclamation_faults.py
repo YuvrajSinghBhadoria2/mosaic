@@ -11,6 +11,10 @@ from mosaic_driver import _lib, _F32P, TIER_SSD, CODEC_RAW
 from llamacpp_backend import LlamaCppBackend
 
 MODEL = "/Users/apple/open-discovery/torchless/models/smollm2-135m-q8_0.gguf"
+import os as _os
+if _os.environ.get("MOSAIC_TEST_MODEL"):
+    MODEL = _os.environ["MOSAIC_TEST_MODEL"]
+RAW = bool(_os.environ.get("MOSAIC_RAW_IDS"))
 TEXT = "The history of the railway began in the early nineteenth century when steam locomotives first carried passengers. "
 results = {}
 
@@ -22,7 +26,10 @@ def check(name, ok, detail=""):
 
 def fresh(kv_mmap=True, n=512):
     be = LlamaCppBackend(MODEL, n_ctx=4096, threads=4, tokens_per_block=16, kv_mmap=kv_mmap)
-    ids = be.tokenize(TEXT * 30)[:n]
+    if RAW:
+        ids = np.random.default_rng(7).integers(3, 4096, size=n).tolist()
+    else:
+        ids = be.tokenize(TEXT * 30)[:n]
     be.prefill_batch(ids)
     return be
 

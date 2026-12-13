@@ -39,7 +39,10 @@ MODEL_135M = os.environ.get(
     "/Users/apple/open-discovery/torchless/models/smollm2-135m-q8_0.gguf")
 
 # ---- libmosaic ctypes -------------------------------------------------------
-_lib = ctypes.CDLL(str(ROOT / "libmosaic.dylib"))
+_libpath = ROOT / "libmosaic.dylib"
+if not _libpath.exists():
+    _libpath = ROOT / "libmosaic.so"  # Linux build artifact
+_lib = ctypes.CDLL(str(_libpath))
 _F32P = ctypes.POINTER(ctypes.c_float)
 _CP = ctypes.c_void_p
 _lib.mosaic_create.restype = _CP

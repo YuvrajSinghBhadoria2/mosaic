@@ -22,22 +22,33 @@ import mosaic_driver as md
 from mosaic_driver import _lib, _F32P, TIER_SSD, TIER_COMP, CODEC_RAW, CODEC_ZLIB
 from llamacpp_backend import LlamaCppBackend
 
-MODEL = "/Users/apple/open-discovery/torchless/models/smollm2-135m-q8_0.gguf"
+MODEL = "/Users/apple/open-discovery/torchless/models/smollm2-135m-q8_0.gguf"  # overridable via --model
 PROMPT_TEXT = ("The history of the railway began in the early nineteenth century when steam "
                "locomotives first carried passengers between industrial towns. ")
 TPB, GEN = 16, 32
 
-_libsys = ctypes.CDLL("libSystem.dylib")
+_libsys = ctypes.CDLL("libSystem.dylib") if sys.platform == "darwin" else None
 
 
 def mem_kb() -> dict:
-    buf = ctypes.create_string_buffer(1024)
-    count = ctypes.c_uint32(256)
-    rc = _libsys.task_info(_libsys.mach_task_self(), 22, buf, ctypes.byref(count))  # TASK_VM_INFO
-    w = ctypes.cast(buf, ctypes.POINTER(ctypes.c_uint64))
-    return {"resident_kb": int(w[2] // 1024) if rc == 0 else -1,
-            "footprint_kb": int(w[18] // 1024) if rc == 0 else -1,
-            "peak_maxrss_kb": int(resource.getrusage(resource.RUSAGE_SELF).ru_maxrss)}
+    """Phase RSS: macOS mach TASK_VM_INFO; Linux /proc/self/status VmRSS/VmHWM
+    (+page faults from getrusage on both)."""
+    faults = resource.getrusage(resource.RUSAGE_SELF)
+    base = {"peak_maxrss_kb": int(faults.ru_maxrss), "minflt": int(faults.ru_minflt), "majflt": int(faults.ru_majflt)}
+    if sys.platform == "darwin":
+        buf = ctypes.create_string_buffer(1024)
+        count = ctypes.c_uint32(256)
+        rc = _libsys.task_info(_libsys.mach_task_self(), 22, buf, ctypes.byref(count))  # TASK_VM_INFO
+        w = ctypes.cast(buf, ctypes.POINTER(ctypes.c_uint64))
+        base.update({"resident_kb": int(w[2] // 1024) if rc == 0 else -1,
+                     "footprint_kb": int(w[18] // 1024) if rc == 0 else -1})
+    else:
+        st = {}
+        for line in open("/proc/self/status"):
+            if line.startswith(("VmRSS:", "VmHWM:")):
+                k, v = line.split(":"); st[k] = int(v.split()[0])
+        base.update({"resident_kb": st.get("VmRSS", -1), "footprint_kb": st.get("VmHWM", -1)})
+    return base
 
 
 def greedy_from(be, logits, n):
@@ -72,9 +83,9 @@ def restore_range(be, h, layers_blocks):
         be.set_kv_block(l, b, K, V)
 
 
-def run_arm(arm: str, ids: list[int], kv_bytes_per_tok: float, cycles: int) -> dict:
+def run_arm(arm: str, ids: list[int], kv_bytes_per_tok: float, cycles: int, model: str = MODEL) -> dict:
     mmap = arm in ("C", "D")
-    be = LlamaCppBackend(MODEL, n_ctx=8192, threads=4, tokens_per_block=TPB, kv_mmap=mmap)
+    be = LlamaCppBackend(model, n_ctx=8192, threads=4, tokens_per_block=TPB, kv_mmap=mmap)
     n_layers, kv_dim = be.n_layers, be.kv_dim
     out = {"arm": arm, "kv_mmap": mmap, "mem": {}}
     try:
@@ -155,20 +166,25 @@ def main():
     ap.add_argument("--prompt", type=int, default=4096)
     ap.add_argument("--cycles", type=int, default=3)
     ap.add_argument("--arms", default="A,B,C,D")
+    ap.add_argument("--model", default=MODEL)
+    ap.add_argument("--raw-ids", action="store_true", help="feed seeded random ids (tiny/random GGUF without tokenizer semantics)")
     a = ap.parse_args()
-    be0 = LlamaCppBackend(MODEL, n_ctx=8192, threads=4, tokens_per_block=TPB, kv_mmap=False)
+    be0 = LlamaCppBackend(a.model, n_ctx=8192, threads=4, tokens_per_block=TPB, kv_mmap=False)
     try:
-        ids = be0.tokenize(PROMPT_TEXT * 400)[: a.prompt]
+        if a.raw_ids:
+            ids = np.random.default_rng(7).integers(3, 4096, size=a.prompt).tolist()
+        else:
+            ids = be0.tokenize(PROMPT_TEXT * 400)[: a.prompt]
         kv_per_tok = be0.n_layers * be0.kv_dim * 2 * 4
     finally:
         be0.close()
     assert len(ids) == a.prompt, len(ids)
-    out = {"model": MODEL, "prompt_len": len(ids), "tpb": TPB, "kv_bytes_per_tok": kv_per_tok,
+    out = {"model": a.model, "raw_ids": a.raw_ids, "platform": sys.platform, "prompt_len": len(ids), "tpb": TPB, "kv_bytes_per_tok": kv_per_tok,
            "method": "mach TASK_VM_INFO resident_size+phys_footprint at phase boundaries; ru_maxrss peak; greedy threads=4",
            "arms": {}}
     ref = None
     for arm in a.arms.split(","):
-        r = run_arm(arm, ids, kv_per_tok, a.cycles)
+        r = run_arm(arm, ids, kv_per_tok, a.cycles, model=a.model)
         if arm == "A":
             ref = r["tokens"]
         if ref is not None and "tokens" in r:

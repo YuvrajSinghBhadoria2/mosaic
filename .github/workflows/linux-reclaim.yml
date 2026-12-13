@@ -1,0 +1,56 @@
+name: Linux runtime reclamation (manual)
+
+# Phase B (V3): REAL Linux runtime validation of mmap KV reclamation.
+# Manual dispatch only (builds patched llama.cpp ~10 min on the runner).
+# This is a runtime benchmark job, NOT the deterministic CI gate.
+
+on:
+  workflow_dispatch:
+
+jobs:
+  linux-reclaim:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          path: mosaic
+      - uses: actions/checkout@v4
+        with:
+          repository: ggml-org/llama.cpp
+          ref: 76f186df71a41abb3ee20fffedee31ca5dbc7d9f
+          path: llama
+      - name: Install toolchain
+        run: sudo apt-get update && sudo apt-get install -y cmake g++ zlib1g-dev python3-numpy
+      - name: Apply MOSAIC KV patch
+        run: git -C llama apply ../mosaic/research/llamacpp_kv_accessor.patch && git -C llama diff --stat | tail -3
+      - name: Build patched libllama (CPU only)
+        run: |
+          cmake -S llama -B llama/build -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=ON \
+            -DLLAMA_BUILD_TESTS=OFF -DLLAMA_BUILD_EXAMPLES=OFF -DLLAMA_BUILD_TOOLS=OFF \
+            -DLLAMA_BUILD_SERVER=OFF -DLLAMA_BUILD_APP=OFF -DLLAMA_BUILD_COMMON=OFF \
+            -DGGML_METAL=OFF -DGGML_BLAS=OFF -DLLAMA_CURL=OFF
+          cmake --build llama/build -j $(nproc) --target llama
+      - name: Build MOSAIC core
+        run: |
+          cmake -S mosaic -B mosaic/build -DCMAKE_BUILD_TYPE=Release -DMOSAIC_BUILD_TORCHLESS=OFF
+          cmake --build mosaic/build -j $(nproc)
+          cp mosaic/build/libmosaic.so mosaic/libmosaic.so
+          ./mosaic/build/mosaic_tests 2>&1 | tail -2
+      - name: Generate tiny random GGUF (no network needed)
+        run: PYTHONPATH=$PWD/llama/gguf-py python3 mosaic/benchmarks/gen_tiny_gguf.py /tmp/tiny-llama.gguf $PWD/llama
+      - name: Run Linux reclamation experiment (tiny model, prompt 4096)
+        env:
+          MOSAIC_LLAMA_LIB: ${{ github.workspace }}/llama/build/bin/libllama.so
+        run: |
+          cd mosaic
+          python3 benchmarks/exp_reclamation.py --model /tmp/tiny-llama.gguf --raw-ids \
+            --prompt 4096 --cycles 1 --arms A,C,D 2>&1 | tail -6
+          MOSAIC_TEST_MODEL=/tmp/tiny-llama.gguf MOSAIC_RAW_IDS=1 python3 benchmarks/test_reclamation_faults.py 2>&1 | grep -E "PASS|FAIL" | tail -7
+      - name: Upload experiment artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: linux-reclamation-${{ github.run_id }}
+          path: mosaic/benchmarks/results/exp_reclamation_*.json
+          if-no-files-found: warn
