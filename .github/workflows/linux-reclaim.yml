@@ -45,6 +45,7 @@ jobs:
         env:
           MOSAIC_LLAMA_LIB: ${{ github.workspace }}/llama/build/bin/libllama.so
         run: |
+          set -o pipefail
           cd mosaic
           python3 benchmarks/exp_reclamation.py --model /tmp/tiny-llama.gguf --raw-ids \
             --prompt 4096 --cycles 1 --arms A,C,D 2>&1 | tail -6

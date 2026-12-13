@@ -22,7 +22,10 @@ import numpy as np
 
 from backend_adapter import Backend
 
-_DEFAULT_LIB = pathlib.Path("~/open-discovery/llama.cpp/build/bin/libllama.dylib").expanduser()
+import glob as _glob
+_cands = _glob.glob(str(pathlib.Path.home() / "open-discovery/llama.cpp/build/bin/libllama.dylib")) + \
+    _glob.glob(str(pathlib.Path.home() / "open-discovery/llama.cpp/build/bin/libllama.so"))
+_DEFAULT_LIB = pathlib.Path(_cands[0]) if _cands else pathlib.Path("~/open-discovery/llama.cpp/build/bin/libllama.dylib").expanduser()
 GGML_TYPE_F32 = 0
 LLAMA_FLASH_ATTN_TYPE_DISABLED = 0
 
@@ -106,7 +109,10 @@ class LlamaCppBackend(Backend):
         # ggml backend discovery searches the EXECUTABLE's directory (python),
         # not libllama's — explicitly load backends from libllama's dir first.
         _libdir = str(pathlib.Path(lib_path or os.environ.get("MOSAIC_LLAMA_LIB", str(_DEFAULT_LIB))).expanduser().parent)
-        _ggml = ctypes.CDLL(str(pathlib.Path(_libdir) / "libggml.dylib"))
+        _ggml_cands = sorted(pathlib.Path(_libdir).glob("libggml.dylib")) + sorted(pathlib.Path(_libdir).glob("libggml.so"))
+        if not _ggml_cands:
+            raise RuntimeError(f"no libggml in {_libdir}")
+        _ggml = ctypes.CDLL(str(_ggml_cands[0]))
         _ggml.ggml_backend_load_all_from_path.argtypes = [ctypes.c_char_p]
         _ggml.ggml_backend_load_all_from_path.restype = None
         _ggml.ggml_backend_load_all_from_path((_libdir + "/").encode())
