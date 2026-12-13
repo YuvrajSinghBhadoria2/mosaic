@@ -20,7 +20,7 @@ from llamacpp_backend import LlamaCppBackend
 
 PROMPT = ("The history of the railway began in the early nineteenth century, when steam "
           "locomotives first carried passengers between industrial towns in northern England. ")
-GEN1, GEN2, TPB = 8, 16, 64
+GEN1, GEN2, TPB = 8, 16, 8  # TPB=8: 256+8=264 divisible -> only full blocks snapshot/restored (honest scope)
 
 
 def greedy(be: LlamaCppBackend, n: int, logits) -> tuple[list[int], object]:
@@ -150,7 +150,8 @@ def main():
     a = ap.parse_args()
     be_tmp = LlamaCppBackend(a.model, n_ctx=2048, threads=4, tokens_per_block=TPB)
     try:
-        ids = be_tmp.tokenize(PROMPT * 3)[:256]
+        ids = be_tmp.tokenize(PROMPT * 30)[:256]
+        assert len(ids) == 256, len(ids)
         kv_dim = be_tmp.kv_dim
     finally:
         be_tmp.close()

@@ -37,6 +37,32 @@ class LlamaCppCounts:
     pass
 
 
+class _Batch(ctypes.Structure):
+    """Exact llama_batch layout (include/llama.h). llama_batch_init RETURNS
+    BY VALUE — holding it as a pointer crashes."""
+    _fields_ = [
+        ("n_tokens", ctypes.c_int32), ("token", ctypes.POINTER(ctypes.c_int32)),
+        ("embd", ctypes.POINTER(ctypes.c_float)), ("pos", ctypes.POINTER(ctypes.c_int32)),
+        ("n_seq_id", ctypes.POINTER(ctypes.c_int32)),
+        ("seq_id", ctypes.POINTER(ctypes.POINTER(ctypes.c_int32))),
+        ("logits", ctypes.POINTER(ctypes.c_int8)),
+    ]
+
+
+class _ModelParams(ctypes.Structure):
+    """Exact llama_model_params layout (include/llama.h @ 76f186d). Passed
+    BY VALUE to llama_model_load_from_file — pointer passing crashes."""
+    _fields_ = [
+        ("devices", ctypes.c_void_p), ("tensor_buft_overrides", ctypes.c_void_p),
+        ("n_gpu_layers", ctypes.c_int32), ("split_mode", ctypes.c_int), ("load_mode", ctypes.c_int),
+        ("lazy_mode", ctypes.c_int), ("main_gpu", ctypes.c_int32), ("tensor_split", ctypes.c_void_p),
+        ("progress_callback", ctypes.c_void_p), ("progress_callback_user_data", ctypes.c_void_p),
+        ("kv_overrides", ctypes.c_void_p), ("vocab_only", ctypes.c_bool), ("check_tensors", ctypes.c_bool),
+        ("use_extra_bufts", ctypes.c_bool), ("no_host", ctypes.c_bool), ("no_alloc", ctypes.c_bool),
+        ("load_mtp", ctypes.c_bool),
+    ]
+
+
 class _CtxParams(ctypes.Structure):
     """Exact llama_context_params layout (include/llama.h @ 76f186d)."""
     _fields_ = [
@@ -70,19 +96,28 @@ class LlamaCppBackend(Backend):
         self.n_ctx, self.n_threads = n_ctx, n_threads
         self.tokens_per_block = tokens_per_block
         self._lib = ctypes.CDLL(lib_path or os.environ.get("MOSAIC_LLAMA_LIB", str(_DEFAULT_LIB)))
+        # ggml backend discovery searches the EXECUTABLE's directory (python),
+        # not libllama's — explicitly load backends from libllama's dir first.
+        _libdir = str(pathlib.Path(lib_path or os.environ.get("MOSAIC_LLAMA_LIB", str(_DEFAULT_LIB))).expanduser().parent)
+        _ggml = ctypes.CDLL(str(pathlib.Path(_libdir) / "libggml.dylib"))
+        _ggml.ggml_backend_load_all_from_path.argtypes = [ctypes.c_char_p]
+        _ggml.ggml_backend_load_all_from_path.restype = None
+        _ggml.ggml_backend_load_all_from_path((_libdir + "/").encode())
         L = self._lib
         L.llama_backend_init.restype = None
         L.llama_model_load_from_file.restype = ctypes.c_void_p
-        L.llama_model_load_from_file.argtypes = [ctypes.c_char_p, ctypes.c_void_p]
+        L.llama_model_load_from_file.argtypes = [ctypes.c_char_p, _ModelParams]
+        L.llama_model_default_params.restype = _ModelParams
+        L.llama_model_default_params.argtypes = []
         L.llama_init_from_model.restype = ctypes.c_void_p
-        L.llama_init_from_model.argtypes = [ctypes.c_void_p, ctypes.c_void_p]
+        L.llama_init_from_model.argtypes = [ctypes.c_void_p, _CtxParams]
         L.llama_model_n_layer.argtypes = [ctypes.c_void_p]; L.llama_model_n_layer.restype = ctypes.c_int
         L.llama_model_n_head_kv.argtypes = [ctypes.c_void_p]; L.llama_model_n_head_kv.restype = ctypes.c_int
         L.llama_model_n_embd.argtypes = [ctypes.c_void_p]; L.llama_model_n_embd.restype = ctypes.c_int
         L.llama_model_n_head.argtypes = [ctypes.c_void_p]; L.llama_model_n_head.restype = ctypes.c_int
-        L.llama_batch_init.restype = ctypes.c_void_p
+        L.llama_batch_init.restype = _Batch
         L.llama_batch_init.argtypes = [ctypes.c_int32, ctypes.c_int32, ctypes.c_int32]
-        L.llama_decode.argtypes = [ctypes.c_void_p, ctypes.c_void_p]; L.llama_decode.restype = ctypes.c_int
+        L.llama_decode.argtypes = [ctypes.c_void_p, _Batch]; L.llama_decode.restype = ctypes.c_int
         L.llama_get_logits_ith.restype = ctypes.POINTER(ctypes.c_float)
         L.llama_get_logits_ith.argtypes = [ctypes.c_void_p, ctypes.c_int32]
         L.llama_model_get_vocab.restype = ctypes.c_void_p
@@ -93,12 +128,14 @@ class LlamaCppBackend(Backend):
         L.llama_vocab_n_tokens.argtypes = [ctypes.c_void_p]; L.llama_vocab_n_tokens.restype = ctypes.c_int
         # MOSAIC patch symbols
         L.llama_kv_copy_out.argtypes = [ctypes.c_void_p, ctypes.c_int32, ctypes.c_int32, ctypes.c_int32,
-                                        ctypes.c_int32, ctypes.c_void_p, ctypes.c_void_p]
+                                        ctypes.c_int32, ctypes.c_int32, ctypes.c_void_p, ctypes.c_void_p]
         L.llama_kv_copy_out.restype = ctypes.c_bool
         L.llama_kv_copy_in.argtypes = list(L.llama_kv_copy_out.argtypes)
         L.llama_kv_copy_in.restype = ctypes.c_bool
         L.llama_backend_init()
-        self._model = L.llama_model_load_from_file(model_path.encode(), None)
+        _mp = L.llama_model_default_params()
+        _mp.n_gpu_layers = 0  # CPU-only (MOSAIC target; no GPU backend in scope)
+        self._model = L.llama_model_load_from_file(model_path.encode(), _mp)
         if not self._model:
             raise RuntimeError(f"llama_model_load_from_file failed: {model_path}")
         self._n_layers = L.llama_model_n_layer(self._model)
@@ -112,10 +149,10 @@ class LlamaCppBackend(Backend):
         params.n_seq_max = 1; params.n_threads = n_threads; params.n_threads_batch = n_threads
         params.type_k = GGML_TYPE_F32; params.type_v = GGML_TYPE_F32
         params.flash_attn_type = LLAMA_FLASH_ATTN_TYPE_DISABLED
-        self._ctx = L.llama_init_from_model(self._model, ctypes.byref(params))
+        self._ctx = L.llama_init_from_model(self._model, params)
         if not self._ctx:
             raise RuntimeError("llama_init_from_model failed")
-        self._batch = L.llama_batch_init(1, 0, 1)
+        self._batch_obj = L.llama_batch_init(1, 0, 1)
         # batch struct layout: n_tokens i32, token* i32, embd* f32, pos* i32,
         # n_seq_id i32, seq_id** i32, logits i8 — access via ctypes offsets
         self._pos = 0
@@ -152,21 +189,11 @@ class LlamaCppBackend(Backend):
 
     def _decode_one(self, token: int) -> np.ndarray:
         L = self._lib
-        b = ctypes.cast(self._batch, ctypes.POINTER(ctypes.c_void_p)).contents
-        # Rebuild a minimal batch view each call via known layout offsets:
-        # struct llama_batch { int32 n_tokens; int32 *token; float *embd;
-        #   llama_pos *pos; int32 n_seq_id; llama_seq_id **seq_id; int8 *logits; }
-        class Batch(ctypes.Structure):
-            _fields_ = [("n_tokens", ctypes.c_int32), ("token", ctypes.POINTER(ctypes.c_int32)),
-                        ("embd", ctypes.c_float_p), ("pos", ctypes.POINTER(ctypes.c_int32)),
-                        ("n_seq_id", ctypes.POINTER(ctypes.c_int32)),
-                        ("seq_id", ctypes.POINTER(ctypes.POINTER(ctypes.c_int32))),
-                        ("logits", ctypes.POINTER(ctypes.c_int8))]
-        batch = ctypes.cast(self._batch, ctypes.POINTER(Batch)).contents
+        batch = self._batch_obj
         batch.n_tokens = 1
         batch.token[0] = token; batch.pos[0] = self._pos
         batch.n_seq_id[0] = 1; batch.seq_id[0] = self._seq; batch.logits[0] = 1
-        rc = L.llama_decode(self._ctx, self._batch)
+        rc = L.llama_decode(self._ctx, self._batch_obj)
         if rc != 0:
             raise RuntimeError(f"llama_decode failed rc={rc} pos={self._pos}")
         self._pos += 1
@@ -189,7 +216,7 @@ class LlamaCppBackend(Backend):
         tpb = self.tokens_per_block
         K = np.empty((tpb, self.kv_dim), dtype=np.float32)
         V = np.empty_like(K)
-        ok = self._lib.llama_kv_copy_out(self._ctx, 0, int(layer), int(block_idx * tpb), int(tpb),
+        ok = self._lib.llama_kv_copy_out(self._ctx, 0, int(layer), int(block_idx * tpb), int(tpb), int(self.kv_dim),
                                          K.ctypes.data_as(ctypes.c_void_p), V.ctypes.data_as(ctypes.c_void_p))
         if not ok:
             raise RuntimeError(f"llama_kv_copy_out unsupported/failed layer={layer} blk={block_idx}")
@@ -198,7 +225,7 @@ class LlamaCppBackend(Backend):
     def set_kv_block(self, layer: int, block_idx: int, K, V) -> None:
         tpb = self.tokens_per_block
         Ka = np.ascontiguousarray(K, dtype=np.float32); Va = np.ascontiguousarray(V, dtype=np.float32)
-        ok = self._lib.llama_kv_copy_in(self._ctx, 0, int(layer), int(block_idx * tpb), int(tpb),
+        ok = self._lib.llama_kv_copy_in(self._ctx, 0, int(layer), int(block_idx * tpb), int(tpb), int(self.kv_dim),
                                         Ka.ctypes.data_as(ctypes.c_void_p), Va.ctypes.data_as(ctypes.c_void_p))
         if not ok:
             raise RuntimeError(f"llama_kv_copy_in unsupported/failed layer={layer} blk={block_idx}")
@@ -214,8 +241,8 @@ class LlamaCppBackend(Backend):
     def close(self) -> None:
         L = self._lib
         if getattr(self, "_ctx", None):
-            L.llama_free_context.argtypes = [ctypes.c_void_p]
-            L.llama_free_context(ctypes.c_void_p(self._ctx)); self._ctx = None
+            L.llama_free.argtypes = [ctypes.c_void_p]
+            L.llama_free(ctypes.c_void_p(self._ctx)); self._ctx = None
         if getattr(self, "_model", None):
             L.llama_model_free.argtypes = [ctypes.c_void_p]
             L.llama_model_free(ctypes.c_void_p(self._model)); self._model = None
