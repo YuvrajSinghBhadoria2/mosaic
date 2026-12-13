@@ -6,6 +6,7 @@
 #include "mosaic/cost_model.hpp"
 #include <cmath>
 #include <cstdio>
+#include <atomic>
 #include <map>
 #include <random>
 #include <cstring>
