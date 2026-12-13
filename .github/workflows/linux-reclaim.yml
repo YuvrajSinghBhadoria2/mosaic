@@ -6,6 +6,8 @@ name: Linux runtime reclamation (manual)
 
 on:
   workflow_dispatch:
+  push:  # TEMP triggers for first Linux validation run; removed after (dispatch needs default-branch presence)
+    paths: [".github/workflows/linux-reclaim.yml"]
 
 jobs:
   linux-reclaim:
