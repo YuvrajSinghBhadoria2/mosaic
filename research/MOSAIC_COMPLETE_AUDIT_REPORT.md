@@ -112,3 +112,10 @@ SUSPECTED (invariant fragile by construction, not triggered).
 - Audit CONVERGED: iterations 3-5 produced no new defects in shipped
   code paths (1 false positive dispositioned, 1 bug root-caused in
   iter. 2). Issue register AUD-01..20 stands as final.
+
+## Addendum (loop iteration 6): final sweep + convergence
+Benchmark pattern sweep (shell/eval/random-seed/hardcoded-path) executed:
+no unsafe execution patterns; seeded randomization claims verified in
+source; hardcoded /Users/apple model paths recorded as AUD-21 (P4).
+Audit converged across iterations 3-6 with no new shipped-code defects
+beyond AUD-20 (iter. 2) — register AUD-01..21 is final for this audit.

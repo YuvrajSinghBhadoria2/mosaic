@@ -103,3 +103,23 @@ Ran `clang++ --analyze` (Apple clang 21) over all 6 core .cpp files:
   returns false (guard at compression.cpp:81); empty-input INT8 returns true
   with no dereference. No new issue opened.
 - No other analyzer findings in block_manager/cost_model/hwinfo/pressure.
+
+## AUD-21 — Hardcoded absolute model paths in benchmark scripts (P4, CONFIRMED)
+- Component: benchmarks/*.py (demo_llamacpp, exp_17b_*, exp_llama_sweep,
+  exp_multiseq, exp_policies, exp_reclamation default, exp_reps10).
+- Evidence: grep "/Users/apple" — 10+ sites; only mosaic_driver.py honors
+  MOSAIC_MODEL env. Fresh-clone reproduction elsewhere requires editing
+  scripts. Mitigated in V3 by --model flags on key scripts (exp_reclamation
+  `--model`, faults env override); remaining scripts still hardcode.
+- Status: CONFIRMED (inspection). Fix: env/arg everywhere. (Recorded in
+  audit iteration 6; no source change per audit rules.)
+
+## Addendum (loop iteration 6): benchmark pattern sweep
+- No shell=True / os.system / eval / exec in runtime or benchmark Python.
+  Single subprocess.run(curl) in exp_f_ppl.py:37 (list args, check=True,
+  fixed URL) — acceptable pattern, noted.
+- Randomized-order claims VERIFIED in code: exp_abc.py Random(1000/2000/
+  3000).shuffle per rep; exp_workload_shift.py Random(12345).
+- Remaining disclosed limit now closed for runtime surface; historical
+  exp_* scripts assessed by pattern sweep + artifact audits (rounds 1-10),
+  not full line-reads — accepted residual limit, stated in final report.
