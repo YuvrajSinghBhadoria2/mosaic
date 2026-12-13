@@ -1,6 +1,6 @@
 name: Linux runtime reclamation (manual)
 
-# Phase B (V3): REAL Linux runtime validation of mmap KV reclamation.
+# Phase B (V3): REAL Linux runtime validation of mmap KV reclamation. (run2: prefill_batch seq-sync fix)
 # Manual dispatch only (builds patched llama.cpp ~10 min on the runner).
 # This is a runtime benchmark job, NOT the deterministic CI gate.
 

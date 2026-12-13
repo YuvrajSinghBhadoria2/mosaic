@@ -282,22 +282,23 @@ class LlamaCppBackend(Backend):
         tpb = self.tokens_per_block
         return int(self._lib.llama_kv_reclaim(self._ctx, int(seq), int(layer), int(block_idx * tpb), int(tpb), int(self.kv_dim)))
 
-    def prefill_batch(self, token_ids: list[int]) -> np.ndarray:
+    def prefill_batch(self, token_ids: list[int], seq: int = 0) -> np.ndarray:
         """Batched prefill (one llama_decode call; llama splits ubatches)."""
         L = self._lib
         n = len(token_ids)
-        batch = L.llama_batch_init(n, 0, 1)
+        batch = L.llama_batch_init(n, 0, max(1, self._n_seq_max))
         batch.n_tokens = n
         for i, tok in enumerate(token_ids):
-            batch.token[i] = int(tok); batch.pos[i] = self._pos + i
-            batch.n_seq_id[i] = 1; batch.seq_id[i][0] = 0
+            batch.token[i] = int(tok); batch.pos[i] = self._pos_per_seq.get(seq, 0) + i
+            batch.n_seq_id[i] = 1; batch.seq_id[i][0] = seq
             batch.logits[i] = 1 if i == n - 1 else 0
         rc = L.llama_decode(self._ctx, batch)
         L.llama_batch_free.argtypes = [_Batch]; L.llama_batch_free.restype = None
         L.llama_batch_free(batch)
         if rc != 0:
             raise RuntimeError(f"batched prefill decode failed rc={rc}")
-        self._pos += n
+        self._pos_per_seq[seq] = self._pos_per_seq.get(seq, 0) + n
+        self._pos = self._pos_per_seq[seq]
         logits_ptr = L.llama_get_logits_ith(self._ctx, n - 1)
         n_vocab = L.llama_vocab_n_tokens(L.llama_model_get_vocab(self._model))
         return np.ctypeslib.as_array(logits_ptr, shape=(n_vocab,)).copy()
