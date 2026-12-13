@@ -22,11 +22,11 @@ h2{font-size:20px;margin:6px 0 10px} p{max-width:72ch} .note{color:var(--mut);fo
 .card{background:#fff;border:1px solid var(--line);border-radius:8px;padding:14px} .card b{display:block;margin-bottom:4px}
 </style></head><body>
 <header><h1>MOSAIC — Research Explorer</h1>
-<div class="sub">Memory-Orchestrated System for Adaptive Inference on CPUs · generated 1797146467.125338 from stored artifacts · every number links to its source file + sha256 prefix</div></header>
+<div class="sub">Memory-Orchestrated System for Adaptive Inference on CPUs · generated 1797146736.1756153 from stored artifacts · every number links to its source file + sha256 prefix</div></header>
 <nav id="tabs">
 <button data-t="overview" class="on">Overview</button><button data-t="arch">Architecture</button>
 <button data-t="bench">Benchmarks</button><button data-t="cost">Cost model</button>
-<button data-t="evidence">Evidence</button><button data-t="repro">Reproducibility</button></nav>
+<button data-t="evidence">Evidence</button><button data-t="live">Live demo</button><button data-t="repro">Reproducibility</button></nav>
 <main>
 <section id="overview" class="on"><h2>Research question</h2>
 <p>Can an online, measured, cost-aware controller manage transformer KV-cache across RAM retention,
@@ -81,6 +81,10 @@ C10 0.753x, v1.0-driver C2 1.233x, recompute 54–190x, C6 logit diff 0.0, 70 un
 see research/STATISTICAL_VALIDATION.md. *C1 PASS is formal at n=5 (see STATISTICAL_VALIDATION.md for CI + caveats).
 C2 PASS applies to the v1.1+ driver; the v1.0 driver measurement (1.233× FAIL) is preserved in
 frozen artifacts. Negative results (C7, C8) are first-class findings, not hidden.</p></section>
+
+<section id="live"><h2>Live inference demonstration (recorded run, llama.cpp backend)</h2>
+<p>Real llama.cpp execution with MOSAIC tiers (snapshot → demote → eviction-simulated zero → restore → continue). Unmanaged wall 3.6s.</p><table><tr><th>arm</th><th>tokens match</th><th>first diverge</th><th>tiers after demote</th></tr><tr><td>ssd</td><td>24/24</td><td>None</td><td>{&#x27;2&#x27;: 990}</td></tr><tr><td>adaptive</td><td>24/24</td><td>None</td><td>{&#x27;2&#x27;: 623, &#x27;0&#x27;: 367}</td></tr><tr><td>int8</td><td>24/24</td><td>None</td><td>{&#x27;1&#x27;: 990}</td></tr></table><p class="src">Source: demo_llamacpp_20261213_133601.json. Reproduce: python3 benchmarks/demo_llamacpp.py (needs patched libllama, see research/llamacpp_kv_accessor.patch).</p>
+</section>
 
 <section id="repro"><h2>Reproduction</h2>
 <pre>cmake -S . -B build -DCMAKE_BUILD_TYPE=Release &amp;&amp; cmake --build build -j
