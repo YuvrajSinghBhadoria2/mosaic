@@ -67,3 +67,13 @@ artifacts summarized by class. Every C++/Python source file was read.
 
 ## Documentation (84 md)
 README, docs/ (BUILD/USAGE/TESTING/BENCHMARKING/ARCHITECTURE/HARDWARE/REPO_AUDIT), research/ reports per version (V1, V1_1, V2_*, V3_*), audits rounds 1–10 (`V1_1_INDEPENDENT_AUDIT.md` append-only), trackers. Frozen: PAPER_DRAFT.md/.pdf, V1_RELEASE_*.
+
+## Addendum (loop iteration 4): vendored Torchless diff verification
+Diffed every vendored file against pristine upstream ~/open-discovery/torchless:
+- gguf.py, tokenizer.py, model.py, engine.py, ops.py: byte-identical.
+- kernels/q8_gemv.c: additions only (18 lines appended at EOF: 5 accessors
+  with bounds checks; zero modified/deleted upstream lines).
+- kernels/q8lib.py: additions only (ctypes bindings + Fwd view helpers).
+README_PATCH "additive only" claim: VERIFIED. Caveat: kcache_array views are
+caller-shaped (cap passed by caller) — wrong cap would create OOB numpy view;
+driver always passes self.cap (discipline, not enforcement; see AUD-18 class).

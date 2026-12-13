@@ -51,3 +51,9 @@ C ABI null/invalid-arg fuzzing, driver mixed-mode _demoted invariant.
   v1.0-era suite snapshot (current suite: 136 checks incl. property-loop
   iterations) — historical accuracy, not a current-code claim.
 - No source modified; working tree clean except this addendum.
+
+## Addendum (loop iteration 4): vendor diff + state re-verification
+- git status clean at audit head; remote audit branch == local (2f58990).
+- Vendored Torchless vs upstream diff: additions-only (see inventory addendum).
+- No tests rerun this iteration (no source changes since iteration 3;
+  baseline stands). No failures hidden.
