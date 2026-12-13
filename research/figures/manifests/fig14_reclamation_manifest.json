@@ -1,0 +1,22 @@
+{
+  "figure": "fig14_reclamation",
+  "generated_utc": "2026-12-13T08:51:52Z",
+  "script": "fig14_reclamation.py",
+  "script_sha256": "5563fb50c75238d4ec85892726a7f95b53006b6f695c0e54b0c0d2ea72415983",
+  "sources": [
+    {
+      "path": "benchmarks/results/exp_reclamation_20261213_141909.json",
+      "sha256": "9a1e65bb7f6bf3eecc7995b52d26552cf39825559febb89b6dea79dbac8482a1",
+      "bytes": 13765
+    }
+  ],
+  "exports": {
+    "pdf": "research/figures/final/pdf/fig14_reclamation.pdf",
+    "svg": "research/figures/final/svg/fig14_reclamation.svg",
+    "png": "research/figures/final/png/fig14_reclamation.png"
+  },
+  "png_dpi": 600,
+  "stats_method": "single process sequence A-B-C-D; within-arm phase deltas (allocator history offsets absolutes)",
+  "data_availability": "DATA AVAILABLE (exp_reclamation latest artifact)",
+  "n": "1 run per arm; 3 cycles each arm C/D; prompt 4096, TPB=16"
+}
