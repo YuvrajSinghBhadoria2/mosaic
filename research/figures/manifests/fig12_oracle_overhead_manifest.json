@@ -1,0 +1,27 @@
+{
+  "figure": "fig12_oracle_overhead",
+  "generated_utc": "2026-12-13T07:25:45Z",
+  "script": "fig12_oracle_overhead.py",
+  "script_sha256": "48f37de5c34564a5f8f63aec3f9b768011fa8947f98782dae582d0d459a347e4",
+  "sources": [
+    {
+      "path": "benchmarks/results/analysis_c9_c8v2.json",
+      "sha256": "2a446cefb2937d26517f89b590d189325d8337b532db35002aab9a457b4303c6",
+      "bytes": 3669
+    },
+    {
+      "path": "benchmarks/results/probe_c4_20261213_122726.json",
+      "sha256": "566856b43f82ef1969117825299bb105eca72e5cc33ae1283348cdf5db5b8748",
+      "bytes": 314
+    }
+  ],
+  "exports": {
+    "pdf": "research/figures/final/pdf/fig12_oracle_overhead.pdf",
+    "svg": "research/figures/final/svg/fig12_oracle_overhead.svg",
+    "png": "research/figures/final/png/fig12_oracle_overhead.png"
+  },
+  "png_dpi": 600,
+  "stats_method": "medians over stored C9 per-rep records (n=5); oracle values are labelled estimates",
+  "data_availability": "DATA AVAILABLE (analysis_c9_c8v2.json + probe_c4 json)",
+  "n": "C9 n=5 reps; C4 probe single live run (instrumented, see probe_c4.py)"
+}

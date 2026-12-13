@@ -35,3 +35,19 @@ C8 FAIL · C9 PASS (lossless oracle) · C10 PASS.
 Verdict unchanged: **RESEARCH COMPLETE — PUBLICATION READINESS NOT
 ESTABLISHED** (C2/C7/C8 failures + n=5 + single machine/model).
 Paper: `research/PAPER_DRAFT_V1_1.md` (v1.0 paper unchanged).
+
+## Round-2 additions (post-audit)
+- **C4 p95 instrumentation (DONE):** stats JSON now carries decision p50/p95/mean
+  (unit checks 70/70). Live probe (`benchmarks/probe_c4.py`): per-call p95
+  0.44 ms, amortized 10.4 us/decision, compute 0.061% of wall — C4 legs satisfied
+  under the instrumented definition (per-call batch ranking; see STATISTICAL_VALIDATION).
+- **C2 driver optimization (DONE, v1.0 FAIL preserved):** materialize_prefix
+  queried get_meta per block-layer per step (0.82 s of 0.89 s profiled overhead).
+  Local demoted-set cache eliminates queries when nothing is demoted.
+  Re-measured ample ratio (reps5 randomized, same protocol; artifact c2fix_ample_20261213_123634.json): **0.999x PASS** (medians 9.189 vs 9.196 s)
+  on v1.1 driver. V1.0 Exp A measurement (1.233x FAIL) stands historically.
+- **C7 selective v2 (still FAIL):** error-ranked hybrids Konly80 249/256,
+  err20 248/256 — neither reaches 251. No selective scheme rescues transparency.
+- **C8 model v3 (rejected):** bs16+bs64 calibration refit worsens held-out MAPE
+  (int8 27.0%, fp16 10.7%, zlib 7.1% vs v1 26.6/3.3/3.2). V1 per-byte model stands;
+  C8 remains FAIL. Three model forms now exhausted.

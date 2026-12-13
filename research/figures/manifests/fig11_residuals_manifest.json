@@ -1,0 +1,23 @@
+{
+  "figure": "fig11_residuals",
+  "generated_utc": "2026-12-13T07:19:47Z",
+  "script": "fig11_residuals.py",
+  "script_sha256": "01dd7214939ed75f03c2867dfa7983b3f1ccb00d47e177c1e36c6f29b7a0db3c",
+  "sources": [
+    {
+      "path": "benchmarks/results/exp_j_20261212_180745.json",
+      "sha256": "9bb812aa77ebb5cfbe073dce7efec2bdbf9c63d5ffc44e3cd28669d9eb3d4a57",
+      "bytes": 6641
+    }
+  ],
+  "exports": {
+    "pdf": "research/figures/final/pdf/fig11_residuals.pdf",
+    "svg": "research/figures/final/svg/fig11_residuals.svg",
+    "png": "research/figures/final/png/fig11_residuals.png"
+  },
+  "png_dpi": 600,
+  "stats_method": "stored Exp J held-out cells (19); MAPE recomputed by loader assert n=19",
+  "data_availability": "DATA AVAILABLE (exp_j + exp_j_v3 stored)",
+  "n": "19 held-out cells (ssd5 int8_5 fp16_3 zlib_3 recompute_3)",
+  "C8_verdict": "FAIL (thresholds in exp_j json)"
+}

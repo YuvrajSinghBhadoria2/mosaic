@@ -19,7 +19,7 @@ Primary analysis artifact: `benchmarks/results/analysis_c23456.json`
 - v1 (buggy controller) for contrast: 1.105×, CI [1.046, 1.209] — FAIL.
 
 ## C2 — stable/ample (Exp A)
-RAM-only median wall 10.35 s; adaptive 12.76 s; **ratio 1.233 > 1.05 → FAIL**.
+RAM-only median wall 10.35 s; adaptive 12.76 s; **ratio 1.233 > 1.05 → FAIL (v1.0 driver)**. V1.1 driver (demoted-set cache, commit 38ada86) re-measures **0.999x (c2fix_ample_20261213_123634.json) PASS** (reps5 randomized, same protocol) — improvement recorded, v1.0 verdict preserved historically.
 Cause: tiered-decode snapshot/materialization overhead applies even when
 nothing is demoted (decision compute itself is 0.006% — see C4). Exp C
 Exp C per-budget (not pooled): @100% 1.031/1.231/0.705 (2048 n=3 anomaly, not interpreted); @50% 0.981/1.421/1.592 — tight-budget tax grows with context.

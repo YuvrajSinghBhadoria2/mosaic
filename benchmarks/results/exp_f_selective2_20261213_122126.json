@@ -1,0 +1,26 @@
+{
+  "experiment": "v1.1 selective quantization v2 (error-ranked hybrids) vs C7 thresholds",
+  "dataset_sha256": "81300b79e8a8d65ac530a97578417d06137e3bbc90622a10a65e5036183d2500",
+  "arms": {
+    "ram": {
+      "ppl": 645.0342535573567,
+      "argmax_vs_ram": 256,
+      "delta_ppl_pct": 0.0
+    },
+    "int8_Konly80": {
+      "ppl": 650.6181050623745,
+      "argmax_vs_ram": 249,
+      "roundtrip_s": 1.213774851989001,
+      "delta_ppl_pct": 0.8656674392441888,
+      "C7_pass": false
+    },
+    "int8_err20": {
+      "ppl": 644.0666337389034,
+      "argmax_vs_ram": 248,
+      "roundtrip_s": 1.0372389249969274,
+      "delta_ppl_pct": -0.15001060999735305,
+      "C7_pass": false
+    }
+  },
+  "note": "saved fractions: Konly80 ~0.45 (80% blocks at ~0.56 saving incl fp16-protected share), err20 ~0.60; see script for exact splice logic"
+}

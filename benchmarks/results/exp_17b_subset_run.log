@@ -1,0 +1,4 @@
+ram_only: wall=77.2s first8=[6511, 98, 98, 40275, 6643, 84, 216, 96]
+static_ssd: wall=114.5s first8=[6511, 98, 98, 40275, 6643, 84, 216, 96]
+adaptive: wall=83.7s first8=[6511, 98, 98, 40275, 6643, 84, 216, 96]
+wrote benchmarks/results/exp_17b_subset_20261213_125006.json

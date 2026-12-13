@@ -1,0 +1,16 @@
+calib int8 bs=16 L=256 t=0.0068s
+calib int8 bs=16 L=1024 t=0.0276s
+calib fp16 bs=16 L=256 t=0.0122s
+calib fp16 bs=16 L=1024 t=0.0501s
+calib zlib bs=16 L=256 t=0.0578s
+calib zlib bs=16 L=1024 t=0.2426s
+calib int8 bs=64 L=256 t=0.0030s
+calib int8 bs=64 L=1024 t=0.0122s
+calib fp16 bs=64 L=256 t=0.0081s
+calib fp16 bs=64 L=1024 t=0.0319s
+calib zlib bs=64 L=256 t=0.0492s
+calib zlib bs=64 L=1024 t=0.1965s
+int8: v3 MAPE=27.0% bias=-27.0% (v1 26.6%, v2 29.480062497369147)
+fp16: v3 MAPE=10.7% bias=-10.7% (v1 3.3%, v2 3.454204019535984)
+zlib: v3 MAPE=7.1% bias=-7.1% (v1 3.2%, v2 9.570680917827435)
+wrote benchmarks/results/exp_j_v3_20261213_122347.json

@@ -41,3 +41,10 @@ python3 benchmarks/baseline_check.py --n 16
 Docs: `docs/` (BUILD, USAGE, TESTING, BENCHMARKING, ARCHITECTURE,
 HARDWARE, REPO_AUDIT). Research: `research/` (literature review,
 related-work matrix, novelty hypothesis, experiment design, paper draft).
+
+## Ultimate-completion additions (research/ultimate-completion branch)
+Experiment orchestrator (`benchmarks/orchestrator.py`), backend adapter
+(`python/backend_adapter.py`), Research Explorer (`research/explorer/`),
+fig10–fig12, consolidated paper candidate (`research/PAPER_FINAL.md`),
+final deliverables (`research/FINAL_*.md`). Validate anytime:
+`python3 benchmarks/orchestrator.py validate`.

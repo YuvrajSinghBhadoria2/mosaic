@@ -120,3 +120,36 @@ are n=5, and evidence is single-machine/single-model. The work is
 publishable in principle as a boundary/negative-results paper with claims
 scoped exactly as in PAPER_DRAFT.md §14; it is not ready to submit as a
 demonstration of general adaptive superiority.
+
+## Addendum — V1.1 (post-freeze, branch research/v1.1-improvements)
+- C9 PASS (lossless oracle 1.113x, labelled estimate) and C10 PASS
+  (corrected Exp I rerun, 0.753x N=2 tight) close the last two open criteria
+  from v1.0 besides C4-p95 (now measured: 0.44 ms/call p95, PASS).
+- C2 flipped by a driver optimization (demoted-set cache): ample ratio
+  0.999x on v1.1 driver (artifact c2fix_ample_20261213_123634.json);
+  v1.0 measurement (1.233x FAIL) preserved historically.
+- C7 selective hybrids and C8 model v2/v3 both negative (rejected forms);
+  Exp D subset, B secondary traces, and 1.7B probe complete.
+- Independent audits: round 3 (v1.1 additions supported), round 4
+  (7 PASS/1 PARTIAL/0 FAIL), round 5 (all PASS, scoped). Frozen tag
+  mosaic-v1.0 = 144094b verified intact at every round; results diff vs
+  freeze contains only added files.
+- Verdict unchanged: RESEARCH COMPLETE — PUBLICATION READINESS NOT
+  ESTABLISHED (C2 now passes only on the v1.1 driver; C7/C8 fail;
+  single machine/model; n=5 primaries).
+
+## Addendum — Ultimate completion (branch research/ultimate-completion)
+- Orchestrator CLI (benchmarks/orchestrator.py: list/dry-run/run/resume/
+  validate/report; frozen-overwrite guard; validate PASS this mission).
+- Backend adapter (python/backend_adapter.py): Torchless verified via
+  smoke (tokens match direct Session); llama.cpp honest stub.
+- Stats residency fields (ram_utilization, tier_*_bytes, decisions alias);
+  70/70 tests retained. CI workflow (build+test only, manual/push).
+- fig10-12 + explorer (research/explorer/index.html, generated from
+  artifacts). 1.7B tight-budget subset: adaptive 83.7s vs static-SSD
+  114.5s (n=1, tokens match RAM ref; static peak not recorded).
+- Docs: FINAL_* set (10), PAPER_FINAL.md candidate, trackers updated.
+- Acceptance: ENGINEERING PASS/PARTIAL (Linux/ARM BLOCKED), RESEARCH
+  PASS/PARTIAL (C7/C8 FAIL retained), VISUALIZATION PASS, DOCUMENTATION
+  PASS, RELEASE ENGINEERING PASS (private, hashes verified).
+  Verdict unchanged: RESEARCH COMPLETE — PUBLICATION READINESS NOT ESTABLISHED.

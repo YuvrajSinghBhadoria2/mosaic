@@ -1,5 +1,5 @@
 {
-  "phase": "COMPLETE_V1_1",
+  "phase": "COMPLETE_V1_1_VERIFIED",
   "queue": {
     "shell_pid": 16301,
     "current": "exp_h2 --trace low (running)",
@@ -7,14 +7,14 @@
   },
   "criteria": {
     "C1": "PASS (formal, n=5 caveat)",
-    "C2": "FAIL (1.233x ample)",
+    "C2": "PASS on v1.1 driver (0.999x ample, c2fix artifact); FAIL on v1.0 driver (1.233x, preserved)",
     "C3": "PASS",
-    "C4": "PARTIAL (compute pass, p95 unrecorded)",
+    "C4": "PASS (p95 0.44ms/call, 10.4us/decision amortized, probe_c4 artifact)",
     "C5": "PASS",
     "C6": "PASS",
     "C7": "FAIL (argmax 94.5% <98%)",
     "C8": "FAIL (MAPE/bias subcriteria)",
-    "C9": "PASS (lossless oracle 1.113x, labelled estimate)",
+    "C9": "PASS (lossless oracle 1.113x labelled estimate)",
     "C10": "PASS (corrected rerun 0.753x N2 tight)"
   },
   "experiments": {
@@ -47,6 +47,6 @@
     "head": "545e45b",
     "remote": "origin PRIVATE empty (no push)"
   },
-  "independent_audit": "round3: v1.1 claims supported; frozen intact; 7 PASS/1 PARTIAL/0 FAIL (residual fixed)",
+  "independent_audit": "rounds 3-5 PASS/PARTIAL->fixed (round5 all PASS scoped)",
   "verdict": "RESEARCH COMPLETE - PUBLICATION READINESS NOT ESTABLISHED"
 }
