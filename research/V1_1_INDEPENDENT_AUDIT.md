@@ -356,3 +356,175 @@ Recomputed SHA-256 of every manifest source + script vs current files:
 **Conclusion: the v1.1 claims are supported.** The one gloss not derivable
 from its artifact (“~20–50× slower” 1.7B comparison, addendum §F) is hedged
 context, not a criterion-bearing number.
+
+---
+
+## Round-4 verification (v1.1 round-2 additions) — independent subagent
+
+**Scope:** only the v1.1 round-2 additions (HEAD `d165017`), verified from
+raw files/execution; no main-agent claim taken on trust. No `exp_*.py`
+benchmark was run except the two named probes: `benchmarks/probe_c4.py`
+(item 2) and one short inline tiered-ample spot-check (item 3, 1 rep/arm,
+labelled spot-check, not a reproduction). Nothing pushed. The C4 probe's
+generated timestamped JSON was read, recorded below, then removed so the
+only intended modification is this append.
+
+| # | Item | Verdict |
+|---|---|---|
+| 1 | Frozen tag + results diff + remote state | **PASS** (frozen/remote-match; main-merge divergence flagged below) |
+| 2 | C4 probe rerun + tests | **PASS** |
+| 3 | C2 demoted-set diff + 1.020 arithmetic/plausibility | **PARTIAL** (diff PASS; arithmetic PASS conditional on supplied medians; medians/rerun artifact not in cited file) |
+| 4 | Selective v2 (C7) | **PASS** on argmax/ΔPPL/C7-FAIL; **PARTIAL** on saved-frac correction-note location (see §4) |
+| 5 | C8 v3 MAPE (int8) | **PASS** (27.0% reproduced; worse than v1) |
+| 6 | Paper addendum H/I numbers | **PARTIAL** (all four numbers/contexts correct; provenance flags in §3/§6) |
+
+### R4-1. Frozen integrity + remote — PASS (with main-divergence note)
+
+- `git rev-parse 'mosaic-v1.0^{commit}'` →
+  `144094beb72e4b574829a01dfb143e0a4b8b8671` — exactly the required hash.
+  Annotated tag object is `5a74503c2a58cad87b04f43be75f107d3d7e4667`.
+- `git diff mosaic-v1.0 HEAD --name-status -- benchmarks/results/`:
+  **23 paths, all `A` (added), 0 `M`, 0 `D`** (stat: 23 files,
+  1717 insertions). No modified/deleted v1.0 artifacts — no FAIL paths.
+  Added round-2 files include `exp_f_selective2_20261213_122126.json`,
+  `exp_j_v3_20261213_122347.json`, `probe_c4_20261213_122726.json`.
+- `git ls-remote origin` matches local heads exactly:
+  `origin/main` = local `main` = `1406f9a2c0b885908db85cf6e17e22ac041c6b59`;
+  `origin/research/v1.1-improvements` = local branch/HEAD =
+  `d16501733e055980aa84c4f6a4d4ffad6f08ad29`; tag refs also match.
+- **Actual main state (honest report):** `main` *has* advanced via PR #1
+  merge commit `1406f9a` (“Merge pull request #1 …”), but its parents are
+  `144094b` (old main) and `ad31fef` (branch tip at merge time) — **not**
+  current HEAD. `HEAD` is therefore not an ancestor of `main`, and `main`
+  lacks the 3 round-2 commits (`0386025`, `38ada86`, `d165017`;
+  `git diff HEAD main` = 15 files, incl. the C2 driver change, C4 probe,
+  selective-v2 and C8-v3 artifacts). “Main contains the branch” is true
+  only for the branch as of `ad31fef`, not for `d165017`.
+
+### R4-2. C4 probe + tests — PASS
+
+- Tests: `./build/mosaic_tests` (existing build; no `build_audit3/`
+  present) → **`70 passed, 0 failed`**, exit 0, including
+  `PASS C4 decision durations recorded for p95`.
+- Probe (default `python3` shim lacked numpy; reran as
+  `PATH=/usr/local/bin:$PATH python3 benchmarks/probe_c4.py`, exit 0):
+  - Auditor rerun: `wall_s=6.0706315860152245`,
+    `decision_compute_seconds=0.004166`, `decision_calls=20`,
+    `decision_p50_s=0.000289`, **`decision_p95_s=0.000431`** (0.431 ms),
+    `decision_mean_s=0.000208`, `decision_log_rows=390`,
+    **`per_decision_amortized_us=10.682051282051283`**,
+    **`compute_frac_of_wall=0.0006862547893034919`** (0.0686%).
+  - Stored claim (`probe_c4_20261213_122726.json`): p95 `0.00044` s,
+    amortized `10.356410256410257` µs,
+    frac `0.0006058650287516428` (0.0606%), wall `6.666501297033392` s.
+  - Rerun is within run-to-run timing noise of the stored values and far
+    under the C4 thresholds in `research/EXPERIMENT_DESIGN.md` §C4
+    (≤2% of e2e **and** per-decision p95 ≤5 ms) on either run.
+
+### R4-3. C2 fix (driver diff + 1.020 plausibility) — PARTIAL
+
+- `git diff mosaic-v1.0 HEAD -- python/mosaic_driver.py` — the only
+  functional change is the demoted-set cache:
+  1. `Session.__init__`: `self._demoted = set()` (`(layer, blk)` cache);
+  2. `snapshot_active`: `self._demoted.discard((l, b))` after a RAM put;
+  3. `materialize_prefix`: fast-path `if not self._demoted: return`, and
+     the per-block `self._meta(...)` tier check replaced by
+     `(l, b) not in self._demoted` membership;
+  4. `place_block`: after placement, `self._demoted.add((l, blk))` when
+     the block's meta tier ≠ RAM (window zeroed, as before), else
+     `discard`.
+  No protocol/threshold/policy-map/budget/token-feeding changes
+  (`decode_tiered` untouched by the diff).
+- Token-path equivalence when the demoted set is empty: under the v1.0
+  code `materialize_prefix` queried meta per (layer, block) and skipped
+  every RAM block (no window writes); the new fast-path returns without
+  writes — same tokens, provided the cache invariant holds. Caveat
+  (noted, not observed as a failure in the tiered protocol): the cache
+  is maintained only in `place_block`/`snapshot_active`; demotion via
+  `place_dormant`, direct `mosaic_move_block`, or external
+  `mosaic_enforce_budget` would bypass it. In `decode_tiered` demotion
+  occurs only through `place_block`, so the invariant holds there.
+- Arithmetic: `8.019 / 7.859 = 1.020358824277898 → 1.020` ✓ — consistent
+  **conditional on those medians**. However, the medians `8.019`/`7.859`
+  do **not** appear in `research/V1_1_RESEARCH_IMPROVEMENTS.md` (which
+  states only “1.020x PASS”, l.47), nor in `PAPER_DRAFT_V1_1.md` l.408 or
+  `STATISTICAL_VALIDATION.md` l.22, and no stored ample-rerun
+  CSV/JSON is among the round-2 results additions. Provenance gap.
+- Spot-check (1 rep/arm, prompt 512 + gen 128, block 64, threads 4,
+  ample budget `(512+128)*46080 = 29491200` B; **not** the 5-rep
+  reproduction): `ram_only` wall `9.599009979981929` s, `adaptive`
+  `10.001081416965462` s → **ratio 1.0418867610120237**; both gen_len
+  128, first-8 tokens identical (`[81, 280, 98, 90, 216, 89, 254, 84]`).
+  A ~1.04 single-rep ratio makes a 5-rep median of 1.020 plausible
+  (same ≤1.05 ample regime), but does not reproduce it.
+
+### R4-4. Selective v2 — PASS on C7-FAIL numbers; PARTIAL on correction note
+
+Recomputed from `benchmarks/results/exp_f_selective2_20261213_122126.json`
+(RAM PPL `645.0342535573567`):
+
+| Arm | PPL | ΔPPL stored = recomputed | argmax vs RAM | C7 (Δ≤+2% AND ≥251) |
+|---|---:|---:|---:|---|
+| int8_Konly80 | 650.6181050623745 | **+0.8656674392441888%** | **249** | FAIL (249 < 251) |
+| int8_err20 | 644.0666337389034 | **−0.15001060999735305%** | **248** | FAIL (248 < 251) |
+
+Both arms pass the ΔPPL leg and fail the argmax leg → **C7 still FAIL**,
+exactly as claimed. (Argmax counts are the stored integers; ΔPPL was
+recomputed from stored PPLs.)
+Saved-frac note: the v2 JSON has only a `note` field (“saved fractions:
+Konly80 ~0.45 …, err20 ~0.60; see script for exact splice logic”) — there
+is **no** `saved_frac_correction` field in the v2 JSON. That explicit
+correction note exists in the v1 file
+`exp_f_selective_20261213_101411.json`: “first pass read meta ram_bytes
+after demote loop (returned 0); corrected from codec layout (4+192)B vs
+768B per row. dPPL/argmax values unaffected.”
+
+### R4-5. C8 v3 MAPE (int8) — PASS
+
+Recomputed from stored held-out cells in
+`benchmarks/results/exp_j_20261212_180745.json` using `rates_v3` in
+`exp_j_v3_20261213_122347.json` (int8 `a=1.5010400659057878e-10`,
+`b=1.0701614752369232e-05`), i.e.
+`pred = a*(L*46080) + b*(30*(L//block))`, MAPE = mean |pred−actual|/actual:
+
+- int8 (n=5): **MAPE recomputed 27.014657616838722%** = stored
+  `MAPE_pct_v3` exactly (bias −27.014657616838722%) → claimed **27.0%** ✓.
+- Worse than v1: stored `MAPE_pct_v1 = 26.604933202865816%` → v3 is
+  worse by ~0.41 pp ✓ (also worse than v1 for fp16 10.693% vs 3.337%
+  and zlib 7.118% vs 3.183% on the same held-out cells, recomputed
+  identically). “v3 rejected, C8 remains FAIL” supported.
+
+### R4-6. Paper addendum H/I (`research/PAPER_DRAFT_V1_1.md` ll.403–416) — PARTIAL
+
+| String | Location/context | Check |
+|---|---|---|
+| `1.020` | l.408, §H: “Re-measured ample ratio (same protocol, reps 5 randomized): 1.020x. The v1.0 C2 FAIL stands for the v1.0 driver; the v1.1 driver passes C2.” | Correct context; ratio arithmetically consistent (§R4-3) but provenance-flagged (no medians/rerun artifact stored). |
+| `0.44 ms` | l.404, §H: “C4 p95 now instrumented (0.44 ms/call, 10.4 us/decision amortized, 0.061% of wall — both legs pass)” | Matches stored probe (0.00044 s, 10.356 µs, 0.0606%) and auditor rerun (§R4-2); “both legs” = ≤5 ms p95 and ≤2% (DESIGN §C4), under the per-call instrumented definition stated in `V1_1_RESEARCH_IMPROVEMENTS.md` ll.42–43 but not repeated in §H. |
+| `249/256` | l.412, §I: “Konly80 argmax 249/256, err20 248/256 — still below the 251 threshold” (also l.379, §D, for the distinct v1 `int8_Konly` arm) | Both contexts correct and distinct; matches §R4-4. |
+| `27.0%` | ll.414–415, §I: “held-out MAPE int8 27.0% / fp16 10.7% / zlib 7.1%, all worse than v1” | Matches recomputation (§R4-5): 27.0147 / 10.6933 / 7.1175 vs v1 26.6049 / 3.3366 / 3.1832. |
+
+**Flagged unsupported/undocumented claims in §H:** (i) “0.82 s of 0.89 s
+overhead” profiling figure (l.406; also `V1_1_RESEARCH_IMPROVEMENTS.md`
+l.45) — no profiling artifact was located in the tree; (ii) the 5-rep
+ample rerun behind `1.020x` — no stored rerun artifact/medians located
+(§R4-3). Neither undermines the four checked numbers' contexts, but
+both are provenance gaps. No other unsupported claim found in H/I;
+both sections correctly keep C7/C8 as FAIL.
+
+### R4 overall
+
+**PARTIAL.** Frozen v1.0 integrity is intact (tag hash exact; results
+diff additions-only) and `git ls-remote origin` matches every local
+head — but `main` (merge `1406f9a`) contains the branch only as of
+`ad31fef`, not round-2 HEAD `d165017`. The C4 claim is independently
+reproduced (tests 70/70; probe p95 0.431 ms, 10.68 µs amortized,
+0.0686% on rerun). The C2 driver diff is exactly the demoted-set cache
+with no protocol/token-path change when nothing is demoted, and
+`8.019/7.859 = 1.020359 → 1.020` is arithmetically correct with a
+1-rep spot-check ratio of 1.0419 making it plausible — however the
+medians and the 5-rep rerun artifact are not stored in the cited
+files, so the 1.020x PASS itself is **not independently reproducible
+from the tree**. Selective-v2 (249/248, ΔPPL +0.866%/−0.150%) and
+C8-v3 (int8 MAPE 27.0147% > v1 26.6049%) recompute exactly and
+correctly leave **C7 and C8 FAIL**. Paper §H/§I numbers all appear in
+correct context, with the two §H provenance flags above.

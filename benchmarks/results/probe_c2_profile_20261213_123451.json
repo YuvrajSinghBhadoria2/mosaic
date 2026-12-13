@@ -1,0 +1,41 @@
+{
+  "ram_only": {
+    "wall_s": 9.961834380985238,
+    "timers_s": {
+      "snapshot": 0.0,
+      "place": 0.0,
+      "materialize": 0.0,
+      "meta": 0.0
+    },
+    "generated_first8": [
+      81,
+      280,
+      98,
+      90,
+      216,
+      89,
+      254,
+      84
+    ]
+  },
+  "adaptive": {
+    "wall_s": 9.577044571982697,
+    "timers_s": {
+      "snapshot": 0.04665882280096412,
+      "place": 0.05097285285592079,
+      "materialize": 0.0033368620788678527,
+      "meta": 0.003056558663956821
+    },
+    "generated_first8": [
+      81,
+      280,
+      98,
+      90,
+      216,
+      89,
+      254,
+      84
+    ]
+  },
+  "note": "post-fix driver (demoted-set cache): meta time collapses vs pre-fix 0.82s measured 2026-12-13"
+}

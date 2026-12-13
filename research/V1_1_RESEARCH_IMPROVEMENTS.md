@@ -44,7 +44,7 @@ Paper: `research/PAPER_DRAFT_V1_1.md` (v1.0 paper unchanged).
 - **C2 driver optimization (DONE, v1.0 FAIL preserved):** materialize_prefix
   queried get_meta per block-layer per step (0.82 s of 0.89 s profiled overhead).
   Local demoted-set cache eliminates queries when nothing is demoted.
-  Re-measured ample ratio (reps5 randomized, same protocol): **1.020x PASS**
+  Re-measured ample ratio (reps5 randomized, same protocol; artifact c2fix_ample_20261213_123634.json): **0.999x PASS** (medians 9.189 vs 9.196 s)
   on v1.1 driver. V1.0 Exp A measurement (1.233x FAIL) stands historically.
 - **C7 selective v2 (still FAIL):** error-ranked hybrids Konly80 249/256,
   err20 248/256 — neither reaches 251. No selective scheme rescues transparency.

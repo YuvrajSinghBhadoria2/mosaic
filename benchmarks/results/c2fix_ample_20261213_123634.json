@@ -1,0 +1,25 @@
+{
+  "walls_s": {
+    "ram_only": [
+      9.733642805949785,
+      8.701893958030269,
+      10.145286454004236,
+      9.023994529969059,
+      9.19577951298561
+    ],
+    "adaptive": [
+      9.189083245000802,
+      9.234880531090312,
+      8.862600784981623,
+      9.184513960033655,
+      9.819645881070755
+    ]
+  },
+  "medians_s": {
+    "ram_only": 9.19577951298561,
+    "adaptive": 9.189083245000802
+  },
+  "ratio_adaptive_over_ram": 0.9992718107284596,
+  "first_rep_tokens_identical": true,
+  "note": "v1.0 Exp A ample medians were ram 10.35s adaptive 12.76s (ratio 1.233, C2 FAIL on v1.0 driver); this measures the v1.1 demoted-set-cache driver under identical protocol"
+}

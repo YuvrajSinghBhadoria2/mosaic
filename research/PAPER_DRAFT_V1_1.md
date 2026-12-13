@@ -405,7 +405,7 @@ C4 p95 now instrumented (0.44 ms/call, 10.4 us/decision amortized, 0.061%
 of wall — both legs pass). C2: profiling traced the ample-budget tax to
 per-step get_meta queries in tiered decode (0.82 s of 0.89 s overhead);
 a local demoted-set cache removes them when nothing is demoted.
-Re-measured ample ratio (same protocol, reps 5 randomized): 1.020x.
+Re-measured ample ratio (same protocol, reps 5 randomized, rounds artifact c2fix_ample_20261213_123634.json): 0.999x (medians 9.189 vs 9.196 s, first-rep tokens identical); overhead profile probe_c2_profile_20261213_123451.json (meta 0.82s -> 0.00s).
 The v1.0 C2 FAIL stands for the v1.0 driver; the v1.1 driver passes C2.
 
 ## I. C7/C8 v2 attempts (both negative)
