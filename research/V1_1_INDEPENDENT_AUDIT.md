@@ -1476,3 +1476,313 @@ against the scoped PASS claim; the PASS claim must not be read
 beyond macOS x86_64/135M/single-seq/between-steps — Linux, ARM,
 and 1.7B reclamation remain NOT TESTED as the report states.
 This append is uncommitted and unpushed.
+
+---
+
+## Round-10 verification (V3)
+
+Independent skeptical audit, branch `research/mosaic-v3`, local HEAD
+`95edeb876a41addb42f61a57c6c70fe592d9c8c9` at verification.
+Verified from raw files/execution; main-agent claims not trusted.
+No experiments rerun. Allowed executions used: `git`/`gh`,
+`benchmarks/orchestrator.py validate`, `./build/mosaic_tests`
+(plus `build-v3asan/`/`build-v3tsan/` binaries, §R10-7),
+`research/figures/scripts/qa_check.py` (with
+`PATH=/usr/local/bin:$PATH python3`; shell-default shim lacks
+matplotlib), and python JSON/code recomputation (including a
+standalone extraction of `replay()` on the schedule-derived
+trace, §R10-3). Only this file modified by this audit
+(`qa_check.py` regenerated `FIGURE_QA_REPORT.md` byte-identically;
+`git status` clean there). Pre-existing untracked
+`benchmarks/exp_policies.py` noted in §R10-3 was already present
+before this audit and was not created by it. Not pushed/committed.
+
+| # | Item | Verdict |
+|---|---|---|
+| 1 | Linux artifact + GH run 49092627835 + workflow | **PASS** (scoped; footprint/method-string nits §R10-1) |
+| 2 | Multiseq artifact + backend + patch stream fix | **PARTIAL** — artifact/backend PASS; literal `k_stream.at(strm)` count is 3, not 6 (=6 only counting K+V, §R10-2) |
+| 3 | Policies (latest artifact, `replay()`, labelling) | **PARTIAL** — numbers/oracle PASS; `cost_adaptive` is schedule-peeking heuristic, not measured-cost controller; generator script untracked at HEAD (§R10-3) |
+| 4 | Reps10 artifact + script | **PASS** (token-flag scope caveat §R10-4) |
+| 5 | C8 exploratory | **PASS** (as recorded; not recomputable from that file alone) |
+| 6 | Explorer + fig15 + QA rerun | **PASS** |
+| 7 | Frozen / PRIVATE / remote / tests / validate / sanitizers | **PASS** (sanitizer binaries + TSan log; tracker still lists sanitizers BACKLOG, §R10-7) |
+
+### R10-1. Linux artifact — PASS
+
+`benchmarks/results/exp_reclamation_linux_49092627835.json`:
+`platform=="linux"`, `raw_ids==true`, arms A/C/D only.
+Recomputed resident deltas (`mem_after_reclaim_c0 - mem_after_demote_c0`):
+
+- C: `254724 - 271780 = -17056 KiB` exact; `reclaimed_bytes_c0=17498112`
+  = 17088 KiB (32 KiB above the resident drop, 0.19%).
+  Footprint delta is only `271540-271780=-240 KiB` — the claim is a
+  *resident* delta on Linux, not footprint.
+- D: `244380 - 276332 = -31952 KiB` exact; `reclaimed_bytes_c0=32718848`
+  = 31952.0 KiB exactly. Footprint unchanged (278912 both).
+
+`tokens_match_A==true` for A, C, D; token lists verified equal
+token-for-token (32 each, first values `[1757,829,468,4069,...]`,
+`first_diverge==null` all arms). `minflt`/`majflt` present in all
+13 memory snapshots (e.g. D after_prefill 178495/1, after_reclaim
+179996/1). Nit: top-level `method` string still reads
+“mach TASK_VM_INFO …” despite `platform=linux` — stale string,
+fields themselves are the Linux samples.
+
+Cross-check `gh run view 49092627835`: `conclusion=success`,
+`status=completed`, event `push`, `headSha=d694ec42b77183bd61254b8377e62de78601bfe5`,
+workflow “Linux runtime reclamation (manual)”, single job
+`linux-reclaim` (151012380279) success, all steps success.
+Log lines confirm the experiment step (`--arms A,C,D`, `tail -6`
+so only arm D is visible): `arm D: match=True prefill=3.0s
+mem_after_prefill_res=274456KB reclaimed_c0=32718848
+mem_after_reclaim_c0=244380` — matching the committed artifact's
+D values exactly (the runner wrote
+`exp_reclamation_20261213_092907.json`; the committed file is
+that artifact renamed to `..._linux_49092627835.json`), plus
+`136 passed, 0 failed` (core build step) and fault lines
+`PASS T2/T5/T3/T6/T1/T4` ending `6/6 fault checks PASS`.
+
+Workflow `.github/workflows/linux-reclaim.yml` at HEAD matches:
+`workflow_dispatch` + `push` with
+`paths: [".github/workflows/linux-reclaim.yml"]` (ll.7–10, still
+present, comment says TEMP for first run), patch apply
+`git -C llama apply ../mosaic/research/llamacpp_kv_accessor.patch`
+(l.28), tiny GGUF generation `gen_tiny_gguf.py /tmp/tiny-llama.gguf`
+(ll.42–43), experiment `--arms A,C,D` (ll.50–51, `set -o pipefail`).
+
+### R10-2. Multiseq — PARTIAL (count wording)
+
+`benchmarks/results/exp_multiseq_20261213_144517.json`:
+`seq0_tokens_match=true`, `seq1_tokens_match=true`,
+`seq1_isolated_during_seq0_reclaim=true`,
+`seq0_reclaimed_bytes=23592960` (=22.5 MiB / 23.6 MB decimal),
+`seq0/seq1_first_diverge=null`, plen 512, gen 24. Exact as claimed.
+(The earlier `..._144457.json` with `seq0=false` is retained in
+tree as the failure trail, superseded by 144517.)
+
+Backend (`python/llamacpp_backend.py`, commit `04f6fd0` diff
+inspected): `n_seq_max` parameter threaded to
+`params.n_seq_max` (ll.94–96,165), per-seq positions
+`_pos_per_seq`/`position_of` (ll.167,254–255), per-seq
+`_decode_one/step/prefill_seq` (ll.209–255), and per-seq
+`get_kv_block/set_kv_block/reclaim_block(seq=...)` forwarded to
+`llama_kv_copy_out/in/reclaim` (ll.260–283). Nit: module
+docstring ll.13–14 still says “Verified scope: single sequence
+(n_seq_max=1)” — stale after Phase C.
+
+Patch stream fix: literal
+`grep -c "k_stream.at(strm)" ~/open-discovery/llama.cpp/src/llama-kv-cache.cpp`
+= **3** (ll.611,647,703), and the stored
+`research/llamacpp_kv_accessor.patch` also contains exactly
+those 3 `k_stream.at(strm)` lines (patch ll.265,301,357) — so
+the brief's literal expectation “count==6” is **not** met for
+`k_stream` alone. Counting K+V pairs
+(`k_stream.at(strm)` + `v_stream.at(strm)`) gives 6 accesses
+(3 functions: copy_out ll.611–612, copy_in ll.647–648, reclaim
+ll.703–704; patch ll.265–266,301–302,357–358), identical in
+live tree and stored patch. Substance PASS (stream-aware in
+all three patch functions); literal count claim PARTIAL/FAIL
+as worded. Additional fidelity check: stored patch is
+byte-identical (20078 bytes, SHA-256
+`275c0d9deb810e7529f4e9a335bb6a859ae85384ebb7b220438a1553ef5096c2`)
+to the live llama.cpp 5-file diff.
+
+### R10-3. Policies — PARTIAL
+
+Latest artifact `exp_policies_20261213_144703.json` (1588 B):
+wasted `static_oldest=148, lru=172, lfu=147, cost_adaptive=122,
+oracle=122`, demotions 196/policy, `live_lru={seq0_match:true,
+seq1_match:true, seq1_reclaimed_bytes:24330240}`,
+`interleaved_prefix_matches_solo24={"0":true,"1":true}`,
+trace_token_counts `{0:88, 1:56}`. A standalone re-execution of
+the `replay()` function extracted from
+`benchmarks/exp_policies.py` on the schedule-derived 144-step
+trace (`PHASES` ll.28) reproduces the stored per-policy dict
+**exactly** (all fields). Arithmetic anchors: 4 boundaries ×
+49 demotions (74 blocks − `int(74*0.35)=25` keep) = 196;
+`blocks_per_seq=37=(512+88)//16` ✓.
+
+Oracle: truly future-only offline. `replay()` ll.90–93 builds
+`fut_seqs` from `trace[bnd : bnd+next_phase]` (future steps),
+and ll.106 ranks blocks with seq ∉ `fut_seqs` first. Labelled
+“future-access knowledge, non-deployable bound” (script header
+l.8; fig15 stats_method “oracle = future-access bound,
+non-deployable”). **PASS for oracle.**
+
+`cost_adaptive`: **not** the real measured-cost controller and
+not cost-based as coded. Ll.102–105 rank by
+`(0 if seq in cold_seqs else 1, last_access)`, where
+`cold_seqs` (ll.83–89) is derived from the *next* phase of the
+known `PHASES` schedule — i.e. the same future-schedule
+information that defines the cold set the metrics score
+against. Block size is uniform (`BPT` constant ll.60), so the
+header's “largest size/restore-cost ratio first” (ll.6–7) is
+not implemented; the inline comment (ll.102–104) more honestly
+calls it a “measured-cost ranking stand-in, labelled”.
+Consequence: `cost_adaptive==oracle` (122/122, recall 1.0) is
+by construction on this trace, not evidence a deployable
+heuristic achieves the oracle bound generally. Mitigating
+honesty: fig15 script ll.4–5 states exactly this
+(“cost_adaptive==oracle here because the workload's cold set
+is exactly the inactive sequence (stated, not hidden)”), and
+neither the explorer V3 section nor fig15 calls this policy
+“the adaptive controller” (grep: explorer/fig15/trackers list
+`cost_adaptive` only as a replay policy row). Verdict: numbers
+and oracle PASS; labelling PARTIAL — honestly disclosed in
+fig15/code comments, but any reading of `cost_adaptive` as a
+deployable cost controller would be an overclaim.
+
+Provenance defect: `benchmarks/exp_policies.py` is **untracked**
+at HEAD (`git status --short` → `?? benchmarks/exp_policies.py`;
+`git ls-files` absent), while its artifacts
+(`..._144636.json`, `..._144703.json`) were committed in
+`97bde60` without the script. A fresh clone therefore cannot
+reproduce the artifact via the script's own “Reproducible:
+python3 benchmarks/exp_policies.py” instruction (l.14) — the
+file exists only in this working tree. This auditor verified
+the on-disk script, but committed-tree reproducibility FAILs
+until the script is committed. (Technical-debt doc l.5 does
+disclose “Policy trace is schedule-derived … not modeled”.)
+
+### R10-4. Reps10 — PASS
+
+`exp_reps10_20261213_150351.json`: `tokens_match_all_reps=true`;
+n=10 both arms (10 walls each). Medians recomputed with
+`statistics.median` match stored exactly: unmanaged
+**3.707111157476902** (stored `median=3.707111157476902`),
+adaptive **0.5472302305861376** (stored same). “~3.7s
+unmanaged” ✓ (explorer “3.71s”, “adaptive … 0.55s (excl.
+common prefill)” ✓). Caveat on wall definition (script):
+adaptive walls sum only `snapshot+demote+restore+gen2`
+(excludes `prefill_gen1_s` median 3.4501 and `evict_zero_s`,
+which are reported separately in `phase_stats`) — disclosed in
+explorer wording, not a like-for-like end-to-end median.
+
+Script `benchmarks/exp_reps10.py` (tracked, `51079d1`):
+randomizes order per rep (`rng=Random(20261213)`,
+`rng.shuffle(order)`, ll.27–32) ✓ and establishes the warm-up
+reference before the loop (`ref_toks = unmanaged(MODEL, ids)
+# warm-up + deterministic reference`, l.25), against which
+managed arms are diverge-checked. Caveat: `match_all` is
+updated only in the adaptive branch
+(`r["first_diverge_idx"] is None`, l.39) — unmanaged reps'
+tokens are not per-rep checked in the artifact (the variable
+is initialized from the single pre-loop unmanaged ref run).
+Flag name slightly overstates its scope; adaptive-vs-ref
+matching (the substantive check) is what was verified.
+
+### R10-5. C8 exploratory — PASS (as recorded)
+
+`analysis_c8_bias_exploratory.json`: int8 `highL->lowL`
+`{scale:0.647, MAPE_before:3.4, MAPE_after:35.2, n_eval:2}` —
+bias correction **worsens** MAPE 3.4→35.2 as recorded ✓
+(int8 `lowL->highL` unchanged 42.1→42.1, scale 1.0; ssd
+improves in both directions on n=2–3, fp16/zlib/recompute
+“n=3 too small”). File `status`: “EXPLORATORY split-half …
+NOT a C8 revision (historical C8 FAIL preserved)”. Tracker
+marks it `COMPLETED_NEGATIVE`; tech-debt l.6 says “bias
+correction rejected exploratory”. No C8-revision overclaim.
+Note: the file stores only aggregate scales/MAPEs (no raw
+cells), so 3.4/35.2 are verified as recorded, not recomputed
+from cell-level data in this artifact.
+
+### R10-6. Explorer / fig15 — PASS
+
+`research/explorer/index.html` l.90 contains the Linux arm
+rows (“Linux arm C −16.7 MB / 17.5 MB / True”, “Linux arm D
+−31.2 MB / 32.7 MB / True”, source
+`exp_reclamation_linux_49092627835.json` — conversions check:
+−17056 KiB = −16.656 MiB → −16.7; −31952 KiB = −31.20 MiB →
+−31.2; munmapped decimal MB 17.498→17.5, 32.719→32.7) and the
+isolation line (“seq0 match=True, seq1 match=True, seq1
+isolated during seq0 reclaim=True, seq0 reclaimed=23.6 MB”,
+source `..._144517.json`; 23592960 B = 23.59 MB decimal ✓),
+plus the policies table (148/172/147/122/122) and reps10 line
+(3.71s / 0.55s / True) — all matching §R10-1/3/4 artifacts.
+Builder `build_explorer.py` ll.113–133 generates these from
+the artifacts (not hand-typed values).
+
+Fig15 manifest (`fig15_policies_manifest.json`): sole source
+`exp_policies_20261213_144703.json` SHA-256
+`bf5aaa841a3aaecf1fa1ece9b9da30624b6ccae3e70d8cdd7bacd9c268c8b6ad`
+(1588 B) recomputes exactly ✓; script hash `f3e60fc2…` also
+matches disk ✓. `qa_check.py` rerun: **21/21 PASS**
+(“wrote … FIGURE_QA_REPORT.md (21/21 PASS)”), fig15 all
+checks True; report byte-unchanged after rerun.
+
+### R10-7. Frozen / PRIVATE / tests / validate / sanitizers — PASS
+
+- Tag: `mosaic-v1.0^{commit}` =
+  `144094beb72e4b574829a01dfb143e0a4b8b8671` exact.
+- Results diff vs tag (`mosaic-v1.0..HEAD`,
+  `benchmarks/results/`): **45 paths, all `A`, 0 `M`, 0 `D`** —
+  add-only ✓.
+- `gh repo view` → `{"isPrivate":true,
+  "nameWithOwner":"YuvrajSinghBhadoria2/mosaic",
+  "visibility":"PRIVATE"}` ✓.
+- Remote: `git ls-remote origin refs/heads/research/mosaic-v3`
+  = `95edeb876a41addb42f61a57c6c70fe592d9c8c9` **== local HEAD**
+  at verification ✓ (this append is uncommitted/unpushed, so
+  local will be one ahead once the parent commits it).
+- `./build/mosaic_tests` → **136 passed, 0 failed** ✓.
+- `orchestrator.py validate` → `VALIDATE: PASS — frozen tag
+  intact, results add-only, manifests verify` (exit 0; “7 code
+  files drifted vs v1.0 manifest (expected)” info-only) ✓.
+- Sanitizers: `build-v3asan/mosaic_tests` exists (Dec 13 14:57;
+  `MOSAIC_SANITIZERS=ON`, `flags.make` carries
+  `-fsanitize=address,undefined`; auditor run tail:
+  **136 passed, 0 failed**, no ASan report). `build-v3tsan/`
+  binary exists (14:58; `CMAKE_CXX_FLAGS=-fsanitize=thread`);
+  auditor run: **136 passed, 0 failed**; persisted
+  `/private/tmp/tsan_run.log` (14:58, 4347 B) ends
+  “136 passed, 0 failed” with 0 ThreadSanitizer/WARNING lines.
+  Judged from present binaries + log: **PASS**, with the note
+  that no sanitizer PASS is committed in-repo and
+  `MOSAIC_V3_IMPLEMENTATION_TRACKER.md` still lists
+  “I sanitizers rerun | BACKLOG” (also B/F/J stale:
+  Linux-reclaim and reps/fig15 trackers still read
+  IN_PROGRESS/BACKLOG despite committed artifacts — doc lag,
+  flagged, numbers unaffected).
+
+### R10 overall
+
+**PARTIAL — the V3 quantitative core verifies; two
+provenance/labelling defects and stale docs bar a clean PASS.**
+Passing as recomputed from raw artifacts/execution: (1) Linux
+runtime reclamation on GH run 49092627835 (success; C resident
+−17056 KiB vs 17498112 B unmapped, D −31952 KiB exact vs
+32718848 B, platform=linux, tokens 32/32 exact all arms,
+minflt/majflt present, faults 6/6 in log, workflow
+dispatch+path-push/patch/tiny-GGUF/arms A,C,D confirmed);
+(2) multiseq artifact 144517 (both seqs match, isolated true,
+23592960 B) with real per-seq backend changes and a stored
+patch byte-identical to the live tree; (4) reps10 n=10 both
+arms, medians 3.7071/0.5472 exact, randomized order + warmup
+ref in script; (5) C8 exploratory int8 highL→lowL worsens
+3.4→35.2 and is explicitly NOT a C8 revision; (6) explorer
+Linux/multiseq/policies/reps sections match artifacts, fig15
+manifest source+script hashes match, QA rerun 21/21;
+(7) frozen tag exact, results add-only (45 A/0 M/0 D), repo
+PRIVATE, remote v3 == local HEAD `95edeb8…`, 136/136 tests,
+orchestrator VALIDATE PASS, ASan/TSan binaries present and
+auditor-run clean 136/136.
+
+Defects preventing PASS: (i) §R10-2 literal stream count —
+`k_stream.at(strm)` is 3, not 6 (6 only as K+V; substance
+correct, wording wrong wherever “6” is claimed for
+`k_stream.at(strm)` alone); (ii) §R10-3 `cost_adaptive` is a
+schedule-peeking replay heuristic (next-phase cold set,
+uniform block sizes), equal to oracle by construction — fig15
+and code comments disclose this, but it is not evidence for a
+deployable measured-cost controller, and its generator
+`benchmarks/exp_policies.py` is untracked at HEAD so the
+committed tree cannot reproduce the policies artifact;
+(iii) minor stale labels (backend “single sequence” docstring,
+Linux artifact “mach” method string, V3 trackers still
+IN_PROGRESS/BACKLOG for completed Linux/reps/sanitizers/
+explorer items, reps10 token flag covering only adaptive
+arms). None of these overturns the Linux/multiseq/reps10/C8/
+QA numbers above; the policies claim must be read as
+“offline replay on a schedule-derived trace”, exactly as
+fig15 states, not as a controller result. This append is
+uncommitted and unpushed.
