@@ -70,8 +70,14 @@ at unseen block sizes (missing per-block-call term) — documented, not patched
 post-hoc into the frozen model.
 
 ## C9/C10
-C9 NOT TESTED (oracle not constructed — analysis-only, feasible from existing
-per-phase data; deprioritized vs I/G2 reruns).
+C9 PASS vs lossless oracle (labelled estimate): per-phase best lossless
+static with free switching, median oracle 2.996 s vs adaptive 3.334 s =
+1.113x <=1.15 (method in analysis_c9_c8v2.json; aggregate switch sums, not
+per-switch records). Vs any-policy oracle (incl. RAM/INT8): 2.154x FAIL —
+reported alongside, not hidden. C8 v2 refit (same held-out cells, calibration
+only): ssd/recompute unchanged (form already had per-block/quadratic terms);
+int8/fp16/zlib v2 not refittable from stored calibration (rows not persisted
+in exp_j json) — re-measurement queued post-queue.
 C10 PASS (corrected Exp I rerun exp_i_20261212_224405, reps 5): N=2 tight
 (50%) adaptive 5.647 s vs static SSD 7.504 s = 0.753x; N=4 tight 10.676 vs
 15.488 s = 0.689x; peaks <= budget (auditor-verified). First Exp I run

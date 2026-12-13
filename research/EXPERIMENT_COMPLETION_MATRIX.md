@@ -14,7 +14,7 @@ exact reproducible entry point (run sequentially, never concurrently).
 | C6 | Lossless argmax 100% AND logit max-diff ≤1e-3 | gates+F+G+H | A/B/C CSVs logit_maxdiff=0.0 lossless; H 64/64 all runs; G2 logitdiff 0.0 all methods | — | exp_abc.py, exp_g2.py | **PASS** |
 | C7 | INT8 argmax ≥98% AND ΔPPL ≤+2% | F §4.3 | exp_f_ppl_175541: ΔPPL +0.171% pass; argmax-vs-RAM 242/256=94.5% fail | none (verdict final) | exp_f_ppl.py | **FAIL** |
 | C8 | Held-out MAPE ≤20/25/20%, bias ±10%, agreement ≥80% | J | exp_j_180745: MAPE/bias/agreement 1.00/crossover none predicted=measured | none (verdict final) | exp_j_mape.py | **FAIL** (int8 MAPE, ssd/int8 bias) |
-| C9 | Oracle regret ≤1.15× | H | — | oracle never constructed | (analysis only) | **NOT TESTED** |
+| C9 | Oracle regret ≤1.15× | H | analysis_c9_c8v2.json: lossless oracle 2.996s -> 1.113x PASS; any-policy oracle 1.548s -> 2.154x FAIL (both labelled estimates) | — | analysis_c9_c8v2.py | **PASS (lossless oracle)** |
 | C10 | 2-ctx adaptive ≤1.00× best static + C5 | I | exp_i rerun2: N2 tight 0.753x, peaks <= budget | — | exp_i_conc.py | **PASS** |
 
 ## Experiment-level status

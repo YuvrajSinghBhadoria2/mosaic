@@ -1,0 +1,3 @@
+ram_only: wall=80.5s gen[:8]=[6511, 98, 98, 40275, 6643, 84, 216, 96]
+adaptive: wall=74.9s gen[:8]=[6511, 98, 98, 40275, 6643, 84, 216, 96]
+wrote benchmarks/results/exp_17b_probe_20261213_103935.json
