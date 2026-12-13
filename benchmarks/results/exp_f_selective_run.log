@@ -1,0 +1,14 @@
+tokenized 2271 ids (skipped 15 out-of-vocab paragraphs)
+ram              PPL=645.0343 argmax_vs_RAM=256/256 saved=0.000 rt=0.00s
+int8_full        PPL=646.1364 argmax_vs_RAM=242/256 saved=1.000 rt=0.42s
+int8_Konly       PPL=648.8433 argmax_vs_RAM=249/256 saved=0.500 rt=0.39s
+int8_Vonly       PPL=643.2061 argmax_vs_RAM=245/256 saved=0.500 rt=0.49s
+int8_halfblocks  PPL=651.6979 argmax_vs_RAM=245/256 saved=0.500 rt=0.66s
+{
+ "ram": true,
+ "int8_full": false,
+ "int8_Konly": false,
+ "int8_Vonly": false,
+ "int8_halfblocks": false
+}
+wrote benchmarks/results/exp_f_selective_20261213_101411.json

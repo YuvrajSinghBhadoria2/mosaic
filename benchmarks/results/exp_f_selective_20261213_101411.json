@@ -1,0 +1,58 @@
+{
+  "experiment": "v1.1 selective quantization vs C7 thresholds (NOT a C7 pass claim unless argmax>=98% AND dPPL<=+2%)",
+  "dataset_sha256": "81300b79e8a8d65ac530a97578417d06137e3bbc90622a10a65e5036183d2500",
+  "arms": {
+    "ram": {
+      "ppl": 645.0342535573567,
+      "argmax_vs_ram": 256,
+      "span": 256,
+      "roundtrip_s": 0.0,
+      "saved_frac_accounted": 0.0,
+      "delta_ppl_pct": 0.0
+    },
+    "int8_full": {
+      "ppl": 646.1364181947857,
+      "argmax_vs_ram": 242,
+      "span": 256,
+      "roundtrip_s": 0.42309272300917655,
+      "saved_frac_accounted": 0.7448,
+      "delta_ppl_pct": 0.17086916413362463
+    },
+    "int8_Konly": {
+      "ppl": 648.8433363211666,
+      "argmax_vs_ram": 249,
+      "span": 256,
+      "roundtrip_s": 0.39431742194574326,
+      "saved_frac_accounted": 0.3724,
+      "delta_ppl_pct": 0.5905241067126088
+    },
+    "int8_Vonly": {
+      "ppl": 643.2060709751596,
+      "argmax_vs_ram": 245,
+      "span": 256,
+      "roundtrip_s": 0.4932840259280056,
+      "saved_frac_accounted": 0.3724,
+      "delta_ppl_pct": -0.2834241084275213
+    },
+    "int8_halfblocks": {
+      "ppl": 651.6979188928344,
+      "argmax_vs_ram": 245,
+      "span": 256,
+      "roundtrip_s": 0.6570267640054226,
+      "saved_frac_accounted": 0.3724,
+      "delta_ppl_pct": 1.0330715460036055
+    }
+  },
+  "C7_thresholds": {
+    "delta_ppl_max_pct": 2.0,
+    "argmax_min_vs_ram": 251
+  },
+  "verdicts": {
+    "ram": true,
+    "int8_full": false,
+    "int8_Konly": false,
+    "int8_Vonly": false,
+    "int8_halfblocks": false
+  },
+  "saved_frac_correction": "first pass read meta ram_bytes after demote loop (returned 0); corrected from codec layout (4+192)B vs 768B per row. dPPL/argmax values unaffected."
+}

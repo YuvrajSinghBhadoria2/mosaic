@@ -1,0 +1,117 @@
+{
+  "C9": {
+    "per_rep": [
+      {
+        "rep": 0,
+        "n_switches": 7,
+        "n_ample": 3,
+        "n_tight": 4,
+        "common_decode_s": 1.3453923449851573,
+        "oracle_lossless_est_s": 4.281634662716117,
+        "oracle_any_est_s": 2.1182724999297142,
+        "optimistic_min_policy_s": 1.9109580620424824,
+        "adaptive_s": 3.914927863981575
+      },
+      {
+        "rep": 1,
+        "n_switches": 7,
+        "n_ample": 3,
+        "n_tight": 4,
+        "common_decode_s": 0.9597340669715777,
+        "oracle_lossless_est_s": 2.9955012515919015,
+        "oracle_any_est_s": 1.5481040766130068,
+        "optimistic_min_policy_s": 1.5142313330434265,
+        "adaptive_s": 3.9291237319121137
+      },
+      {
+        "rep": 2,
+        "n_switches": 7,
+        "n_ample": 3,
+        "n_tight": 4,
+        "common_decode_s": 0.8893084381707013,
+        "oracle_lossless_est_s": 2.882546546270272,
+        "oracle_any_est_s": 1.3736801758142452,
+        "optimistic_min_policy_s": 1.2148619499057531,
+        "adaptive_s": 2.873537664068863
+      },
+      {
+        "rep": 3,
+        "n_switches": 7,
+        "n_ample": 3,
+        "n_tight": 4,
+        "common_decode_s": 1.0667468698229645,
+        "oracle_lossless_est_s": 3.1779272479969745,
+        "oracle_any_est_s": 1.7043058169905896,
+        "optimistic_min_policy_s": 1.6640109409345314,
+        "adaptive_s": 3.3339839500840758
+      },
+      {
+        "rep": 4,
+        "n_switches": 7,
+        "n_ample": 3,
+        "n_tight": 4,
+        "common_decode_s": 0.8618802500423044,
+        "oracle_lossless_est_s": 2.645027559533316,
+        "oracle_any_est_s": 1.3605558055486262,
+        "optimistic_min_policy_s": 1.2888682649936527,
+        "adaptive_s": 2.6757767939707264
+      }
+    ],
+    "adaptive_median_s": 3.3339839500840758,
+    "oracle_lossless_median_s": 2.9955012515919015,
+    "oracle_any_median_s": 1.5481040766130068,
+    "optimistic_median_s": 1.5142313330434265,
+    "method": "per-phase best-static switch averages from aggregate switch sums (approx; per-switch records not stored); common decode = median residual across lossless policies. LABELLED ESTIMATE, not a measured run.",
+    "C9_pass_le_1.15_vs_lossless_oracle": true
+  },
+  "C8_v2": {
+    "rates": {
+      "ssd": [
+        6.456600733029217e-10,
+        5.753557482698056e-05
+      ],
+      "int8": null,
+      "fp16": null,
+      "zlib": null,
+      "recompute": [
+        0.007038109790369429,
+        1.3661942712368705e-05
+      ]
+    },
+    "metrics": {
+      "ssd": {
+        "MAPE_pct": 18.47397382662762,
+        "bias_pct": -18.47397382662762,
+        "n": 5
+      },
+      "int8": {
+        "MAPE_pct": null,
+        "bias_pct": null,
+        "n": 5,
+        "note": "calibration rows for this op were not stored in exp_j json; v2 refit requires re-measurement (queued)"
+      },
+      "fp16": {
+        "MAPE_pct": null,
+        "bias_pct": null,
+        "n": 3,
+        "note": "calibration rows for this op were not stored in exp_j json; v2 refit requires re-measurement (queued)"
+      },
+      "zlib": {
+        "MAPE_pct": null,
+        "bias_pct": null,
+        "n": 3,
+        "note": "calibration rows for this op were not stored in exp_j json; v2 refit requires re-measurement (queued)"
+      },
+      "recompute": {
+        "MAPE_pct": 12.547652569517936,
+        "bias_pct": -0.3559575790242157,
+        "n": 3
+      }
+    },
+    "note": "fit on calibration split only (stored exp_j calibration rows); evaluated on stored held-out cells; no new measurements, no leakage",
+    "calibration_rows_available": {
+      "ssd_rows_bytes_nblocks_s": 5,
+      "recompute_rows_L_s": 3
+    }
+  }
+}

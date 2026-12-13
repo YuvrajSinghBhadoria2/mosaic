@@ -1,0 +1,24 @@
+{
+  "figure": "fig09_concurrency",
+  "generated_utc": "2026-12-13T05:14:43Z",
+  "script": "fig09_concurrency.py",
+  "script_sha256": "4ae1d64624aa9860603d565695b93c7aec1b7e4cfd74ce663932395fbd537d31",
+  "sources": [
+    {
+      "path": "benchmarks/results/exp_i_20261212_224405.csv",
+      "sha256": "78973bc1c16794fc0d3f399cbcb6caf6308676c6b5eada2bd1ac2c365afbeaab",
+      "bytes": 7337,
+      "rows": 75,
+      "note": "corrected Exp I rerun (truncation fix); supersedes exp_i_220809 truncated run"
+    }
+  ],
+  "exports": {
+    "pdf": "research/figures/final/pdf/fig09_concurrency.pdf",
+    "svg": "research/figures/final/svg/fig09_concurrency.svg",
+    "png": "research/figures/final/png/fig09_concurrency.png"
+  },
+  "png_dpi": 600,
+  "notes": "Exp I corrected rerun (quantum-truncation fix; gen counts complete). Makespan excludes one-time prefills of all contexts. N=2 tight adaptive/SSD = 0.753x (C10).",
+  "data_availability": "DATA AVAILABLE (Exp I corrected rerun complete)",
+  "n": "5 reps per cell; dots are individual runs, lines medians"
+}

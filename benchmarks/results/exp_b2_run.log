@@ -1,0 +1,63 @@
+B2 25to100 rep0 static_zlib        wall=59.53s replan=0
+B2 25to100 rep0 static_int8        wall=17.01s replan=0
+B2 25to100 rep0 ram_only           wall=9.55s replan=0
+B2 25to100 rep0 static_ssd         wall=27.48s replan=0
+B2 25to100 rep0 adaptive           wall=20.26s replan=0
+B2 25to100 rep1 static_zlib        wall=58.31s replan=0
+B2 25to100 rep1 static_int8        wall=15.31s replan=0
+B2 25to100 rep1 ram_only           wall=10.19s replan=0
+B2 25to100 rep1 adaptive           wall=19.93s replan=0
+B2 25to100 rep1 static_ssd         wall=27.91s replan=0
+B2 25to100 rep2 ram_only           wall=10.33s replan=0
+B2 25to100 rep2 adaptive           wall=20.42s replan=0
+B2 25to100 rep2 static_int8        wall=18.63s replan=0
+B2 25to100 rep2 static_zlib        wall=54.95s replan=0
+B2 25to100 rep2 static_ssd         wall=24.05s replan=0
+B2 25to100 rep3 ram_only           wall=9.47s replan=0
+B2 25to100 rep3 adaptive           wall=19.61s replan=0
+B2 25to100 rep3 static_ssd         wall=27.51s replan=0
+B2 25to100 rep3 static_zlib        wall=54.21s replan=0
+B2 25to100 rep3 static_int8        wall=15.89s replan=0
+B2 25to100 rep4 static_int8        wall=16.54s replan=0
+B2 25to100 rep4 adaptive           wall=20.00s replan=0
+B2 25to100 rep4 static_zlib        wall=58.20s replan=0
+B2 25to100 rep4 ram_only           wall=9.01s replan=0
+B2 25to100 rep4 static_ssd         wall=25.41s replan=0
+wrote benchmarks/results/exp_B2_25to100_20261213_102540.csv
+  adaptive           median_wall=20.004s logit_maxdiff=0.00e+00 full_argmax=True
+  ram_only           median_wall=9.554s logit_maxdiff=0.00e+00 full_argmax=True
+  static_int8        median_wall=16.535s logit_maxdiff=1.93e+01 full_argmax=False
+  static_ssd         median_wall=27.482s logit_maxdiff=0.00e+00 full_argmax=True
+  static_zlib        median_wall=58.198s logit_maxdiff=0.00e+00 full_argmax=True
+B2 50to15 rep0 static_zlib        wall=56.35s replan=-1
+B2 50to15 rep0 static_int8        wall=15.99s replan=-1
+B2 50to15 rep0 ram_only           wall=9.44s replan=0
+B2 50to15 rep0 static_ssd         wall=27.20s replan=0
+B2 50to15 rep0 adaptive           wall=15.59s replan=0
+B2 50to15 rep1 static_zlib        wall=57.17s replan=-1
+B2 50to15 rep1 static_int8        wall=16.92s replan=-1
+B2 50to15 rep1 ram_only           wall=9.94s replan=0
+B2 50to15 rep1 adaptive           wall=16.57s replan=0
+B2 50to15 rep1 static_ssd         wall=27.26s replan=0
+B2 50to15 rep2 ram_only           wall=10.54s replan=0
+B2 50to15 rep2 adaptive           wall=17.76s replan=0
+B2 50to15 rep2 static_int8        wall=18.17s replan=-1
+B2 50to15 rep2 static_zlib        wall=55.84s replan=-1
+B2 50to15 rep2 static_ssd         wall=24.18s replan=0
+B2 50to15 rep3 ram_only           wall=9.75s replan=0
+B2 50to15 rep3 adaptive           wall=15.83s replan=0
+B2 50to15 rep3 static_ssd         wall=27.74s replan=0
+B2 50to15 rep3 static_zlib        wall=55.05s replan=-1
+B2 50to15 rep3 static_int8        wall=16.13s replan=-1
+B2 50to15 rep4 static_int8        wall=16.83s replan=-1
+B2 50to15 rep4 adaptive           wall=16.22s replan=0
+B2 50to15 rep4 static_zlib        wall=67.02s replan=-1
+B2 50to15 rep4 ram_only           wall=10.63s replan=0
+B2 50to15 rep4 static_ssd         wall=29.48s replan=0
+wrote benchmarks/results/exp_B2_50to15_20261213_103651.csv
+  adaptive           median_wall=16.219s logit_maxdiff=0.00e+00 full_argmax=True
+  ram_only           median_wall=9.941s logit_maxdiff=0.00e+00 full_argmax=True
+  static_int8        median_wall=16.827s logit_maxdiff=1.93e+01 full_argmax=False
+  static_ssd         median_wall=27.261s logit_maxdiff=0.00e+00 full_argmax=True
+  static_zlib        median_wall=56.348s logit_maxdiff=0.00e+00 full_argmax=True
+done
