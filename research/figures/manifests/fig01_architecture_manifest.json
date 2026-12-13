@@ -1,28 +1,28 @@
 {
   "figure": "fig01_architecture",
-  "generated_utc": "2026-12-12T14:53:11Z",
+  "generated_utc": "2026-12-13T08:14:41Z",
   "script": "fig01_architecture.py",
   "script_sha256": "3b5550352f9603efaba8a11e8c84ee349b89aa7f8e272c31bc6177b06c0665f4",
   "sources": [
     {
       "path": "src/block_manager.cpp",
-      "sha256": "751274d96fc9ae4bb43d6cb0cdf067adeaaba12fff21fbbead1256f3abbae1ec",
-      "bytes": 21026
+      "sha256": "ffbb7e5ec33ea2bae50a35a21bfd6b566fff1a5ba7e8e97c34754f633e47fb6c",
+      "bytes": 21931
     },
     {
       "path": "src/cost_model.cpp",
-      "sha256": "551c3af9f4e5e62bb78b582326b91f5215e56f57c83417105f35005015d50bb2",
-      "bytes": 8705
+      "sha256": "da8c47ff19c15a9299afcc0099b176c9a72b546164b0d6d72f7e013dd4582b7c",
+      "bytes": 8723
     },
     {
       "path": "src/capi.cpp",
-      "sha256": "95488a1b5b09bd8782e49c03f0b5e85b4f450cadc92e5e88c39f167e3466c2e9",
-      "bytes": 10752
+      "sha256": "4178ef22efb6e801cf481d2e89cd24b4e4f2d2297975c2a6d8ae05d96446bdcd",
+      "bytes": 12170
     },
     {
       "path": "python/mosaic_driver.py",
-      "sha256": "b1585cb6687cb9d2763658e8564bb6caec02b7444131a3a74f4b0566e171a73d",
-      "bytes": 24201
+      "sha256": "299da7e67a1fe397a3f7934d7bc431d4f4b1d642ebc8d7ef42391106d54e9994",
+      "bytes": 24512
     },
     {
       "path": "vendor/torchless/kernels/q8_gemv.c",

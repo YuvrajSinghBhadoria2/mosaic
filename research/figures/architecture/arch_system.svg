@@ -1,149 +1,353 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 540" width="1000" height="540">
-<defs>
-<marker id="arrHair" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0.5,0.5 L9.5,5 L0.5,9.5" fill="none" stroke="#8A867E" stroke-width="1.8"/></marker>
-<marker id="arrClay" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0.5,0.5 L9.5,5 L0.5,9.5" fill="none" stroke="#B0532F" stroke-width="1.8"/></marker>
-<marker id="arrFaint" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0.5,0.5 L9.5,5 L0.5,9.5" fill="none" stroke="#726F68" stroke-width="1.8"/></marker>
-</defs>
-<rect x="0" y="0" width="1000" height="540" fill="#FAF9F5"/>
-<rect x="28" y="28" width="944" height="484" fill="none" stroke="#E8E5DC" stroke-width="1.2"/>
-<text x="36" y="44" font-family="Helvetica, Arial, sans-serif" font-size="23" font-weight="700" fill="#141413" text-anchor="start">MOSAIC system components</text>
-<text x="36" y="68" font-family="Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#64748B" text-anchor="start">Solid = KV data flow · dashed clay = control · dotted grey = feedback</text>
-<line x1="36" y1="84" x2="964" y2="84" stroke="#D8D4C9" stroke-width="1.2"/>
-<text x="36" y="112" font-family="Helvetica, Arial, sans-serif" font-size="11" font-weight="500" fill="#726F68" text-anchor="start" letter-spacing="2">HARNESS + KERNEL</text>
-<rect x="36" y="124" width="250" height="62" rx="6" fill="#FFFFFF" stroke="#141413" stroke-width="1.4"/>
-<text x="161.0" y="150.04" font-family="Helvetica, Arial, sans-serif" font-size="14.5" font-weight="600" fill="#141413" text-anchor="middle">Driver</text>
-<text x="161.0" y="170.04" font-family="Helvetica, Arial, sans-serif" font-size="11" font-weight="400" fill="#5E5D59" text-anchor="middle">benchmarks</text>
-<rect x="330" y="124" width="290" height="62" rx="6" fill="#FFFFFF" stroke="#141413" stroke-width="1.4"/>
-<text x="475.0" y="150.04" font-family="Helvetica, Arial, sans-serif" font-size="14.5" font-weight="600" fill="#141413" text-anchor="middle">Torchless kernel</text>
-<text x="475.0" y="170.04" font-family="Helvetica, Arial, sans-serif" font-size="11" font-weight="400" fill="#5E5D59" text-anchor="middle">AVX2 decode · KV window</text>
-<rect x="664" y="124" width="280" height="62" rx="6" fill="#FFFFFF" stroke="#141413" stroke-width="1.4"/>
-<text x="804.0" y="150.04" font-family="Helvetica, Arial, sans-serif" font-size="14.5" font-weight="600" fill="#141413" text-anchor="middle">libmosaic</text>
-<text x="804.0" y="170.04" font-family="Helvetica, Arial, sans-serif" font-size="11" font-weight="400" fill="#5E5D59" text-anchor="middle">C ABI · capi.cpp</text>
-<path d="M 286 155 L 330 155" fill="none" stroke="#8A867E" stroke-width="1.6" marker-end="url(#arrHair)"/>
-<path d="M 620 155 L 664 155" fill="none" stroke="#B0532F" stroke-width="1.6" stroke-dasharray="6 5" marker-end="url(#arrClay)"/>
-<path d="M 475 186 L 475 214 L 200 214 L 200 240" fill="none" stroke="#8A867E" stroke-width="1.6" marker-end="url(#arrHair)"/>
-<text x="337" y="206" font-family="Helvetica, Arial, sans-serif" font-size="11" font-weight="600" fill="#8A867E" text-anchor="middle">KV blocks</text>
-<text x="36" y="232" font-family="Helvetica, Arial, sans-serif" font-size="11" font-weight="500" fill="#726F68" text-anchor="start" letter-spacing="2">MOSAIC CORE</text>
-<rect x="36" y="246" width="280" height="72" rx="6" fill="#FFFFFF" stroke="#6E6455" stroke-width="1.4"/>
-<text x="176.0" y="276.24" font-family="Helvetica, Arial, sans-serif" font-size="14.5" font-weight="600" fill="#141413" text-anchor="middle">Block manager</text>
-<text x="176.0" y="296.24" font-family="Helvetica, Arial, sans-serif" font-size="11" font-weight="400" fill="#5E5D59" text-anchor="middle">accounting · lifecycle</text>
-<rect x="370" y="246" width="300" height="72" rx="6" fill="#FFFFFF" stroke="#141413" stroke-width="1.4"/>
-<text x="520.0" y="276.24" font-family="Helvetica, Arial, sans-serif" font-size="14.5" font-weight="600" fill="#141413" text-anchor="middle">Controller</text>
-<text x="520.0" y="296.24" font-family="Helvetica, Arial, sans-serif" font-size="11" font-weight="400" fill="#5E5D59" text-anchor="middle">cost model · budget</text>
-<rect x="724" y="246" width="240" height="72" rx="6" fill="#FFFFFF" stroke="#141413" stroke-width="1.4"/>
-<text x="844.0" y="276.24" font-family="Helvetica, Arial, sans-serif" font-size="14.5" font-weight="600" fill="#141413" text-anchor="middle">HwInfo</text>
-<text x="844.0" y="296.24" font-family="Helvetica, Arial, sans-serif" font-size="11" font-weight="400" fill="#5E5D59" text-anchor="middle">cpuid · pressure</text>
-<path d="M 316 282 L 370 282" fill="none" stroke="#B0532F" stroke-width="1.6" stroke-dasharray="6 5" marker-end="url(#arrClay)"/>
-<text x="343" y="274" font-family="Helvetica, Arial, sans-serif" font-size="11" font-weight="600" fill="#B0532F" text-anchor="middle">budget</text>
-<path d="M 670 282 L 724 282" fill="none" stroke="#726F68" stroke-width="1.6" stroke-dasharray="2.5 4" marker-end="url(#arrFaint)"/>
-<path d="M 520 318 L 520 352" fill="none" stroke="#B0532F" stroke-width="1.6" stroke-dasharray="6 5" marker-end="url(#arrClay)"/>
-<text x="36" y="352" font-family="Helvetica, Arial, sans-serif" font-size="11" font-weight="500" fill="#726F68" text-anchor="start" letter-spacing="2">TIERS</text>
-<rect x="36" y="362" width="218" height="130" rx="10" fill="#FFFFFF" stroke="#E8E5DC" stroke-width="1.3"/>
-<text x="52" y="389" font-family="Helvetica, Arial, sans-serif" font-size="11" font-weight="600" fill="#141413" text-anchor="start" letter-spacing="1.5">RAM (ACTIVE)</text>
-<text x="52" y="407" font-family="Helvetica, Arial, sans-serif" font-size="10.5" font-weight="400" fill="#726F68" text-anchor="start">restore: copy</text>
-<rect x="67.5" y="420" width="15" height="15" rx="3" fill="#CFC6B4"/>
-<rect x="87.5" y="420" width="15" height="15" rx="3" fill="#CFC6B4"/>
-<rect x="107.5" y="420" width="15" height="15" rx="3" fill="#CFC6B4"/>
-<rect x="127.5" y="420" width="15" height="15" rx="3" fill="#CFC6B4"/>
-<rect x="147.5" y="420" width="15" height="15" rx="3" fill="#CFC6B4"/>
-<rect x="167.5" y="420" width="15" height="15" rx="3" fill="#CFC6B4"/>
-<rect x="187.5" y="420" width="15" height="15" rx="3" fill="#CFC6B4"/>
-<rect x="207.5" y="420" width="15" height="15" rx="3" fill="#CFC6B4"/>
-<rect x="67.5" y="440" width="15" height="15" rx="3" fill="#CFC6B4"/>
-<rect x="87.5" y="440" width="15" height="15" rx="3" fill="#CFC6B4"/>
-<rect x="107.5" y="440" width="15" height="15" rx="3" fill="#CFC6B4"/>
-<rect x="127.5" y="440" width="15" height="15" rx="3" fill="#CFC6B4"/>
-<rect x="147.5" y="440" width="15" height="15" rx="3" fill="#CFC6B4"/>
-<rect x="167.5" y="440" width="15" height="15" rx="3" fill="#CFC6B4"/>
-<rect x="187.5" y="440" width="15" height="15" rx="3" fill="#CFC6B4"/>
-<rect x="207.5" y="440" width="15" height="15" rx="3" fill="#CFC6B4"/>
-<rect x="67.5" y="460" width="15" height="15" rx="3" fill="#CFC6B4"/>
-<rect x="87.5" y="460" width="15" height="15" rx="3" fill="#CFC6B4"/>
-<rect x="107.5" y="460" width="15" height="15" rx="3" fill="#CFC6B4"/>
-<rect x="127.5" y="460" width="15" height="15" rx="3" fill="#CFC6B4"/>
-<rect x="147.5" y="460" width="15" height="15" rx="3" fill="#CFC6B4"/>
-<rect x="167.5" y="460" width="15" height="15" rx="3" fill="#CFC6B4"/>
-<rect x="187.5" y="460" width="15" height="15" rx="3" fill="#CFC6B4"/>
-<rect x="207.5" y="460" width="15" height="15" rx="3" fill="#CFC6B4"/>
-<rect x="270" y="362" width="218" height="130" rx="10" fill="#FFFFFF" stroke="#E8E5DC" stroke-width="1.3"/>
-<text x="286" y="389" font-family="Helvetica, Arial, sans-serif" font-size="11" font-weight="600" fill="#141413" text-anchor="start" letter-spacing="1.5">COMPRESSED (RAM)</text>
-<text x="286" y="407" font-family="Helvetica, Arial, sans-serif" font-size="10.5" font-weight="400" fill="#726F68" text-anchor="start">restore: decompress</text>
-<rect x="301.5" y="420" width="15" height="15" rx="3" fill="#B0532F"/>
-<rect x="321.5" y="420" width="15" height="15" rx="3" fill="#B0532F"/>
-<rect x="341.5" y="420" width="15" height="15" rx="3" fill="#B0532F"/>
-<rect x="361.5" y="420" width="15" height="15" rx="3" fill="#B0532F"/>
-<rect x="381.5" y="420" width="15" height="15" rx="3" fill="#B0532F"/>
-<rect x="401.5" y="420" width="15" height="15" rx="3" fill="#B0532F"/>
-<rect x="421.5" y="420" width="15" height="15" rx="3" fill="#B0532F"/>
-<rect x="441.5" y="420" width="15" height="15" rx="3" fill="#B0532F"/>
-<rect x="301.5" y="440" width="15" height="15" rx="3" fill="#B0532F"/>
-<rect x="321.5" y="440" width="15" height="15" rx="3" fill="#B0532F"/>
-<rect x="341.5" y="440" width="15" height="15" rx="3" fill="#B0532F"/>
-<rect x="361.5" y="440" width="15" height="15" rx="3" fill="#B0532F"/>
-<rect x="381.5" y="440" width="15" height="15" rx="3" fill="#B0532F"/>
-<rect x="401.5" y="440" width="15" height="15" rx="3" fill="#B0532F"/>
-<rect x="421.5" y="440" width="15" height="15" rx="3" fill="#B0532F"/>
-<rect x="441.5" y="440" width="15" height="15" rx="3" fill="#B0532F"/>
-<rect x="301.5" y="460" width="15" height="15" rx="3" fill="#B0532F"/>
-<rect x="321.5" y="460" width="15" height="15" rx="3" fill="#B0532F"/>
-<rect x="341.5" y="460" width="15" height="15" rx="3" fill="#B0532F"/>
-<rect x="361.5" y="460" width="15" height="15" rx="3" fill="#B0532F"/>
-<rect x="381.5" y="460" width="15" height="15" rx="3" fill="#B0532F"/>
-<rect x="401.5" y="460" width="15" height="15" rx="3" fill="#B0532F"/>
-<rect x="421.5" y="460" width="15" height="15" rx="3" fill="#B0532F"/>
-<rect x="441.5" y="460" width="15" height="15" rx="3" fill="#B0532F"/>
-<rect x="504" y="362" width="218" height="130" rx="10" fill="#FFFFFF" stroke="#E8E5DC" stroke-width="1.3"/>
-<text x="520" y="389" font-family="Helvetica, Arial, sans-serif" font-size="11" font-weight="600" fill="#141413" text-anchor="start" letter-spacing="1.5">NVME SSD (STORAGE)</text>
-<text x="520" y="407" font-family="Helvetica, Arial, sans-serif" font-size="10.5" font-weight="400" fill="#726F68" text-anchor="start">restore: read + crc32</text>
-<rect x="535.5" y="420" width="15" height="15" rx="3" fill="#6E6455"/>
-<rect x="555.5" y="420" width="15" height="15" rx="3" fill="#6E6455"/>
-<rect x="575.5" y="420" width="15" height="15" rx="3" fill="#6E6455"/>
-<rect x="595.5" y="420" width="15" height="15" rx="3" fill="#6E6455"/>
-<rect x="615.5" y="420" width="15" height="15" rx="3" fill="#6E6455"/>
-<rect x="635.5" y="420" width="15" height="15" rx="3" fill="#6E6455"/>
-<rect x="655.5" y="420" width="15" height="15" rx="3" fill="#6E6455"/>
-<rect x="675.5" y="420" width="15" height="15" rx="3" fill="#6E6455"/>
-<rect x="535.5" y="440" width="15" height="15" rx="3" fill="#6E6455"/>
-<rect x="555.5" y="440" width="15" height="15" rx="3" fill="#6E6455"/>
-<rect x="575.5" y="440" width="15" height="15" rx="3" fill="#6E6455"/>
-<rect x="595.5" y="440" width="15" height="15" rx="3" fill="#6E6455"/>
-<rect x="615.5" y="440" width="15" height="15" rx="3" fill="#6E6455"/>
-<rect x="635.5" y="440" width="15" height="15" rx="3" fill="#6E6455"/>
-<rect x="655.5" y="440" width="15" height="15" rx="3" fill="#6E6455"/>
-<rect x="675.5" y="440" width="15" height="15" rx="3" fill="#6E6455"/>
-<rect x="535.5" y="460" width="15" height="15" rx="3" fill="#6E6455"/>
-<rect x="555.5" y="460" width="15" height="15" rx="3" fill="#6E6455"/>
-<rect x="575.5" y="460" width="15" height="15" rx="3" fill="#EFEBE2" stroke="#E8E5DC" stroke-width="1"/>
-<rect x="595.5" y="460" width="15" height="15" rx="3" fill="#EFEBE2" stroke="#E8E5DC" stroke-width="1"/>
-<rect x="615.5" y="460" width="15" height="15" rx="3" fill="#EFEBE2" stroke="#E8E5DC" stroke-width="1"/>
-<rect x="635.5" y="460" width="15" height="15" rx="3" fill="#EFEBE2" stroke="#E8E5DC" stroke-width="1"/>
-<rect x="655.5" y="460" width="15" height="15" rx="3" fill="#EFEBE2" stroke="#E8E5DC" stroke-width="1"/>
-<rect x="675.5" y="460" width="15" height="15" rx="3" fill="#EFEBE2" stroke="#E8E5DC" stroke-width="1"/>
-<rect x="738" y="362" width="218" height="130" rx="10" fill="#FFFFFF" stroke="#E8E5DC" stroke-width="1.3"/>
-<text x="754" y="389" font-family="Helvetica, Arial, sans-serif" font-size="11" font-weight="600" fill="#141413" text-anchor="start" letter-spacing="1.5">DROPPED</text>
-<text x="754" y="407" font-family="Helvetica, Arial, sans-serif" font-size="10.5" font-weight="400" fill="#726F68" text-anchor="start">restore: replay</text>
-<rect x="769.5" y="420" width="15" height="15" rx="3" fill="#EFEBE2" stroke="#E8E5DC" stroke-width="1"/>
-<rect x="789.5" y="420" width="15" height="15" rx="3" fill="#EFEBE2" stroke="#E8E5DC" stroke-width="1"/>
-<rect x="809.5" y="420" width="15" height="15" rx="3" fill="#EFEBE2" stroke="#E8E5DC" stroke-width="1"/>
-<rect x="829.5" y="420" width="15" height="15" rx="3" fill="#EFEBE2" stroke="#E8E5DC" stroke-width="1"/>
-<rect x="849.5" y="420" width="15" height="15" rx="3" fill="#EFEBE2" stroke="#E8E5DC" stroke-width="1"/>
-<rect x="869.5" y="420" width="15" height="15" rx="3" fill="#EFEBE2" stroke="#E8E5DC" stroke-width="1"/>
-<rect x="889.5" y="420" width="15" height="15" rx="3" fill="#EFEBE2" stroke="#E8E5DC" stroke-width="1"/>
-<rect x="909.5" y="420" width="15" height="15" rx="3" fill="#EFEBE2" stroke="#E8E5DC" stroke-width="1"/>
-<rect x="769.5" y="440" width="15" height="15" rx="3" fill="#EFEBE2" stroke="#E8E5DC" stroke-width="1"/>
-<rect x="789.5" y="440" width="15" height="15" rx="3" fill="#EFEBE2" stroke="#E8E5DC" stroke-width="1"/>
-<rect x="809.5" y="440" width="15" height="15" rx="3" fill="#EFEBE2" stroke="#E8E5DC" stroke-width="1"/>
-<rect x="829.5" y="440" width="15" height="15" rx="3" fill="#EFEBE2" stroke="#E8E5DC" stroke-width="1"/>
-<rect x="849.5" y="440" width="15" height="15" rx="3" fill="#EFEBE2" stroke="#E8E5DC" stroke-width="1"/>
-<rect x="869.5" y="440" width="15" height="15" rx="3" fill="#EFEBE2" stroke="#E8E5DC" stroke-width="1"/>
-<rect x="889.5" y="440" width="15" height="15" rx="3" fill="#EFEBE2" stroke="#E8E5DC" stroke-width="1"/>
-<rect x="909.5" y="440" width="15" height="15" rx="3" fill="#EFEBE2" stroke="#E8E5DC" stroke-width="1"/>
-<rect x="769.5" y="460" width="15" height="15" rx="3" fill="#EFEBE2" stroke="#E8E5DC" stroke-width="1"/>
-<rect x="789.5" y="460" width="15" height="15" rx="3" fill="#EFEBE2" stroke="#E8E5DC" stroke-width="1"/>
-<rect x="809.5" y="460" width="15" height="15" rx="3" fill="#EFEBE2" stroke="#E8E5DC" stroke-width="1"/>
-<rect x="829.5" y="460" width="15" height="15" rx="3" fill="#EFEBE2" stroke="#E8E5DC" stroke-width="1"/>
-<rect x="849.5" y="460" width="15" height="15" rx="3" fill="#EFEBE2" stroke="#E8E5DC" stroke-width="1"/>
-<rect x="869.5" y="460" width="15" height="15" rx="3" fill="#EFEBE2" stroke="#E8E5DC" stroke-width="1"/>
-<rect x="889.5" y="460" width="15" height="15" rx="3" fill="#EFEBE2" stroke="#E8E5DC" stroke-width="1"/>
-<rect x="909.5" y="460" width="15" height="15" rx="3" fill="#EFEBE2" stroke="#E8E5DC" stroke-width="1"/>
+<?xml version="1.0" encoding="utf-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+  "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<svg xmlns:xlink="http://www.w3.org/1999/xlink" width="405pt" height="201.896325pt" viewBox="0 0 405 201.896325" xmlns="http://www.w3.org/2000/svg" version="1.1">
+ <metadata>
+  <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
+   <cc:Work>
+    <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
+    <dc:date>2026-12-13T13:44:35.764513</dc:date>
+    <dc:format>image/svg+xml</dc:format>
+    <dc:creator>
+     <cc:Agent>
+      <dc:title>Matplotlib v3.10.6, https://matplotlib.org/</dc:title>
+     </cc:Agent>
+    </dc:creator>
+   </cc:Work>
+  </rdf:RDF>
+ </metadata>
+ <defs>
+  <style type="text/css">*{stroke-linejoin: round; stroke-linecap: butt}</style>
+ </defs>
+ <g id="figure_1">
+  <g id="patch_1">
+   <path d="M 0 201.896325 
+L 405 201.896325 
+L 405 0 
+L 0 0 
+z
+" style="fill: #faf9f5"/>
+  </g>
+  <g id="axes_1">
+   <g id="patch_2">
+    <path d="M 19.476 76.387365 
+L 117.684 76.387365 
+Q 119.358 76.387365 119.358 74.557845 
+L 119.358 43.456005 
+Q 119.358 41.626485 117.684 41.626485 
+L 19.476 41.626485 
+Q 17.802 41.626485 17.802 43.456005 
+L 17.802 74.557845 
+Q 17.802 76.387365 19.476 76.387365 
+z
+" clip-path="url(#p33d5c3ea1f)" style="fill: #ffffff; stroke: #8a867e; stroke-width: 1.4; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_3">
+    <path d="M 153.396 76.387365 
+L 251.604 76.387365 
+Q 253.278 76.387365 253.278 74.557845 
+L 253.278 43.456005 
+Q 253.278 41.626485 251.604 41.626485 
+L 153.396 41.626485 
+Q 151.722 41.626485 151.722 43.456005 
+L 151.722 74.557845 
+Q 151.722 76.387365 153.396 76.387365 
+z
+" clip-path="url(#p33d5c3ea1f)" style="fill: #ffffff; stroke: #141413; stroke-width: 1.4; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_4">
+    <path d="M 287.316 76.387365 
+L 385.524 76.387365 
+Q 387.198 76.387365 387.198 74.557845 
+L 387.198 43.456005 
+Q 387.198 41.626485 385.524 41.626485 
+L 287.316 41.626485 
+Q 285.642 41.626485 285.642 43.456005 
+L 285.642 74.557845 
+Q 285.642 76.387365 287.316 76.387365 
+z
+" clip-path="url(#p33d5c3ea1f)" style="fill: #f2efe7; stroke: #141413; stroke-width: 1.4; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_5">
+    <path d="M 19.476 137.371365 
+L 100.944 137.371365 
+Q 102.618 137.371365 102.618 135.541845 
+L 102.618 98.341605 
+Q 102.618 96.512085 100.944 96.512085 
+L 19.476 96.512085 
+Q 17.802 96.512085 17.802 98.341605 
+L 17.802 135.541845 
+Q 17.802 137.371365 19.476 137.371365 
+z
+" clip-path="url(#p33d5c3ea1f)" style="fill: #ffffff; stroke: #6e6455; stroke-width: 1.4; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_6">
+    <path d="M 114.336 137.371365 
+L 195.804 137.371365 
+Q 197.478 137.371365 197.478 135.541845 
+L 197.478 98.341605 
+Q 197.478 96.512085 195.804 96.512085 
+L 114.336 96.512085 
+Q 112.662 96.512085 112.662 98.341605 
+L 112.662 135.541845 
+Q 112.662 137.371365 114.336 137.371365 
+z
+" clip-path="url(#p33d5c3ea1f)" style="fill: #ffffff; stroke: #141413; stroke-width: 1.4; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_7">
+    <path d="M 209.196 137.371365 
+L 290.664 137.371365 
+Q 292.338 137.371365 292.338 135.541845 
+L 292.338 98.341605 
+Q 292.338 96.512085 290.664 96.512085 
+L 209.196 96.512085 
+Q 207.522 96.512085 207.522 98.341605 
+L 207.522 135.541845 
+Q 207.522 137.371365 209.196 137.371365 
+z
+" clip-path="url(#p33d5c3ea1f)" style="fill: #ffffff; stroke: #141413; stroke-width: 1.4; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_8">
+    <path d="M 304.056 137.371365 
+L 385.524 137.371365 
+Q 387.198 137.371365 387.198 135.541845 
+L 387.198 98.341605 
+Q 387.198 96.512085 385.524 96.512085 
+L 304.056 96.512085 
+Q 302.382 96.512085 302.382 98.341605 
+L 302.382 135.541845 
+Q 302.382 137.371365 304.056 137.371365 
+z
+" clip-path="url(#p33d5c3ea1f)" style="fill: #ffffff; stroke: #8a867e; stroke-width: 1.4; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_9">
+    <path d="M 19.476 186.158565 
+L 100.944 186.158565 
+Q 102.618 186.158565 102.618 184.329045 
+L 102.618 150.178005 
+Q 102.618 148.348485 100.944 148.348485 
+L 19.476 148.348485 
+Q 17.802 148.348485 17.802 150.178005 
+L 17.802 184.329045 
+Q 17.802 186.158565 19.476 186.158565 
+z
+" clip-path="url(#p33d5c3ea1f)" style="fill: #ffffff; stroke: #8a867e; stroke-width: 1.4; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_10">
+    <path d="M 114.336 186.158565 
+L 195.804 186.158565 
+Q 197.478 186.158565 197.478 184.329045 
+L 197.478 150.178005 
+Q 197.478 148.348485 195.804 148.348485 
+L 114.336 148.348485 
+Q 112.662 148.348485 112.662 150.178005 
+L 112.662 184.329045 
+Q 112.662 186.158565 114.336 186.158565 
+z
+" clip-path="url(#p33d5c3ea1f)" style="fill: #ffffff; stroke: #a89c87; stroke-width: 1.4; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_11">
+    <path d="M 209.196 186.158565 
+L 290.664 186.158565 
+Q 292.338 186.158565 292.338 184.329045 
+L 292.338 150.178005 
+Q 292.338 148.348485 290.664 148.348485 
+L 209.196 148.348485 
+Q 207.522 148.348485 207.522 150.178005 
+L 207.522 184.329045 
+Q 207.522 186.158565 209.196 186.158565 
+z
+" clip-path="url(#p33d5c3ea1f)" style="fill: #ffffff; stroke: #6e6455; stroke-width: 1.4; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_12">
+    <path d="M 304.056 186.158565 
+L 385.524 186.158565 
+Q 387.198 186.158565 387.198 184.329045 
+L 387.198 150.178005 
+Q 387.198 148.348485 385.524 148.348485 
+L 304.056 148.348485 
+Q 302.382 148.348485 302.382 150.178005 
+L 302.382 184.329045 
+Q 302.382 186.158565 304.056 186.158565 
+z
+" clip-path="url(#p33d5c3ea1f)" style="fill: #ffffff; stroke: #8a867e; stroke-width: 1.4; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_13">
+    <path d="M 120.798501 59.006925 
+Q 135.53816 59.006925 148.824376 59.006925 
+" clip-path="url(#p33d5c3ea1f)" style="fill: none; stroke: #141413; stroke-width: 1.3; stroke-linecap: round"/>
+    <path d="M 143.624376 56.406925 
+L 148.824376 59.006925 
+L 143.624376 61.606925 
+" clip-path="url(#p33d5c3ea1f)" style="fill: none; stroke: #141413; stroke-width: 1.3; stroke-linecap: round"/>
+   </g>
+   <g id="patch_14">
+    <path d="M 254.718501 59.006925 
+Q 269.45816 59.006925 282.744376 59.006925 
+" clip-path="url(#p33d5c3ea1f)" style="fill: none; stroke: #141413; stroke-width: 1.3; stroke-linecap: round"/>
+    <path d="M 277.544376 56.406925 
+L 282.744376 59.006925 
+L 277.544376 61.606925 
+" clip-path="url(#p33d5c3ea1f)" style="fill: none; stroke: #141413; stroke-width: 1.3; stroke-linecap: round"/>
+   </g>
+   <g id="patch_15">
+    <path d="M 158.697221 76.197897 
+Q 114.616292 85.687147 71.956258 94.870522 
+" clip-path="url(#p33d5c3ea1f)" style="fill: none; stroke: #141413; stroke-width: 1.3; stroke-linecap: round"/>
+    <path d="M 77.586969 96.317966 
+L 71.956258 94.870522 
+L 76.49264 91.23442 
+" clip-path="url(#p33d5c3ea1f)" style="fill: none; stroke: #141413; stroke-width: 1.3; stroke-linecap: round"/>
+   </g>
+   <g id="patch_16">
+    <path d="M 186.744095 76.632786 
+Q 167.625141 85.687358 149.819768 94.11983 
+" clip-path="url(#p33d5c3ea1f)" style="fill: none; stroke: #141413; stroke-width: 1.3; stroke-linecap: round"/>
+    <path d="M 155.63222 94.24394 
+L 149.819768 94.11983 
+L 153.406527 89.544334 
+" clip-path="url(#p33d5c3ea1f)" style="fill: none; stroke: #141413; stroke-width: 1.3; stroke-linecap: round"/>
+   </g>
+   <g id="patch_17">
+    <path d="M 231.549445 77.410626 
+Q 237.373916 85.685885 242.36183 92.772585 
+" clip-path="url(#p33d5c3ea1f)" style="fill: none; stroke: #141413; stroke-width: 1.3; stroke-linecap: round"/>
+    <path d="M 241.495031 87.023789 
+L 242.36183 92.772585 
+L 237.242714 90.016746 
+" clip-path="url(#p33d5c3ea1f)" style="fill: none; stroke: #141413; stroke-width: 1.3; stroke-linecap: round"/>
+   </g>
+   <g id="patch_18">
+    <path d="M 310.15136 76.936422 
+Q 322.469595 85.687137 333.602933 93.596117 
+" clip-path="url(#p33d5c3ea1f)" style="fill: none; stroke: #141413; stroke-width: 1.3; stroke-linecap: round"/>
+    <path d="M 330.869458 88.465024 
+L 333.602933 93.596117 
+L 327.857974 92.70424 
+" clip-path="url(#p33d5c3ea1f)" style="fill: none; stroke: #141413; stroke-width: 1.3; stroke-linecap: round"/>
+   </g>
+   <g id="patch_19">
+    <path d="M 60.21 138.759957 
+Q 60.21 142.095207 60.21 143.977013 
+" clip-path="url(#p33d5c3ea1f)" style="fill: none; stroke: #141413; stroke-width: 1.3; stroke-linecap: round"/>
+    <path d="M 62.81 138.777013 
+L 60.21 143.977013 
+L 57.61 138.777013 
+" clip-path="url(#p33d5c3ea1f)" style="fill: none; stroke: #141413; stroke-width: 1.3; stroke-linecap: round"/>
+   </g>
+   <g id="patch_20">
+    <path d="M 155.07 138.759957 
+Q 155.07 142.095207 155.07 143.977013 
+" clip-path="url(#p33d5c3ea1f)" style="fill: none; stroke: #141413; stroke-width: 1.3; stroke-linecap: round"/>
+    <path d="M 157.67 138.777013 
+L 155.07 143.977013 
+L 152.47 138.777013 
+" clip-path="url(#p33d5c3ea1f)" style="fill: none; stroke: #141413; stroke-width: 1.3; stroke-linecap: round"/>
+   </g>
+   <g id="patch_21">
+    <path d="M 249.93 138.759957 
+Q 249.93 142.095207 249.93 143.977013 
+" clip-path="url(#p33d5c3ea1f)" style="fill: none; stroke: #141413; stroke-width: 1.3; stroke-linecap: round"/>
+    <path d="M 252.53 138.777013 
+L 249.93 143.977013 
+L 247.33 138.777013 
+" clip-path="url(#p33d5c3ea1f)" style="fill: none; stroke: #141413; stroke-width: 1.3; stroke-linecap: round"/>
+   </g>
+   <g id="patch_22">
+    <path d="M 344.79 138.759957 
+Q 344.79 142.095207 344.79 143.977013 
+" clip-path="url(#p33d5c3ea1f)" style="fill: none; stroke: #141413; stroke-width: 1.3; stroke-linecap: round"/>
+    <path d="M 347.39 138.777013 
+L 344.79 143.977013 
+L 342.19 138.777013 
+" clip-path="url(#p33d5c3ea1f)" style="fill: none; stroke: #141413; stroke-width: 1.3; stroke-linecap: round"/>
+   </g>
+   <g id="patch_23">
+    <path d="M 287.315841 74.387522 
+Q 292.893169 83.211221 292.129632 92.164029 
+" clip-path="url(#p33d5c3ea1f)" style="fill: none; stroke: #141413; stroke-width: 1.3; stroke-linecap: round"/>
+    <path d="M 295.162104 87.203776 
+L 292.129632 92.164029 
+L 289.980912 86.7619 
+" clip-path="url(#p33d5c3ea1f)" style="fill: none; stroke: #141413; stroke-width: 1.3; stroke-linecap: round"/>
+   </g>
+   <g id="text_1">
+    <text style="font-weight: 700; font-size: 12px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #141413" x="202.5" y="16.318125" transform="rotate(-0 202.5 16.318125)">MOSAIC system architecture</text>
+   </g>
+   <g id="text_2">
+    <text style="font-size: 9px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #8a867e" x="202.5" y="28.514925" transform="rotate(-0 202.5 28.514925)">Python orchestration · C++17 core · vendored Torchless kernel</text>
+   </g>
+   <g id="text_3">
+    <text style="font-weight: 700; font-size: 9px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #141413" x="68.58" y="55.452947" transform="rotate(-0 68.58 55.452947)">Driver</text>
+   </g>
+   <g id="text_4">
+    <text style="font-size: 7.5px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #444444" x="68.58" y="65.1014" transform="rotate(-0 68.58 65.1014)">benchmarks/*.py</text>
+   </g>
+   <g id="text_5">
+    <text style="font-weight: 700; font-size: 9px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #141413" x="202.5" y="55.452947" transform="rotate(-0 202.5 55.452947)">libmosaic</text>
+   </g>
+   <g id="text_6">
+    <text style="font-size: 7.5px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #444444" x="202.5" y="65.1014" transform="rotate(-0 202.5 65.1014)">C ABI · capi.cpp</text>
+   </g>
+   <g id="text_7">
+    <text style="font-weight: 700; font-size: 9px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #141413" x="336.42" y="55.452947" transform="rotate(-0 336.42 55.452947)">Torchless</text>
+   </g>
+   <g id="text_8">
+    <text style="font-size: 7.5px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #444444" x="336.42" y="65.1014" transform="rotate(-0 336.42 65.1014)">libq8 (patched)</text>
+   </g>
+   <g id="text_9">
+    <text style="font-weight: 700; font-size: 9px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #141413" x="60.21" y="112.254878" transform="rotate(-0 60.21 112.254878)">BlockManager</text>
+   </g>
+   <g id="text_10">
+    <text style="font-size: 7.5px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #444444" x="60.21" y="123.768008" transform="rotate(-0 60.21 123.768008)">tiers · accounting</text>
+   </g>
+   <g id="text_11">
+    <text style="font-weight: 700; font-size: 9px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #141413" x="155.07" y="112.290035" transform="rotate(-0 155.07 112.290035)">CostModel</text>
+   </g>
+   <g id="text_12">
+    <text style="font-size: 7.5px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #444444" x="155.07" y="123.768008" transform="rotate(-0 155.07 123.768008)">EMA rates (s)</text>
+   </g>
+   <g id="text_13">
+    <text style="font-weight: 700; font-size: 9px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #141413" x="249.93" y="112.290035" transform="rotate(-0 249.93 112.290035)">Controller</text>
+   </g>
+   <g id="text_14">
+    <text style="font-size: 7.5px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #444444" x="249.93" y="123.768008" transform="rotate(-0 249.93 123.768008)">rank · hysteresis</text>
+   </g>
+   <g id="text_15">
+    <text style="font-weight: 700; font-size: 9px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #141413" x="344.79" y="112.290035" transform="rotate(-0 344.79 112.290035)">HwInfo</text>
+   </g>
+   <g id="text_16">
+    <text style="font-size: 7.5px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #444444" x="344.79" y="123.768008" transform="rotate(-0 344.79 123.768008)">cpuid · pressure</text>
+   </g>
+   <g id="text_17">
+    <text style="font-weight: 700; font-size: 8.5px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #141413" x="60.21" y="163.012722" transform="rotate(-0 60.21 163.012722)">RAM tier</text>
+   </g>
+   <g id="text_18">
+    <text style="font-size: 7.5px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #444444" x="60.21" y="173.713904" transform="rotate(-0 60.21 173.713904)">resident blocks</text>
+   </g>
+   <g id="text_19">
+    <text style="font-weight: 700; font-size: 8.5px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #141413" x="155.07" y="163.012722" transform="rotate(-0 155.07 163.012722)">Compressed tier</text>
+   </g>
+   <g id="text_20">
+    <text style="font-size: 7.5px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #444444" x="155.07" y="173.713904" transform="rotate(-0 155.07 173.713904)">Raw·Zlib·FP16·INT8</text>
+   </g>
+   <g id="text_21">
+    <text style="font-weight: 700; font-size: 8.5px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #141413" x="249.93" y="163.012722" transform="rotate(-0 249.93 163.012722)">SSD tier</text>
+   </g>
+   <g id="text_22">
+    <text style="font-size: 7.5px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #444444" x="249.93" y="173.713904" transform="rotate(-0 249.93 173.713904)">POSIX · crc32 · fsync</text>
+   </g>
+   <g id="text_23">
+    <text style="font-weight: 700; font-size: 8.5px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #141413" x="344.79" y="163.012722" transform="rotate(-0 344.79 163.012722)">Recompute</text>
+   </g>
+   <g id="text_24">
+    <text style="font-size: 7.5px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #444444" x="344.79" y="173.713904" transform="rotate(-0 344.79 173.713904)">valid prefix replay</text>
+   </g>
+  </g>
+ </g>
+ <defs>
+  <clipPath id="p33d5c3ea1f">
+   <rect x="7.2" y="11.744325" width="390.6" height="182.952"/>
+  </clipPath>
+ </defs>
 </svg>

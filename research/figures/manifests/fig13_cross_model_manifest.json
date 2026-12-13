@@ -1,0 +1,27 @@
+{
+  "figure": "fig13_cross_model",
+  "generated_utc": "2026-12-13T08:15:28Z",
+  "script": "fig13_cross_model.py",
+  "script_sha256": "421717013c494caf4afcdf208f98f6665aff1d6091842847e76fcc4570459f33",
+  "sources": [
+    {
+      "path": "benchmarks/results/demo_llamacpp_20261213_133601.json",
+      "sha256": "a0618a2bd80e48399d5073e41d48f486756ccf3c6ab0c9374558a3db8273d21d",
+      "bytes": 7134
+    },
+    {
+      "path": "benchmarks/results/exp_llama_sweep_20261213_133749.json",
+      "sha256": "1fd922158a1b2f88a7d3ae2f51262e420545b35b9629164501615e39b3a879b0",
+      "bytes": 2218
+    }
+  ],
+  "exports": {
+    "pdf": "research/figures/final/pdf/fig13_cross_model.pdf",
+    "svg": "research/figures/final/svg/fig13_cross_model.svg",
+    "png": "research/figures/final/png/fig13_cross_model.png"
+  },
+  "png_dpi": 600,
+  "stats_method": "single recorded runs per model/arm (labelled n=1, no uncertainty claimed)",
+  "data_availability": "DATA AVAILABLE (demo_llamacpp + exp_llama_sweep artifacts)",
+  "n": "1 run per model per arm; prompt 256, gen 24, TPB=8, threads=4"
+}
