@@ -70,3 +70,27 @@ P5 enhancement. Statuses per audit rules. No source fixes made during audit.
 
 ## AUD-19 — Test gaps (P4, CONFIRMED)
 - No header-corruption/truncation tests (AUD-01/02 escape), no restart-recovery test (feature absent), property test RAW-only happy path, concurrency distinct-blocks only, no C ABI invalid-arg tests, no mixed-mode driver test (AUD-03), no n_seq_max>2, no valgrind/fuzz harness. Status: CONFIRMED.
+
+## Addendum (loop iteration 2, 2026-12-13): AUD-03 reproduction attempt
+Executed mixed-mode repro (Torchless Session, subprocess): switch_to(static_ssd)
+away+back before any generation, then step_generated/decode_tiered.
+Result: first token diverges (94 vs baseline 85); priming one generated
+token before switching makes it token-exact (16/16). Root cause is NOT the
+_demoted cache (tiered_ramonly diverged identically; _demoted size 0 both
+paths) — see AUD-20. AUD-03 cache-invariant hazard remains SUSPECTED
+(code-traced, not triggered), downgraded likelihood.
+
+## AUD-20 — Stale logits after restore when pending is None (P2, REPRODUCED)
+- Component: `python/mosaic_driver.py` `restore()` + `step_generated()`.
+- Description: restore() resets ctx and writes KV blocks but does not refresh
+  the logits buffer. If a sequence is switched away and back before its first
+  `step_generated` (pending=None), the next token is argmax of the *other*
+  sequence's stale logits — silently wrong tokens. Harness avoided it by
+  always generating >=1 token before switching (pending persists per-seq).
+- Reproduction: /private/tmp/audit_aud03{,b,c} scripts (this audit):
+  unprimed mixed first token 94 != baseline 85; primed == baseline 16/16.
+- Expected: first post-restore token from restored sequence's own logits.
+- Fix direction (not applied): restore() re-steps last token at pos-1 to
+  refresh logits (idempotent overwrite), or primes pending from restored KV.
+- Regression test: switch-before-first-generation round-trip token match.
+- Status: REPRODUCED (2026-12-13 loop iteration 2).

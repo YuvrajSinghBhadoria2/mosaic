@@ -66,6 +66,12 @@ integration (pressure feedback AUD-16; replay labelled adaptive pre-fix).
 5. AUD-18: capacity-checked get_block ABI (v2 signature alongside).
 6. Re-run sanitizers + full baseline; fresh audit round.
 
+## Addendum (loop iteration 2): AUD-03 resolved to AUD-20
+Executed the deferred mixed-mode reproduction: divergence traced to stale
+logits on restore when pending=None (new AUD-20, P2 REPRODUCED), not the
+_demoted cache. Primed variant is token-exact 16/16. AUD-03 remains
+SUSPECTED (invariant fragile by construction, not triggered).
+
 ## Phase 9 — self-audit of this audit
 - All directories inspected: src, include, python, tests, tools, benchmarks
   (scripts skimmed + key flows read; 264 benchmark files inventoried, not
