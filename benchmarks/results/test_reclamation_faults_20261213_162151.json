@@ -1,0 +1,26 @@
+{
+  "T2_reclaim_unwritten": {
+    "pass": true,
+    "detail": "rc=-1"
+  },
+  "T5_reclaim_nonmmap": {
+    "pass": true,
+    "detail": "rc=-1"
+  },
+  "T3_double_reclaim": {
+    "pass": true,
+    "detail": "first=24576 second=0"
+  },
+  "T6_restore_exact": {
+    "pass": true,
+    "detail": "reclaimed=24576 equal=True"
+  },
+  "T1_corrupt_ssd_detected": {
+    "pass": true,
+    "detail": "get_block returned 0 (crc must reject)"
+  },
+  "T4_decode_unrestored_crashes": {
+    "pass": true,
+    "detail": "child rc=-11 survived=False"
+  }
+}
