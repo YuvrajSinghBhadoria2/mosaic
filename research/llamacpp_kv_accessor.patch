@@ -1,8 +1,8 @@
 diff --git a/include/llama.h b/include/llama.h
-index 7122143..c049f44 100644
+index 7122143..ebccaa7 100644
 --- a/include/llama.h
 +++ b/include/llama.h
-@@ -838,6 +838,14 @@ extern "C" {
+@@ -838,6 +838,20 @@ extern "C" {
      // Check if the memory supports shifting
      LLAMA_API bool llama_memory_can_shift(llama_memory_t mem);
  
@@ -13,15 +13,21 @@ index 7122143..c049f44 100644
 +    // to use F32 K/V cache types (llama_context_params.type_k/type_v).
 +    LLAMA_API bool llama_kv_copy_out(const struct llama_context * ctx, llama_seq_id seq_id, int32_t il, llama_pos p0, int32_t n, int32_t kv_dim, float * k_out, float * v_out);
 +    LLAMA_API bool llama_kv_copy_in (struct llama_context * ctx, llama_seq_id seq_id, int32_t il, llama_pos p0, int32_t n, int32_t kv_dim, const float * k_in, const float * v_in);
++    // MOSAIC patch: actually release OS memory (munmap) backing KV pages for
++    // (il, [p0,p0+n)); returns bytes unmapped (>=0) or -1 if unsupported
++    // (non-mmap KV buffer / invalid range). Caller must have copied the data
++    // out first and must restore (llama_kv_copy_in remaps) before those
++    // positions are consumed by inference again.
++    LLAMA_API int64_t llama_kv_reclaim(const struct llama_context * ctx, llama_seq_id seq_id, int32_t il, llama_pos p0, int32_t n, int32_t kv_dim);
 +
      //
      // State / sessions
      //
 diff --git a/src/llama-context.cpp b/src/llama-context.cpp
-index 6cd39ac..98014c3 100644
+index 6cd39ac..34d266d 100644
 --- a/src/llama-context.cpp
 +++ b/src/llama-context.cpp
-@@ -4908,6 +4908,22 @@ bool llama_memory_seq_rm(
+@@ -4908,6 +4908,34 @@ bool llama_memory_seq_rm(
      return mem->seq_rm(seq_id, p0, p1);
  }
  
@@ -41,14 +47,163 @@ index 6cd39ac..98014c3 100644
 +    return mem ? mem->kv_copy_in(seq_id, il, p0, n, kv_dim, k_in, v_in) : false;
 +}
 +
++int64_t llama_kv_reclaim(const struct llama_context * ctx, llama_seq_id seq_id, int32_t il, llama_pos p0, int32_t n, int32_t kv_dim) {
++    if (!ctx) {
++        return -1;
++    }
++    auto * mem = llama_get_memory(ctx);
++    if (!mem) {
++        return -1;
++    }
++    int64_t released = 0;
++    return mem->kv_reclaim(seq_id, il, p0, n, kv_dim, released) ? released : -1;
++}
++
  void llama_memory_seq_cp(
          llama_memory_t mem,
            llama_seq_id seq_id_src,
 diff --git a/src/llama-kv-cache.cpp b/src/llama-kv-cache.cpp
-index 5dd0e5f..e20e3e6 100644
+index 5dd0e5f..2e761de 100644
 --- a/src/llama-kv-cache.cpp
 +++ b/src/llama-kv-cache.cpp
-@@ -437,6 +437,116 @@ void llama_kv_cache::clear(bool data) {
+@@ -4,6 +4,7 @@
+ #include "llama-io.h"
+ #include "llama-model.h"
+ #include "llama-context.h"
++#include "../ggml/src/ggml-backend-impl.h"  // MOSAIC: custom buffer type (struct definitions)
+ 
+ #include <algorithm>
+ #include <cassert>
+@@ -13,6 +14,112 @@
+ #include <map>
+ #include <stdexcept>
+ #include <unordered_map>
++#include <mutex>
++#include <sys/mman.h>
++#include <unistd.h>
++
++// MOSAIC patch: mmap-backed CPU buffer type for the KV cache so individual
++// page-aligned ranges can be munmap'ed (real RSS reclamation) and later
++// remapped anonymously at the same VA before restore writes.
++namespace {
++
++std::mutex g_mosaic_holes_mu;
++std::map<void *, std::vector<std::pair<char *, size_t>>> g_mosaic_holes;  // base -> holes
++
++size_t mosaic_page_size() {
++    long ps = sysconf(_SC_PAGESIZE);
++    return ps > 0 ? (size_t) ps : (size_t) 4096;
++}
++
++size_t mosaic_round_up(size_t n, size_t a) { return (n + a - 1) & ~(a - 1); }
++
++void mosaic_fill_holes_locked(void * base) {
++    auto it = g_mosaic_holes.find(base);
++    if (it == g_mosaic_holes.end()) {
++        return;
++    }
++    for (auto & h : it->second) {
++        void * r = mmap(h.first, h.second, PROT_READ | PROT_WRITE,
++                        MAP_PRIVATE | MAP_ANONYMOUS | MAP_FIXED, -1, 0);
++        (void) r;
++    }
++    g_mosaic_holes.erase(it);
++}
++
++void mosaic_mmap_free_buffer(ggml_backend_buffer_t buffer) {
++    void * base = ggml_backend_buffer_get_base(buffer);
++    const size_t size = ggml_backend_buffer_get_size(buffer);
++    {
++        std::lock_guard<std::mutex> lock(g_mosaic_holes_mu);
++        mosaic_fill_holes_locked(base);
++    }
++    munmap(base, mosaic_round_up(size, mosaic_page_size()));
++}
++
++const char * mosaic_mmap_buft_name(ggml_backend_buffer_type_t /*buft*/) { return "CPU_MOSAIC_MMAP"; }
++
++ggml_backend_buffer_t mosaic_mmap_alloc_buffer(ggml_backend_buffer_type_t buft, size_t size) {
++    const size_t rounded = mosaic_round_up(size, mosaic_page_size());
++    void * ptr = mmap(nullptr, rounded, PROT_READ | PROT_WRITE,
++                      MAP_PRIVATE | MAP_ANONYMOUS, -1, 0);
++    if (ptr == MAP_FAILED) {
++        return nullptr;
++    }
++    ggml_backend_buffer_t buffer = ggml_backend_cpu_buffer_from_ptr(ptr, size);
++    buffer->buft                 = buft;
++    buffer->iface.free_buffer    = mosaic_mmap_free_buffer;
++    return buffer;
++}
++
++size_t mosaic_mmap_get_alignment(ggml_backend_buffer_type_t /*buft*/) { return 64; /* TENSOR_ALIGNMENT in ggml */ }
++
++bool mosaic_mmap_is_host(ggml_backend_buffer_type_t /*buft*/) { return true; }
++
++ggml_backend_buffer_type_t mosaic_mmap_buffer_type() {
++    static struct ggml_backend_buffer_type type = {
++        /* .iface    = */ {
++                           /* .get_name             = */ mosaic_mmap_buft_name,
++                           /* .alloc_buffer         = */ mosaic_mmap_alloc_buffer,
++                           /* .alloc_buffer_n       = */ nullptr,
++                           /* .get_alignment        = */ mosaic_mmap_get_alignment,
++                           /* .get_max_size         = */ nullptr,
++                           /* .get_alloc_size       = */ nullptr,
++                           /* .get_alloc_size_n     = */ nullptr,
++                           /* .is_host              = */ mosaic_mmap_is_host,
++                           },
++        /* .device  = */ nullptr,
++        /* .context = */ nullptr,
++    };
++    return &type;
++}
++
++// Remap anonymous pages over any recorded holes intersecting [start,end).
++void mosaic_ensure_mapped(void * base, char * start, char * end) {
++    std::lock_guard<std::mutex> lock(g_mosaic_holes_mu);
++    auto it = g_mosaic_holes.find(base);
++    if (it == g_mosaic_holes.end()) {
++        return;
++    }
++    std::vector<std::pair<char *, size_t>> remaining;
++    for (auto & h : it->second) {
++        char * hs = h.first;
++        char * he = h.first + h.second;
++        if (hs < end && he > start) {
++            void * r = mmap(hs, h.second, PROT_READ | PROT_WRITE,
++                            MAP_PRIVATE | MAP_ANONYMOUS | MAP_FIXED, -1, 0);
++            (void) r;  // whole hole remapped; copy_in overwrites the needed part
++        } else {
++            remaining.push_back(h);
++        }
++    }
++    if (remaining.empty()) {
++        g_mosaic_holes.erase(it);
++    } else {
++        it->second = remaining;
++    }
++}
++
++} // namespace
+ 
+ static bool ggml_is_power_of_2(int n) {
+     return (n & (n - 1)) == 0;
+@@ -220,6 +327,15 @@ llama_kv_cache::llama_kv_cache(
+             dev_name = ggml_backend_dev_name(dev);
+         }
+ 
++        // MOSAIC patch: opt-in mmap-backed KV buffer for real page reclamation
++        // (applied AFTER offload selection, whenever buft is the CPU type)
++        if (buft == ggml_backend_cpu_buffer_type()) {
++            const char * e = getenv("MOSAIC_KV_MMAP");
++            if (e && e[0] && e[0] != '0') {
++                buft = mosaic_mmap_buffer_type();
++            }
++        }
++
+         LLAMA_LOG_DEBUG("%s: layer %3d: dev = %s\n", __func__, il, dev_name);
+ 
+         ggml_context * ctx = ctx_for_buft(buft);
+@@ -437,6 +553,217 @@ void llama_kv_cache::clear(bool data) {
      }
  }
  
@@ -157,8 +312,109 @@ index 5dd0e5f..e20e3e6 100644
 +        }
 +        cells.push_back(it->second);
 +    }
++    // MOSAIC patch: remap reclaimed pages before writing restored data
++    if (tk->buffer && tk->buffer->buft == mosaic_mmap_buffer_type()) {
++        char * base_k = (char *) ggml_backend_buffer_get_base(tk->buffer);
++        char * base_v = (char *) ggml_backend_buffer_get_base(tv->buffer);
++        const bool dim0k = (int32_t) tk->ne[0] == kv_dim;
++        const bool dim0v = (int32_t) tv->ne[0] == kv_dim;
++        auto span_of = [](const ggml_tensor * t, const std::vector<uint32_t> & cs, bool dim0) {
++            const uint32_t mn = *std::min_element(cs.begin(), cs.end());
++            const uint32_t mx = *std::max_element(cs.begin(), cs.end());
++            const size_t cell_bytes = dim0 ? t->nb[1] : t->nb[0];
++            return std::pair<size_t, size_t>{(size_t) mn * cell_bytes, (size_t) (mx + 1) * cell_bytes};
++        };
++        auto sk = span_of(tk, cells, dim0k);
++        mosaic_ensure_mapped(base_k, base_k + (size_t) ((char *) tk->data - base_k) + (ptrdiff_t) sk.first,
++                             base_k + (size_t) ((char *) tk->data - base_k) + (ptrdiff_t) sk.second);
++        auto sv = span_of(tv, cells, dim0v);
++        mosaic_ensure_mapped(base_v, base_v + (size_t) ((char *) tv->data - base_v) + (ptrdiff_t) sv.first,
++                             base_v + (size_t) ((char *) tv->data - base_v) + (ptrdiff_t) sv.second);
++    }
 +    mosaic_kv_copy_tensor(tk, cells, rowk, const_cast<float *>(k_in), true);
 +    mosaic_kv_copy_tensor(tv, cells, rowv, const_cast<float *>(v_in), true);
++    return true;
++}
++
++bool llama_kv_cache::kv_reclaim(llama_seq_id seq_id, int32_t il, llama_pos p0, int32_t n, int32_t kv_dim, int64_t & released) {
++    released = 0;
++    if (n <= 0) {
++        return false;
++    }
++    const kv_layer * layer = nullptr;
++    for (const auto & L : layers) {
++        if ((int32_t) L.il == il) {
++            layer = &L;
++            break;
++        }
++    }
++    if (layer == nullptr) {
++        return false;
++    }
++    const ggml_tensor * tk0 = layer->k_stream.empty() ? layer->k : layer->k_stream[0];
++    const ggml_tensor * tv0 = layer->v_stream.empty() ? layer->v : layer->v_stream[0];
++    // Reclamation requires contiguous per-cell layout (ne[0]==kv_dim): token
++    // ranges must map to contiguous byte spans. Transposed storage refuses.
++    if ((int32_t) tk0->ne[0] != kv_dim || (int32_t) tv0->ne[0] != kv_dim) {
++        return false;
++    }
++    int32_t rowk = 0, rowv = 0;
++    if (!mosaic_kv_row_of(tk0, kv_dim, rowk) || !mosaic_kv_row_of(tv0, kv_dim, rowv)) {
++        return false;
++    }
++    if (!tk0->buffer || tk0->buffer->buft != mosaic_mmap_buffer_type() ||
++        !tv0->buffer || tv0->buffer->buft != mosaic_mmap_buffer_type()) {
++        return false;  // KV buffer is not the mmap reclaimable type
++    }
++    const auto & spos = v_cells.at(seq_to_stream.at(seq_id)).seq_pos_get(seq_id);
++    std::vector<uint32_t> cells;
++    cells.reserve(n);
++    for (int32_t i = 0; i < n; ++i) {
++        auto it = spos.lower_bound({p0 + i, 0});
++        if (it == spos.end() || it->first != p0 + i) {
++            return false;
++        }
++        cells.push_back(it->second);
++    }
++    const size_t ps = mosaic_page_size();
++    const uint32_t mn = *std::min_element(cells.begin(), cells.end());
++    const uint32_t mx = *std::max_element(cells.begin(), cells.end());
++    const ggml_tensor * tensors[2] = {tk0, tv0};
++    for (const ggml_tensor * t : tensors) {
++        char * base = (char *) ggml_backend_buffer_get_base(t->buffer);
++        const size_t toff = (size_t) ((const char *) t->data - base);
++        const size_t lo = toff + (size_t) mn * t->nb[1];
++        const size_t hi = toff + (size_t) (mx + 1) * t->nb[1];
++        const size_t start_r = mosaic_round_up(lo, ps);
++        const size_t end_r = hi & ~(ps - 1);
++        if (end_r <= start_r) {
++            continue;  // no full page inside this block range
++        }
++        char * rstart = base + start_r;
++        const size_t rlen = end_r - start_r;
++        {
++            std::lock_guard<std::mutex> lock(g_mosaic_holes_mu);
++            auto & holes = g_mosaic_holes[base];
++            bool overlap = false;
++            for (auto & h : holes) {
++                if (rstart < h.first + h.second && rstart + rlen > h.first) {
++                    overlap = true;
++                    break;
++                }
++            }
++            if (overlap) {
++                continue;  // already reclaimed (idempotent)
++            }
++            holes.push_back({rstart, rlen});
++        }
++        if (munmap(rstart, rlen) != 0) {
++            std::lock_guard<std::mutex> lock(g_mosaic_holes_mu);
++            auto & holes = g_mosaic_holes[base];
++            holes.erase(std::remove(holes.begin(), holes.end(), std::make_pair(rstart, rlen)), holes.end());
++            return false;
++        }
++        released += (int64_t) rlen;
++    }
 +    return true;
 +}
 +
@@ -166,10 +422,10 @@ index 5dd0e5f..e20e3e6 100644
      // TODO: refactor [TAG_KV_CACHE_SHARE_CELLS]
      if (other) {
 diff --git a/src/llama-kv-cache.h b/src/llama-kv-cache.h
-index 1b40f6f..53b26ac 100644
+index 1b40f6f..41eda7d 100644
 --- a/src/llama-kv-cache.h
 +++ b/src/llama-kv-cache.h
-@@ -138,6 +138,10 @@ public:
+@@ -138,6 +138,11 @@ public:
      void clear(bool data) override;
  
      bool seq_rm  (llama_seq_id seq_id,                              llama_pos p0, llama_pos p1) override;
@@ -177,14 +433,15 @@ index 1b40f6f..53b26ac 100644
 +    // MOSAIC patch overrides (see llama_memory_i)
 +    bool kv_copy_out(llama_seq_id seq_id, int32_t il, llama_pos p0, int32_t n, int32_t kv_dim, float * k_out, float * v_out) const override;
 +    bool kv_copy_in (llama_seq_id seq_id, int32_t il, llama_pos p0, int32_t n, int32_t kv_dim, const float * k_in, const float * v_in) override;
++    bool kv_reclaim (llama_seq_id seq_id, int32_t il, llama_pos p0, int32_t n, int32_t kv_dim, int64_t & released) override;
      void seq_cp  (llama_seq_id seq_id_src, llama_seq_id seq_id_dst, llama_pos p0, llama_pos p1) override;
      void seq_keep(llama_seq_id seq_id)                                                          override;
      void seq_add (llama_seq_id seq_id,                              llama_pos p0, llama_pos p1, llama_pos shift) override;
 diff --git a/src/llama-memory.h b/src/llama-memory.h
-index 37d01ed..22a7d17 100644
+index 37d01ed..5c72aab 100644
 --- a/src/llama-memory.h
 +++ b/src/llama-memory.h
-@@ -145,6 +145,11 @@ struct llama_memory_i {
+@@ -145,6 +145,15 @@ struct llama_memory_i {
      virtual void seq_add (llama_seq_id seq_id,                              llama_pos p0, llama_pos p1, llama_pos shift) = 0;
      virtual void seq_div (llama_seq_id seq_id,                              llama_pos p0, llama_pos p1, int d) = 0;
  
@@ -192,6 +449,10 @@ index 37d01ed..22a7d17 100644
 +    // unsupported (false) for memory types that cannot expose it safely.
 +    virtual bool kv_copy_out(llama_seq_id /*seq_id*/, int32_t /*il*/, llama_pos /*p0*/, int32_t /*n*/, int32_t /*kv_dim*/, float * /*k_out*/, float * /*v_out*/) const { return false; }
 +    virtual bool kv_copy_in (llama_seq_id /*seq_id*/, int32_t /*il*/, llama_pos /*p0*/, int32_t /*n*/, int32_t /*kv_dim*/, const float * /*k_in*/, const float * /*v_in*/) { return false; }
++    // MOSAIC patch: release OS pages backing KV for (il, [p0,p0+n)) after
++    // the caller has copied the data out (e.g. to SSD). Returns bytes
++    // actually unmapped (page-rounded inward); -1/unsupported => false.
++    virtual bool kv_reclaim (llama_seq_id /*seq_id*/, int32_t /*il*/, llama_pos /*p0*/, int32_t /*n*/, int32_t /*kv_dim*/, int64_t & /*released*/) { return false; }
 +
      virtual llama_pos seq_pos_min(llama_seq_id seq_id) const = 0;
      virtual llama_pos seq_pos_max(llama_seq_id seq_id) const = 0;

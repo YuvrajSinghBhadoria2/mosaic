@@ -89,9 +89,16 @@ class LlamaCppBackend(Backend):
     import THIS class for real use)."""
 
     def __init__(self, model_path: str, n_ctx: int = 4096, n_threads: int = 4,
-                 tokens_per_block: int = 64, lib_path: str | None = None, threads: int | None = None):
+                 tokens_per_block: int = 64, lib_path: str | None = None, threads: int | None = None,
+                 kv_mmap: bool = False):
         if threads is not None:
             n_threads = threads
+        # buft is chosen at context creation via env; MUST set/unset per
+        # instance (process-global env) right before llama_init_from_model.
+        if kv_mmap:
+            os.environ["MOSAIC_KV_MMAP"] = "1"
+        else:
+            os.environ.pop("MOSAIC_KV_MMAP", None)
         self.model_path = model_path
         self.n_ctx, self.n_threads = n_ctx, n_threads
         self.tokens_per_block = tokens_per_block
@@ -132,6 +139,9 @@ class LlamaCppBackend(Backend):
         L.llama_kv_copy_out.restype = ctypes.c_bool
         L.llama_kv_copy_in.argtypes = list(L.llama_kv_copy_out.argtypes)
         L.llama_kv_copy_in.restype = ctypes.c_bool
+        L.llama_kv_reclaim.argtypes = [ctypes.c_void_p, ctypes.c_int32, ctypes.c_int32, ctypes.c_int32,
+                                       ctypes.c_int32, ctypes.c_int32]
+        L.llama_kv_reclaim.restype = ctypes.c_int64
         L.llama_backend_init()
         _mp = L.llama_model_default_params()
         _mp.n_gpu_layers = 0  # CPU-only (MOSAIC target; no GPU backend in scope)
@@ -148,6 +158,7 @@ class LlamaCppBackend(Backend):
         params.n_ctx = n_ctx; params.n_batch = n_ctx; params.n_ubatch = 512
         params.n_seq_max = 1; params.n_threads = n_threads; params.n_threads_batch = n_threads
         params.type_k = GGML_TYPE_F32; params.type_v = GGML_TYPE_F32
+        params.offload_kqv = False  # CPU KV buffer (MOSAIC scope; no GPU backend)
         params.flash_attn_type = LLAMA_FLASH_ATTN_TYPE_DISABLED
         self._ctx = L.llama_init_from_model(self._model, params)
         if not self._ctx:
@@ -229,6 +240,33 @@ class LlamaCppBackend(Backend):
                                         Ka.ctypes.data_as(ctypes.c_void_p), Va.ctypes.data_as(ctypes.c_void_p))
         if not ok:
             raise RuntimeError(f"llama_kv_copy_in unsupported/failed layer={layer} blk={block_idx}")
+
+    def reclaim_block(self, layer: int, block_idx: int) -> int:
+        """munmap OS pages backing this block (KV must already be copied out).
+        Returns bytes actually unmapped, or -1 if unsupported/invalid.
+        Restoration: set_kv_block (copy_in) remaps pages before writing."""
+        tpb = self.tokens_per_block
+        return int(self._lib.llama_kv_reclaim(self._ctx, 0, int(layer), int(block_idx * tpb), int(tpb), int(self.kv_dim)))
+
+    def prefill_batch(self, token_ids: list[int]) -> np.ndarray:
+        """Batched prefill (one llama_decode call; llama splits ubatches)."""
+        L = self._lib
+        n = len(token_ids)
+        batch = L.llama_batch_init(n, 0, 1)
+        batch.n_tokens = n
+        for i, tok in enumerate(token_ids):
+            batch.token[i] = int(tok); batch.pos[i] = self._pos + i
+            batch.n_seq_id[i] = 1; batch.seq_id[i][0] = 0
+            batch.logits[i] = 1 if i == n - 1 else 0
+        rc = L.llama_decode(self._ctx, batch)
+        L.llama_batch_free.argtypes = [_Batch]; L.llama_batch_free.restype = None
+        L.llama_batch_free(batch)
+        if rc != 0:
+            raise RuntimeError(f"batched prefill decode failed rc={rc}")
+        self._pos += n
+        logits_ptr = L.llama_get_logits_ith(self._ctx, n - 1)
+        n_vocab = L.llama_vocab_n_tokens(L.llama_model_get_vocab(self._model))
+        return np.ctypeslib.as_array(logits_ptr, shape=(n_vocab,)).copy()
 
     # ---- helpers for the managed demo --------------------------------
     @property
