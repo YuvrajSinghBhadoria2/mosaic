@@ -1,3 +1,4 @@
+set(CMAKE_POSITION_INDEPENDENT_CODE ON)  # -fPIC: required for libmosaic.so on Linux
 cmake_minimum_required(VERSION 3.16)
 project(mosaic CXX C)
 
