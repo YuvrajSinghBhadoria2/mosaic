@@ -1,0 +1,14 @@
+{
+  "model": "/Users/apple/open-discovery/torchless/models/smollm2-135m-q8_0.gguf",
+  "plen": 512,
+  "gen": 24,
+  "seq0_tokens_match": false,
+  "seq1_tokens_match": true,
+  "seq1_isolated_during_seq0_reclaim": true,
+  "seq0_reclaimed_bytes": 23592960,
+  "snapshot_s": 0.5281469849869609,
+  "reclaim_s": 0.021601954009383917,
+  "restore_s": 0.1950012150919065,
+  "seq0_first_diverge": null,
+  "seq1_first_diverge": null
+}

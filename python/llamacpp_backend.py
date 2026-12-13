@@ -90,7 +90,7 @@ class LlamaCppBackend(Backend):
 
     def __init__(self, model_path: str, n_ctx: int = 4096, n_threads: int = 4,
                  tokens_per_block: int = 64, lib_path: str | None = None, threads: int | None = None,
-                 kv_mmap: bool = False):
+                 kv_mmap: bool = False, n_seq_max: int = 1):
         if threads is not None:
             n_threads = threads
         # buft is chosen at context creation via env; MUST set/unset per
@@ -156,7 +156,9 @@ class LlamaCppBackend(Backend):
         L.llama_context_default_params.argtypes = []
         params = L.llama_context_default_params()
         params.n_ctx = n_ctx; params.n_batch = n_ctx; params.n_ubatch = 512
-        params.n_seq_max = 1; params.n_threads = n_threads; params.n_threads_batch = n_threads
+        params.n_seq_max = n_seq_max; params.n_threads = n_threads; params.n_threads_batch = n_threads
+        self._n_seq_max = n_seq_max
+        self._pos_per_seq: dict[int, int] = {}
         params.type_k = GGML_TYPE_F32; params.type_v = GGML_TYPE_F32
         params.offload_kqv = False  # CPU KV buffer (MOSAIC scope; no GPU backend)
         params.flash_attn_type = LLAMA_FLASH_ATTN_TYPE_DISABLED
@@ -198,55 +200,81 @@ class LlamaCppBackend(Backend):
             n = L.llama_tokenize(vocab, text.encode(), len(text.encode()), buf, -n, add_special, False)
         return list(buf[:n])
 
-    def _decode_one(self, token: int) -> np.ndarray:
+    def _decode_one(self, token: int, seq: int = 0) -> np.ndarray:
         L = self._lib
         batch = self._batch_obj
+        pos = self._pos_per_seq.get(seq, 0)
         batch.n_tokens = 1
-        batch.token[0] = token; batch.pos[0] = self._pos
-        batch.n_seq_id[0] = 1; batch.seq_id[0] = self._seq; batch.logits[0] = 1
+        batch.token[0] = token; batch.pos[0] = pos
+        batch.n_seq_id[0] = 1; batch.seq_id[0][0] = seq; batch.logits[0] = 1
         rc = L.llama_decode(self._ctx, self._batch_obj)
         if rc != 0:
-            raise RuntimeError(f"llama_decode failed rc={rc} pos={self._pos}")
-        self._pos += 1
+            raise RuntimeError(f"llama_decode failed rc={rc} pos={pos} seq={seq}")
+        self._pos_per_seq[seq] = pos + 1
+        self._pos = pos + 1  # legacy single-seq mirror
         logits_ptr = L.llama_get_logits_ith(self._ctx, 0)
         n_vocab = L.llama_vocab_n_tokens(L.llama_model_get_vocab(self._model))
         return np.ctypeslib.as_array(logits_ptr, shape=(n_vocab,)).copy()
 
     def prefill(self, seq: int, token_ids: list[int]) -> None:
         for tok in token_ids:
-            self._decode_one(int(tok))
+            self._decode_one(int(tok), seq=seq)
 
-    def step(self, token_id: int, pos: int) -> list[int]:
-        assert pos == self._pos, f"pos mismatch: caller {pos} backend {self._pos}"
-        return self._decode_one(int(token_id)).tolist()
+    def prefill_seq(self, seq: int, token_ids: list[int]) -> np.ndarray:
+        """Batched prefill for one sequence (other seqs' cells untouched)."""
+        L = self._lib
+        n = len(token_ids)
+        batch = L.llama_batch_init(n, 0, max(1, self._n_seq_max))
+        batch.n_tokens = n
+        base = self._pos_per_seq.get(seq, 0)
+        for i, tok in enumerate(token_ids):
+            batch.token[i] = int(tok); batch.pos[i] = base + i
+            batch.n_seq_id[i] = 1; batch.seq_id[i][0] = seq
+            batch.logits[i] = 1 if i == n - 1 else 0
+        rc = L.llama_decode(self._ctx, batch)
+        L.llama_batch_free.argtypes = [_Batch]; L.llama_batch_free.restype = None
+        L.llama_batch_free(batch)
+        if rc != 0:
+            raise RuntimeError(f"prefill_seq decode failed rc={rc} seq={seq}")
+        self._pos_per_seq[seq] = base + n
+        logits_ptr = L.llama_get_logits_ith(self._ctx, n - 1)
+        n_vocab = L.llama_vocab_n_tokens(L.llama_model_get_vocab(self._model))
+        return np.ctypeslib.as_array(logits_ptr, shape=(n_vocab,)).copy()
+
+    def step(self, token_id: int, pos: int, seq: int = 0) -> list[int]:
+        assert pos == self._pos_per_seq.get(seq, 0), f"pos mismatch seq={seq}: caller {pos} backend {self._pos_per_seq.get(seq, 0)}"
+        return self._decode_one(int(token_id), seq=seq).tolist()
+
+    def position_of(self, seq: int = 0) -> int:
+        return self._pos_per_seq.get(seq, 0)
 
     def current_logits(self) -> list[int]:
         raise NotImplementedError("llama.cpp exposes logits post-decode only; use step() return")
 
-    def get_kv_block(self, layer: int, block_idx: int) -> tuple:
+    def get_kv_block(self, layer: int, block_idx: int, seq: int = 0) -> tuple:
         tpb = self.tokens_per_block
         K = np.empty((tpb, self.kv_dim), dtype=np.float32)
         V = np.empty_like(K)
-        ok = self._lib.llama_kv_copy_out(self._ctx, 0, int(layer), int(block_idx * tpb), int(tpb), int(self.kv_dim),
+        ok = self._lib.llama_kv_copy_out(self._ctx, int(seq), int(layer), int(block_idx * tpb), int(tpb), int(self.kv_dim),
                                          K.ctypes.data_as(ctypes.c_void_p), V.ctypes.data_as(ctypes.c_void_p))
         if not ok:
             raise RuntimeError(f"llama_kv_copy_out unsupported/failed layer={layer} blk={block_idx}")
         return K, V
 
-    def set_kv_block(self, layer: int, block_idx: int, K, V) -> None:
+    def set_kv_block(self, layer: int, block_idx: int, K, V, seq: int = 0) -> None:
         tpb = self.tokens_per_block
         Ka = np.ascontiguousarray(K, dtype=np.float32); Va = np.ascontiguousarray(V, dtype=np.float32)
-        ok = self._lib.llama_kv_copy_in(self._ctx, 0, int(layer), int(block_idx * tpb), int(tpb), int(self.kv_dim),
+        ok = self._lib.llama_kv_copy_in(self._ctx, int(seq), int(layer), int(block_idx * tpb), int(tpb), int(self.kv_dim),
                                         Ka.ctypes.data_as(ctypes.c_void_p), Va.ctypes.data_as(ctypes.c_void_p))
         if not ok:
             raise RuntimeError(f"llama_kv_copy_in unsupported/failed layer={layer} blk={block_idx}")
 
-    def reclaim_block(self, layer: int, block_idx: int) -> int:
+    def reclaim_block(self, layer: int, block_idx: int, seq: int = 0) -> int:
         """munmap OS pages backing this block (KV must already be copied out).
         Returns bytes actually unmapped, or -1 if unsupported/invalid.
         Restoration: set_kv_block (copy_in) remaps pages before writing."""
         tpb = self.tokens_per_block
-        return int(self._lib.llama_kv_reclaim(self._ctx, 0, int(layer), int(block_idx * tpb), int(tpb), int(self.kv_dim)))
+        return int(self._lib.llama_kv_reclaim(self._ctx, int(seq), int(layer), int(block_idx * tpb), int(tpb), int(self.kv_dim)))
 
     def prefill_batch(self, token_ids: list[int]) -> np.ndarray:
         """Batched prefill (one llama_decode call; llama splits ubatches)."""
