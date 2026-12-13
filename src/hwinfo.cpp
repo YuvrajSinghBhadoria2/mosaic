@@ -1,4 +1,5 @@
 #include "mosaic/hwinfo.hpp"
+#include <unistd.h>  // sysconf/_SC_NPROCESSORS_ONLN (all platforms)
 #include <algorithm>
 #include <chrono>
 #include <cstdio>
