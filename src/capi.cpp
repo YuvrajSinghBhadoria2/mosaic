@@ -207,7 +207,8 @@ int mosaic_stats_json(MosaicHandle* h, char* buf, int cap) {
         by_tier[t] += (t == (int)mosaic::Tier::SSD) ? m.ssd_bytes : m.ram_bytes;
         cnt_tier[t]++;
     }
-    char tmp[2048];
+    char tmp[3072];
+    double ram_util = h->mgr->ram_budget() ? (double)h->mgr->ram_used() / (double)h->mgr->ram_budget() : 0.0;
     std::snprintf(tmp, sizeof(tmp),
         "{\"ram_used\":%llu,\"ram_budget\":%llu,\"ssd_used\":%llu,\"blocks\":%llu,"
         "\"tier_ram_blocks\":%llu,\"tier_comp_blocks\":%llu,\"tier_ssd_blocks\":%llu,\"tier_drop_blocks\":%llu,"
@@ -217,7 +218,8 @@ int mosaic_stats_json(MosaicHandle* h, char* buf, int cap) {
         "\"recompute_ops\":%llu,\"recompute_tokens\":%llu,\"recompute_seconds\":%.6f,"
         "\"cost_ssd_read_s_per_byte\":%.3e,\"cost_ssd_write_s_per_byte\":%.3e,"
         "\"cost_decompress_s_per_byte\":%.3e,\"cost_recompute_s_per_token\":%.3e,"
-        "\"calibrated_ssd_read\":%d,\"calibrated_recompute\":%d,\" decisions\":%llu,"
+        "\"calibrated_ssd_read\":%d,\"calibrated_recompute\":%d,\" decisions\":%llu,\"decisions\":%llu,"
+        "\"ram_utilization\":%.6f,\"tier_ram_bytes\":%llu,\"tier_comp_bytes\":%llu,\"tier_ssd_bytes\":%llu,\"tier_drop_bytes\":%llu,"
         "\"decision_compute_seconds\":%.6f,\"decision_calls\":%llu,\"decision_compute_max_s\":%.6f,\"decision_p50_s\":%.6f,\"decision_p95_s\":%.6f,\"decision_mean_s\":%.6f}",
         (unsigned long long)h->mgr->ram_used(), (unsigned long long)h->mgr->ram_budget(),
         (unsigned long long)h->mgr->ssd_used(), (unsigned long long)metas.size(),
@@ -232,7 +234,9 @@ int mosaic_stats_json(MosaicHandle* h, char* buf, int cap) {
         h->costs.ssd_read_s_per_byte, h->costs.ssd_write_s_per_byte,
         h->costs.decompress_s_per_byte, h->costs.recompute_s_per_token,
         h->costs.calibrated_ssd_read ? 1 : 0, h->costs.calibrated_recompute ? 1 : 0,
-        (unsigned long long)h->ctrl->log().size(),
+        (unsigned long long)h->ctrl->log().size(), (unsigned long long)h->ctrl->log().size(),
+        ram_util, (unsigned long long)by_tier[0], (unsigned long long)by_tier[1],
+        (unsigned long long)by_tier[2], (unsigned long long)by_tier[3],
         st.decision_compute_seconds, (unsigned long long)st.decision_calls,
         st.decision_compute_max_s, dec_p50, dec_p95, dec_mean);
     int n = (int)std::min<size_t>(std::strlen(tmp), (size_t)cap - 1);

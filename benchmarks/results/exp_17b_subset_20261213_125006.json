@@ -1,0 +1,57 @@
+{
+  "model": "/Users/apple/open-discovery/torchless/models/smollm2-1.7b-q8_0.gguf",
+  "prompt_len": 512,
+  "gen_len": 32,
+  "tight_frac": 0.35,
+  "kind": "cross-model subset probe (not preregistered, n=1 per arm)",
+  "ram_only": {
+    "wall_s": 77.15524089999963,
+    "generated_first8": [
+      6511,
+      98,
+      98,
+      40275,
+      6643,
+      84,
+      216,
+      96
+    ],
+    "accounted_peak": 0,
+    "required_bytes": null
+  },
+  "static_ssd": {
+    "wall_s": 114.48592110199388,
+    "generated_first8": [
+      6511,
+      98,
+      98,
+      40275,
+      6643,
+      84,
+      216,
+      96
+    ],
+    "accounted_peak": 0,
+    "required_bytes": 213909504
+  },
+  "adaptive": {
+    "wall_s": 83.74806851509493,
+    "generated_first8": [
+      6511,
+      98,
+      98,
+      40275,
+      6643,
+      84,
+      216,
+      96
+    ],
+    "accounted_peak": 74448896,
+    "required_bytes": 213909504
+  },
+  "tokens_match_ram": {
+    "ram_only": true,
+    "static_ssd": true,
+    "adaptive": true
+  }
+}

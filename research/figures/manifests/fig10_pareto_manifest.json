@@ -1,0 +1,35 @@
+{
+  "figure": "fig10_pareto",
+  "generated_utc": "2026-12-13T07:20:14Z",
+  "script": "fig10_pareto.py",
+  "script_sha256": "b55d240ec1c0ae522763e0f372ad5a903dc1c4062358c234dad2058951b40b13",
+  "sources": [
+    {
+      "path": "benchmarks/results/workload_shift_v2_20261212_170718.csv",
+      "sha256": "3707b6a1b960678dc709c9a455802c8555caf9238aa4e40f7689ecbb6bd12b70",
+      "bytes": 8938,
+      "rows": 35
+    },
+    {
+      "path": "benchmarks/results/workload_shift_v2_20261212_170718.json",
+      "sha256": "168016b148d2ec2c616cdf3461ffd64c0904549aa662c0191dbf1cc1005e533a",
+      "bytes": 2736
+    },
+    {
+      "path": "benchmarks/results/ablations_20261212_171733.csv",
+      "sha256": "c09331988391912e5e995425b7c4f0f88fa1691637b3d5b8e6af0d9973dafb47",
+      "bytes": 8327,
+      "rows": 32
+    }
+  ],
+  "exports": {
+    "pdf": "research/figures/final/pdf/fig10_pareto.pdf",
+    "svg": "research/figures/final/svg/fig10_pareto.svg",
+    "png": "research/figures/final/png/fig10_pareto.png"
+  },
+  "png_dpi": 600,
+  "stats_method": "per-policy medians over n=5 repeats (H v2); ablation cells n=2",
+  "data_availability": "DATA AVAILABLE (workload_shift_v2 + ablations complete)",
+  "n": "H v2 n=5/policy; ablations n=2/cell",
+  "honesty_note": "lossy policies open markers, reference only (C7 FAIL)"
+}

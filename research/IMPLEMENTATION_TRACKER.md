@@ -1,0 +1,16 @@
+# MOSAIC — Implementation Tracker (ultimate-completion branch)
+
+Statuses: BACKLOG READY IN_PROGRESS TESTING AUDIT COMPLETED BLOCKED NOT_FEASIBLE
+
+| # | Item | Status | Acceptance | Evidence |
+|---|---|---|---|---|
+| U1 | Master plan + trackers | COMPLETED | Files committed; frozen tag verified | this commit |
+| U2 | Experiment orchestrator CLI | TESTING | list/dry-run/validate/report run; frozen-overwrite guard | `benchmarks/orchestrator.py` |
+| U3 | Backend adapter + compat matrix | TESTING | TorchlessBackend token-exact smoke; llama.cpp honest stub | `python/backend_adapter.py` |
+| U4 | CI (build+test only) | READY | workflow_dispatch build+70 tests job defined | `.github/workflows/ci.yml` |
+| U5 | Fragmentation/residency counters in stats | BACKLOG | New stats fields + unit test; tests still pass | src/capi.cpp (planned) |
+| U6 | Research Explorer app | BACKLOG | Generated from artifacts; numbers traceable | `research/explorer/` (planned) |
+| U7 | fig10–12 (Pareto/residuals/oracle) | BACKLOG | Rendered, QA-checked, manifests | `research/figures/` (planned) |
+| U8 | 1.7B tight-budget subset | IN_PROGRESS | Artifact JSON written, tokens compared | background run |
+| U9 | Final docs (10 deliverables) + paper candidate | BACKLOG | All files present, claims traced | `research/FINAL_*.md` (planned) |
+| U10 | Audit round 6 + final report + push | BACKLOG | Subagent audit; remote hashes verified | (planned) |
