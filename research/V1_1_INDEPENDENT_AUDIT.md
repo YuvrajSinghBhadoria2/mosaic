@@ -528,3 +528,132 @@ from the tree**. Selective-v2 (249/248, ΔPPL +0.866%/−0.150%) and
 C8-v3 (int8 MAPE 27.0147% > v1 26.6049%) recompute exactly and
 correctly leave **C7 and C8 FAIL**. Paper §H/§I numbers all appear in
 correct context, with the two §H provenance flags above.
+
+---
+
+## Round-5 verification (final, scoped) — independent subagent
+
+**Scope:** items 1–5 below only, read-only recomputation/grep/git;
+no benchmarks run (no `qa_check.py` needed); nothing pushed. HEAD at
+verification: `bf0ee79fea778e6293912780bab4b140f8010f54`
+("C2 evidence artifacts: profile probe + ample reps5 ratio 0.999
+(tokens identical)") on `research/v1.1-improvements`.
+
+| # | Item | Verdict |
+|---|---|---|
+| 1 | `c2fix_ample` medians/ratio + token-flag consistency | **PASS** (medians/ratio exact; token equality not recomputable from this JSON alone — see below) |
+| 2 | `probe_c2_profile` timers | **PASS** |
+| 3 | Frozen tag + `benchmarks/results/` diff | **PASS** |
+| 4 | Docs consistency (0.999x / no remaining 1.020) | **PASS** |
+| 5 | `git ls-remote origin` vs local heads | **PASS** |
+
+### R5-1. `benchmarks/results/c2fix_ample_20261213_123634.json` — PASS
+
+Recomputed with `statistics.median` from stored `walls_s` (n=5/arm):
+
+- ram_only walls sorted: `[8.701893958030269, 9.023994529969059,
+  9.19577951298561, 9.733642805949785, 10.145286454004236]` →
+  median **9.19577951298561** (9.1958), exactly equal to stored
+  `medians_s.ram_only` ✓.
+- adaptive walls sorted: `[8.862600784981623, 9.184513960033655,
+  9.189083245000802, 9.234880531090312, 9.819645881070755]` →
+  median **9.189083245000802** (9.1891), exactly equal to stored
+  `medians_s.adaptive` ✓.
+- Ratio recomputed: `9.189083245000802 / 9.19577951298561 =
+  0.9992718107284596` (0.9993), exactly equal to stored
+  `ratio_adaptive_over_ram` ✓. Claimed 9.1958 / 9.1891 / 0.9993
+  all reproduce.
+- `first_rep_tokens_identical`: stored flag is `true` and no field
+  in the JSON contradicts it (keys are only `walls_s`,
+  `medians_s`, `ratio_adaptive_over_ram`,
+  `first_rep_tokens_identical`, `note`). **Token equality cannot
+  be recomputed from this JSON alone** — it stores no token
+  arrays, only the boolean flag; the flag is therefore accepted
+  as stored, not independently verified, from this file.
+
+### R5-2. `benchmarks/results/probe_c2_profile_20261213_123451.json` — PASS
+
+- ram_only timers_s: snapshot/place/materialize/meta = **0.0 / 0.0 /
+  0.0 / 0.0** exactly.
+- adaptive timers_s: snapshot **0.04665882280096412**,
+  place **0.05097285285592079** (sum 0.09763167565688491 s — small,
+  ~1% of its 9.577044571982697 s wall), materialize
+  **0.0033368620788678527** → 0.00 at 2 d.p., meta
+  **0.003056558663956821** → 0.00 at 2 d.p. ✓ (claimed ~0.00
+  materialize/meta vs ram_only 0.00 confirmed).
+- Both arms store identical `generated_first8` =
+  `[81, 280, 98, 90, 216, 89, 254, 84]` (probe-local token check).
+
+### R5-3. Frozen integrity — PASS
+
+- `git rev-parse 'mosaic-v1.0^{commit}'` →
+  `144094beb72e4b574829a01dfb143e0a4b8b8671` — exactly the required
+  hash ✓ (annotated tag object `5a74503c2a58cad87b04f43be75f107d3d7e4667`).
+- `git diff mosaic-v1.0 HEAD --stat -- benchmarks/results/`:
+  **25 files changed, 1783 insertions(+), 0 deletions**;
+  `--name-status` shows **25 paths, all `A` (added), 0 `M`, 0 `D`** —
+  including the two new artifacts
+  `c2fix_ample_20261213_123634.json` and
+  `probe_c2_profile_20261213_123451.json`. **No modified v1.0 files;
+  no FAIL paths.**
+
+### R5-4. Docs consistency (C2 ample ratio) — PASS
+
+Grep for `0.999|1.020|c2fix` in all three files; all now cite
+**0.999x** with the `c2fix_ample_20261213_123634.json` artifact:
+
+- `research/PAPER_DRAFT_V1_1.md:408` (§H): "Re-measured ample ratio
+  (same protocol, reps 5 randomized, rounds artifact
+  c2fix_ample_20261213_123634.json): 0.999x (medians 9.189 vs
+  9.196 s, first-rep tokens identical); overhead profile
+  probe_c2_profile_20261213_123451.json (meta 0.82s -> 0.00s)."
+- `research/V1_1_RESEARCH_IMPROVEMENTS.md:47`: "Re-measured ample
+  ratio (reps5 randomized, same protocol; artifact
+  c2fix_ample_20261213_123634.json): **0.999x PASS** (medians
+  9.189 vs 9.196 s)".
+- `research/STATISTICAL_VALIDATION.md:22`: "V1.1 driver
+  (demoted-set cache, commit 38ada86) re-measures **0.999x
+  (c2fix_ample_20261213_123634.json) PASS** (reps5 randomized,
+  same protocol)".
+
+**Remaining 1.020 claim: none.** `grep -n '1\.020'` across all
+three files returns no matches. (Historical v1.0 1.233x FAIL is
+preserved alongside, correctly labelled as v1.0-driver, in all
+three contexts.)
+
+### R5-5. Remote vs local (`git ls-remote origin`) — PASS
+
+Remote (`git ls-remote origin`):
+
+```
+1406f9a2c0b885908db85cf6e17e22ac041c6b59  HEAD
+1406f9a2c0b885908db85cf6e17e22ac041c6b59  refs/heads/main
+bf0ee79fea778e6293912780bab4b140f8010f54  refs/heads/research/v1.1-improvements
+ad31fef111ac9cd61bb2d22302aab1516331ef58  refs/pull/1/head
+5a74503c2a58cad87b04f43be75f107d3d7e4667  refs/tags/mosaic-v1.0
+144094beb72e4b574829a01dfb143e0a4b8b8671  refs/tags/mosaic-v1.0^{}
+```
+
+Local heads (`git for-each-ref refs/heads refs/tags`): `main` =
+`1406f9a2c0b885908db85cf6e17e22ac041c6b59`, `research/v1.1-improvements`
+= `bf0ee79fea778e6293912780bab4b140f8010f54`, tag object =
+`5a74503c2a58cad87b04f43be75f107d3d7e4667`.
+
+- Remote branch `research/v1.1-improvements`
+  (`bf0ee79fea778e6293912780bab4b140f8010f54`) **equals local HEAD
+  exactly** ✓; remote `main` and tag refs also match local heads.
+
+### R5 overall
+
+**PASS (scoped).** The C2 ample claim now has a stored 5-rep
+artifact whose medians (9.1958 / 9.1891) and ratio (0.9992718107 →
+0.9993) recompute exactly; the probe shows materialize/meta at
+0.0033/0.0031 s (~0.00) vs ram_only 0.00 with snapshot+place
+0.0976 s; frozen tag `144094b…` is exact with results-diff
+additions-only (25 A / 0 M / 0 D); all three docs cite 0.999x with
+the c2fix artifact and no 1.020 remains; remote
+`research/v1.1-improvements` = local HEAD `bf0ee79…`. Sole stated
+limitation: `first_rep_tokens_identical=true` in the c2fix JSON is
+a stored flag with no token arrays in that file, so token equality
+is not independently recomputable from that artifact alone (the
+separate probe artifact does store identical first-8 tokens).

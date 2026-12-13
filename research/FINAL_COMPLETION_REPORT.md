@@ -120,3 +120,20 @@ are n=5, and evidence is single-machine/single-model. The work is
 publishable in principle as a boundary/negative-results paper with claims
 scoped exactly as in PAPER_DRAFT.md §14; it is not ready to submit as a
 demonstration of general adaptive superiority.
+
+## Addendum — V1.1 (post-freeze, branch research/v1.1-improvements)
+- C9 PASS (lossless oracle 1.113x, labelled estimate) and C10 PASS
+  (corrected Exp I rerun, 0.753x N=2 tight) close the last two open criteria
+  from v1.0 besides C4-p95 (now measured: 0.44 ms/call p95, PASS).
+- C2 flipped by a driver optimization (demoted-set cache): ample ratio
+  0.999x on v1.1 driver (artifact c2fix_ample_20261213_123634.json);
+  v1.0 measurement (1.233x FAIL) preserved historically.
+- C7 selective hybrids and C8 model v2/v3 both negative (rejected forms);
+  Exp D subset, B secondary traces, and 1.7B probe complete.
+- Independent audits: round 3 (v1.1 additions supported), round 4
+  (7 PASS/1 PARTIAL/0 FAIL), round 5 (all PASS, scoped). Frozen tag
+  mosaic-v1.0 = 144094b verified intact at every round; results diff vs
+  freeze contains only added files.
+- Verdict unchanged: RESEARCH COMPLETE — PUBLICATION READINESS NOT
+  ESTABLISHED (C2 now passes only on the v1.1 driver; C7/C8 fail;
+  single machine/model; n=5 primaries).
