@@ -237,3 +237,11 @@ binary; MOSAIC oracles are Torchless-internal (see KNOWN_ISSUES.md).
   (17 sections + PDF), independent audit rounds 1-2 done (7 PASS/1 PARTIAL->fixed).
   Verdict: RESEARCH COMPLETE — PUBLICATION READINESS NOT ESTABLISHED.
   See research/FINAL_COMPLETION_REPORT.md.
+
+## Iteration 15 — Authorized private push (2026-12-12)
+- Pre-push gates all PASS: origin exact, PRIVATE confirmed, tag->144094b,
+  checksums 180/180, secrets scan clean (417 tracked files).
+- Pushed main (144094b), research/v1.1-improvements (e13cc3d), tag mosaic-v1.0.
+  Post-push ls-remote exact match; visibility PRIVATE re-confirmed.
+  No GitHub Release created; nothing published. Record:
+  research/GITHUB_PUSH_VERIFICATION.md (pushed as a084f22 on v1.1 branch).

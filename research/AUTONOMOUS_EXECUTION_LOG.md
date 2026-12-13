@@ -60,3 +60,7 @@
 - Independent audit round 3: supported; frozen intact; 180/180 checksums;
   sole residual (paper S1 range) fixed + PDF regenerated clean.
 - TSan 68/68 clean. Final docs: V1_RELEASE_READINESS.md, V1_1_*.md, FINAL_COMPLETION_REPORT.md (v1.0 verdict stands).
+
+## Push (2026-12-12, authorized)
+- origin YuvrajSinghBhadoria2/mosaic PRIVATE empty -> pushed main 144094b,
+  v1.1 branch, tag mosaic-v1.0. Verified ls-remote exact. No release created.
