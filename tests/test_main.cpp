@@ -6,9 +6,10 @@
 #include "mosaic/cost_model.hpp"
 #include <cmath>
 #include <cstdio>
+#include <map>
+#include <random>
 #include <cstring>
 #include <filesystem>
-#include <random>
 #include <thread>
 #include <vector>
 
@@ -163,6 +164,46 @@ int main() {
         BlockMeta m; CHECK(mgr.get_meta(id, m) && m.tier == Tier::RAM, "block remains RAM after ssd failure");
         const_cast<ManagerConfig&>(mgr.config()).inject_ssd_write_fail = false;
         CHECK(mgr.demote_to_ssd(id, Codec::RAW), "ssd write succeeds after clearing injection");
+        // atomicity: no .tmp leftovers after success or injected failure
+        bool tmp_left = false;
+        for (const auto& e : fs::directory_iterator(base + "/ssdfail")) {
+            if (e.path().filename().string().find(".tmp") != std::string::npos) tmp_left = true;
+        }
+        CHECK(!tmp_left, "no .tmp leftovers after atomic ssd writes");
+    }
+    // --- Crash recovery: orphan .tmp from interrupted write removed at init ---
+    {
+        std::string dir = base + "/orphan";
+        fs::create_directories(dir);
+        { FILE* f = fopen((dir + "/blk_9_9_9.bin.tmp").c_str(), "w"); fputs("partial", f); fclose(f); }
+        { FILE* f = fopen((dir + "/blk_9_9_9.bin").c_str(), "w"); fputs("keepme", f); fclose(f); }
+        BlockManager mgr(test_cfg(dir));
+        CHECK(!fs::exists(dir + "/blk_9_9_9.bin.tmp"), "orphan .tmp cleaned at init");
+        CHECK(fs::exists(dir + "/blk_9_9_9.bin"), "final .bin untouched at init");
+    }
+    // --- Property test: random ops vs reference model (RAW, exact) ---
+    {
+        BlockManager mgr(test_cfg(base + "/prop"));
+        std::mt19937 rng(12345);
+        const int TOK = 16, KD = 192;
+        std::map<BlockId, std::pair<std::vector<float>, std::vector<float>>> model;
+        for (int it = 0; it < 200; ++it) {
+            BlockId id{0, (int)(rng() % 3), (int)(rng() % 6)};
+            int op = (int)(rng() % 3);
+            auto K = randvec((size_t)TOK * KD, 1.0f, (int)rng());
+            auto V = randvec((size_t)TOK * KD, 1.0f, (int)rng());
+            if (op == 0 || model.count(id) == 0) {
+                if (mgr.put_block(id, id.block_idx * TOK, K.data(), V.data(), TOK)) model[id] = {K, V};
+            } else if (op == 1) {
+                mgr.demote_to_ssd(id, Codec::RAW);
+            } else {
+                std::vector<float> ko((size_t)TOK * KD), vo((size_t)TOK * KD);
+                if (mgr.get_block(id, ko.data(), vo.data())) {
+                    CHECK(ko == model[id].first && vo == model[id].second, "property roundtrip exact");
+                }
+            }
+        }
+        CHECK(mgr.block_count() == model.size(), "property model size matches");
     }
     // --- Compression demote/promote + dropped/recompute (mock) ---
     {
