@@ -97,3 +97,18 @@ SUSPECTED (invariant fragile by construction, not triggered).
 - Issues: P1×2 (AUD-01, AUD-05), P2×4 (AUD-02/03/04/17), P3×6, P4×6, P5×1.
 - Tests this audit: 136×3 builds PASS, faults 6/6, QA 21/21, validate PASS;
   repros: 1 crash, 2 integrity defects, 1 safe-false (truncation).
+
+## Addendum (loop iteration 5): convergence check
+- Branch integrity re-verified: diff vs research/mosaic-v3 = 8 files
+  (7 audit docs + 1 evidence JSON), zero source changes. Baseline re-run:
+  136/136 tests, validate PASS, QA 21/21 — unchanged.
+- Vendored Torchless Python internals (727 lines: model/engine/ops/
+  tokenizer/gguf) skimmed: no MOSAIC references outside patch-marked
+  q8lib additions, no subprocess/eval/exec in any runtime Python/C++.
+  Byte-identical to upstream (iter. 4) — inspection complete.
+- Remaining disclosed limit (unchanged): historical exp_* generator
+  scripts inventoried + artifact-audited (rounds 1-10), not line-read;
+  marginal value of full re-read assessed low vs risk of churn.
+- Audit CONVERGED: iterations 3-5 produced no new defects in shipped
+  code paths (1 false positive dispositioned, 1 bug root-caused in
+  iter. 2). Issue register AUD-01..20 stands as final.
