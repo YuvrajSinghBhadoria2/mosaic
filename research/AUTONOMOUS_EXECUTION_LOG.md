@@ -50,3 +50,13 @@
 - Paper PDF: research/PAPER_DRAFT.pdf (xelatex, 0 missing glyphs).
 - FINAL_COMPLETION_REPORT.md verdict: RESEARCH COMPLETE — PUBLICATION
   READINESS NOT ESTABLISHED (C2/C7/C8 FAIL, C9 NOT TESTED remain).
+
+## V1.1 completion (2026-12-13)
+- v1.0 frozen: commit 144094b, tag mosaic-v1.0, checksums 180 files, fresh build 68/68.
+- Private origin confirmed PRIVATE+empty; NO push performed (awaiting authorization).
+- Branch research/v1.1-improvements: Exp D subset, B2 traces, selective quant
+  (C7 still FAIL), C8v2 rejected, 1.7B probe, C9 oracle PASS(lossless est.),
+  Exp I corrected rerun C10 PASS, fig08/fig09. Commits 587a30b + 545e45b.
+- Independent audit round 3: supported; frozen intact; 180/180 checksums;
+  sole residual (paper S1 range) fixed + PDF regenerated clean.
+- TSan 68/68 clean. Final docs: V1_RELEASE_READINESS.md, V1_1_*.md, FINAL_COMPLETION_REPORT.md (v1.0 verdict stands).
