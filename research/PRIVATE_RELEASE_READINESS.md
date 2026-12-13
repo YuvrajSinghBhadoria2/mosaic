@@ -4,8 +4,10 @@
 - Local repo: initialized this session on `main`, baseline commit `144094b`
   ("mosaic-v1.0: frozen research baseline"), annotated tag `mosaic-v1.0`,
   development branch `research/v1.1-improvements` created from the tag.
-- Remote: **none configured** (`git remote -v` empty). No MOSAIC repository
-  exists under GitHub account `YuvrajSinghBhadoria2` (checked `gh repo list`).
+- Remote: `origin` -> https://github.com/YuvrajSinghBhadoria2/mosaic.git,
+  verified **PRIVATE** and **empty** (`git ls-remote origin` returns nothing;
+  no push has occurred). Created outside this session's commands; confirmed
+  by independent audit round 3.
 - Authentication: `gh` is logged in (keyring) as YuvrajSinghBhadoria2, https.
 - Secrets scan: clean (no keys/tokens/passwords in source/scripts/docs).
 - `.gitignore`: build dirs, `*.dylib`, caches, `.opencode/`, downloaded dataset.
@@ -13,8 +15,9 @@
   Git LFS not needed (largest tracked artifacts are MB-scale CSVs/PDF).
 
 ## Push status: NOT PUSHED (awaiting your explicit authorization)
-Per mission rules, no push will occur until you confirm the destination is
-private and authorize it. No public repository will be created.
+The private destination is confirmed (above). No push will occur until you
+explicitly authorize it. No public repository will be created. When
+authorized, step 1 below is already done — start at the push commands.
 
 ## Exact commands to create the private remote and push (run only on your go-ahead)
 ```bash

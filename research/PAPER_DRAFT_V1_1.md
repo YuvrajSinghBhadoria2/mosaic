@@ -391,8 +391,9 @@ held-out error. **C8 remains FAIL; v2 form rejected** (`exp_j_v2_20261213_104438
 ## F. 1.7B feasibility probe (not a preregistered cell)
 SmolLM2-1.7B Q8_0, prompt 512 + gen 32, block 64, ample budget, single run:
 RAM-only 80.5 s, adaptive 74.9 s, first-8 generated tokens identical.
-A preregistered-style 1.7B subset is feasible but ~20-50x slower per cell
-than 135M; full subset not run in v1.1 (`exp_17b_probe_20261213_103935`).
+A preregistered-style 1.7B subset is feasible at roughly 7 tokens/s
+end-to-end in this probe (544 tokens in ~75-80 s including token-by-token
+prefill); full subset not run in v1.1 (`exp_17b_probe_20261213_103935`).
 
 ## G. Updated criteria
 C9 PASS (lossless oracle, labelled estimate) · C10 PASS (corrected rerun,
