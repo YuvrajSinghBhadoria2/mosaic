@@ -129,7 +129,7 @@ if _pol:
                     for k, v in _d["policies"].items())
     v3_parts.append(f'<h3>Demotion policies (recorded trace replay)</h3>'
                     f'<table><tr><th>policy</th><th>wasted</th><th>precision</th><th>recall</th></tr>{_rows}</table>'
-                    f'<p class="src">Source: {_pol.name}. Live LRU: {_d.get("live_lru")}</p>')
+                    f'<p class="src">Source: {_pol.name}. Live LRU: {_d.get("live_lru")}. Note: cost_adaptive here is a schedule-aware heuristic stand-in (peeks at next-phase activity); the deployable controller evidence is reclamation arm D (real enforce_budget).</p>')
 _rp = _latest("exp_reps10_*.json")
 if _rp:
     _d = json.loads(_rp.read_text())
