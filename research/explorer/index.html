@@ -22,11 +22,11 @@ h2{font-size:20px;margin:6px 0 10px} p{max-width:72ch} .note{color:var(--mut);fo
 .card{background:#fff;border:1px solid var(--line);border-radius:8px;padding:14px} .card b{display:block;margin-bottom:4px}
 </style></head><body>
 <header><h1>MOSAIC — Research Explorer</h1>
-<div class="sub">Memory-Orchestrated System for Adaptive Inference on CPUs · generated 1797149205.7250414 from stored artifacts · every number links to its source file + sha256 prefix</div></header>
+<div class="sub">Memory-Orchestrated System for Adaptive Inference on CPUs · generated 1797152959.7105155 from stored artifacts · every number links to its source file + sha256 prefix</div></header>
 <nav id="tabs">
 <button data-t="overview" class="on">Overview</button><button data-t="arch">Architecture</button>
 <button data-t="bench">Benchmarks</button><button data-t="cost">Cost model</button>
-<button data-t="evidence">Evidence</button><button data-t="live">Live demo</button><button data-t="repro">Reproducibility</button></nav>
+<button data-t="evidence">Evidence</button><button data-t="live">Live demo</button><button data-t="v3">V3: Linux + multi-req</button><button data-t="repro">Reproducibility</button></nav>
 <main>
 <section id="overview" class="on"><h2>Research question</h2>
 <p>Can an online, measured, cost-aware controller manage transformer KV-cache across RAM retention,
@@ -84,6 +84,10 @@ frozen artifacts. Negative results (C7, C8) are first-class findings, not hidden
 
 <section id="live"><h2>Live inference demonstration (recorded run, llama.cpp backend)</h2>
 <p>Real llama.cpp execution with MOSAIC tiers (snapshot → demote → eviction-simulated zero → restore → continue). Unmanaged wall 3.6s.</p><table><tr><th>arm</th><th>tokens match</th><th>first diverge</th><th>tiers after demote</th></tr><tr><td>ssd</td><td>24/24</td><td>None</td><td>{&#x27;2&#x27;: 990}</td></tr><tr><td>adaptive</td><td>24/24</td><td>None</td><td>{&#x27;2&#x27;: 623, &#x27;0&#x27;: 367}</td></tr><tr><td>int8</td><td>24/24</td><td>None</td><td>{&#x27;1&#x27;: 990}</td></tr></table><p class="src">Source: demo_llamacpp_20261213_133601.json. Reproduce: python3 benchmarks/demo_llamacpp.py (needs patched libllama, see research/llamacpp_kv_accessor.patch).</p>
+</section>
+
+<section id="v3"><h2>V3 — Linux runtime, multi-request, policies, reps</h2>
+<h3>Linux runtime reclamation (GitHub runner, tiny GGUF, run 49092627835)</h3><table><tr><th>arm</th><th>Δ resident</th><th>munmapped</th><th>tokens match</th></tr><tr><td>Linux arm C</td><td>-16.7 MB</td><td>17.5 MB</td><td>True</td></tr><tr><td>Linux arm D</td><td>-31.2 MB</td><td>32.7 MB</td><td>True</td></tr></table><p class="src">Source: exp_reclamation_linux_49092627835.json</p><h3>Multi-request isolation (2 seqs, llama.cpp)</h3><p>seq0 match=True, seq1 match=True, seq1 isolated during seq0 reclaim=True, seq0 reclaimed=23.6 MB.</p><p class="src">Source: exp_multiseq_20261213_144517.json</p><h3>Demotion policies (recorded trace replay)</h3><table><tr><th>policy</th><th>wasted</th><th>precision</th><th>recall</th></tr><tr><td>static_oldest</td><td>148</td><td>0.24</td><td>0.82</td></tr><tr><td>lru</td><td>172</td><td>0.12</td><td>0.66</td></tr><tr><td>lfu</td><td>147</td><td>0.25</td><td>0.83</td></tr><tr><td>cost_adaptive</td><td>122</td><td>0.38</td><td>1.00</td></tr><tr><td>oracle</td><td>122</td><td>0.38</td><td>1.00</td></tr></table><p class="src">Source: exp_policies_20261213_144703.json. Live LRU: {'seq0_match': True, 'seq1_match': True, 'seq1_reclaimed_bytes': 24330240}</p><h3>n=10 reps (135M adaptive-managed)</h3><p>tokens match all reps: True; unmanaged median 3.71s; adaptive managed phases median 0.55s (excl. common prefill).</p><p class="src">Source: exp_reps10_20261213_150351.json</p>
 </section>
 
 <section id="repro"><h2>Reproduction</h2>

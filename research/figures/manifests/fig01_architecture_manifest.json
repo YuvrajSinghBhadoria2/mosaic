@@ -1,6 +1,6 @@
 {
   "figure": "fig01_architecture",
-  "generated_utc": "2026-12-13T08:14:41Z",
+  "generated_utc": "2026-12-13T09:36:06Z",
   "script": "fig01_architecture.py",
   "script_sha256": "3b5550352f9603efaba8a11e8c84ee349b89aa7f8e272c31bc6177b06c0665f4",
   "sources": [
@@ -21,8 +21,8 @@
     },
     {
       "path": "python/mosaic_driver.py",
-      "sha256": "299da7e67a1fe397a3f7934d7bc431d4f4b1d642ebc8d7ef42391106d54e9994",
-      "bytes": 24512
+      "sha256": "062afcdaa848b6dddd4517a0092dfae68ec09ae6c6029fd6269383e1781a7398",
+      "bytes": 24619
     },
     {
       "path": "vendor/torchless/kernels/q8_gemv.c",
