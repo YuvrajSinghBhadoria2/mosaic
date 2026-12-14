@@ -491,6 +491,15 @@ int main() {
         // AUD-16: controller samples OS pressure at decision time
         double pr = ctrl.last_os_pressure_ratio();
         CHECK(pr >= 0.0 && pr <= 1.0, "AUD-16 os_pressure_ratio sampled in [0,1] at enforce_budget");
+        // RES-01: deployed predictions include per-call overhead + quadratic recompute
+        {
+            CostModel cm;
+            double expect_ssd = cm.ssd_read_s_per_byte * 24576 + cm.ssd_read_overhead_s;
+            CHECK(std::fabs(cm.predict_ssd_read(24576) - expect_ssd) < 1e-12, "RES-01 ssd predict includes overhead");
+            CHECK(cm.predict_decompress(24576) > cm.decompress_s_per_byte * 24576, "RES-01 decomp predict includes overhead");
+            double q1 = cm.predict_recompute(100), q2 = cm.predict_recompute(200);
+            CHECK(q2 > 2.0 * q1, "RES-01 recompute predict is superlinear (quadratic term)");
+        }
         // AUD-15: deprecated hook is a harmless no-op (documented, no callers/ranking effect)
         {
             size_t decisions_before = ctrl.log().size();
@@ -527,7 +536,8 @@ int main() {
         cm.observe_ssd_read(1ull<<20, 0.002); // 1 MiB in 2ms
         CHECK(cm.calibrated_ssd_read, "ssd read calibrated after observe");
         double pred = cm.predict_ssd_read(1ull<<20);
-        CHECK(std::fabs(pred - 0.002) < 1e-12, "prediction matches first observation");
+        // RES-01: first observation sets the per-byte rate; prediction adds the per-call overhead term
+        CHECK(std::fabs(pred - (0.002 + cm.ssd_read_overhead_s)) < 1e-12, "prediction matches first observation + overhead (RES-01)");
     }
 
     std::printf("\n%d passed, %d failed\n", g_pass, g_fail);
