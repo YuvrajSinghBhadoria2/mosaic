@@ -29,12 +29,16 @@ MosaicHandle* mosaic_create(unsigned long long ram_budget_bytes, const char* ssd
                             int kv_dim, int n_layers, int tokens_per_block,
                             int ssd_fsync, int ssd_nocache) {
     try {
+        // AUD-12: invalid geometry fails loudly (nullptr) instead of silently
+        // substituting defaults (192/30/16) — caller bugs must not become
+        // wrong-geometry managers.
+        if (kv_dim <= 0 || n_layers <= 0 || tokens_per_block <= 0) return nullptr;
         mosaic::ManagerConfig cfg;
         cfg.ram_budget_bytes = (size_t)ram_budget_bytes;
         cfg.ssd_dir = ssd_dir ? ssd_dir : "";
-        cfg.kv_dim = kv_dim > 0 ? kv_dim : 192;
-        cfg.n_layers = n_layers > 0 ? n_layers : 30;
-        cfg.tokens_per_block = tokens_per_block > 0 ? tokens_per_block : 16;
+        cfg.kv_dim = kv_dim;
+        cfg.n_layers = n_layers;
+        cfg.tokens_per_block = tokens_per_block;
         cfg.ssd_fsync = ssd_fsync != 0;
         cfg.ssd_nocache = ssd_nocache != 0;
         std::unique_ptr<MosaicHandle> h(new MosaicHandle());
