@@ -4,8 +4,56 @@ from __future__ import annotations
 import ctypes
 import platform
 import pathlib
+import subprocess
 
 import numpy as np
+
+
+def parse_cpu_features(text):
+    """Lowercased whitespace-separated feature tokens (pure, testable)."""
+    return {t.strip().lower() for t in str(text).replace("\n", " ").split()}
+
+
+def detect_cpu_features():
+    """Best-effort CPU feature text: macOS sysctl, Linux /proc/cpuinfo."""
+    try:
+        if platform.system() == "Darwin":
+            # AVX2 is in leaf7_features, not cpu.features, on macOS.
+            out = ""
+            for key in ("machdep.cpu.features", "machdep.cpu.leaf7_features"):
+                out += subprocess.run(["sysctl", "-n", key],
+                                      capture_output=True, text=True, timeout=10).stdout + " "
+            return out
+        if pathlib.Path("/proc/cpuinfo").exists():
+            for line in pathlib.Path("/proc/cpuinfo").read_text().splitlines():
+                if line.lower().startswith("flags"):
+                    return line.split(":", 1)[-1] if ":" in line else line
+    except Exception:
+        pass
+    return ""
+
+
+def require_simd(features=None, machine=None):
+    """AUD-23: refuse cleanly (never SIGILL) without AVX2+F16C+FMA.
+
+    The libq8 kernel is built -mavx2 -mf16c -mfma and is x86_64-only.
+    Direct q8lib users (engine.py, baseline_check.py) previously bypassed
+    the Session-level gate added in AUD-17. Fail-closed: unverifiable or
+    non-x86_64 hosts are refused here (load would fail or SIGILL).
+    """
+    machine = (machine if machine is not None else platform.machine()).lower()
+    if machine not in ("x86_64", "amd64"):
+        raise RuntimeError(
+            f"libq8 AVX2 kernel supports x86_64 only (machine={machine!r}); refusing to load")
+    feats = parse_cpu_features(features if features is not None else detect_cpu_features())
+    missing = [f for f in ("avx2", "f16c", "fma") if f not in feats]
+    if missing:
+        raise RuntimeError(
+            f"libq8 kernel requires AVX2+F16C+FMA (missing: {', '.join(missing)}); "
+            "refusing to load on this CPU")
+
+
+require_simd()
 
 _EXT = ".dylib" if platform.system() == "Darwin" else ".so"
 _LIB = pathlib.Path(__file__).with_name("libq8" + _EXT)
