@@ -1,0 +1,4 @@
+touched: resident=205356KB
+munmap 120MB head: resident=82484KB
+remapped+write1byte: resident=82488KB byte=42
+done

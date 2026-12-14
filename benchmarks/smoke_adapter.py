@@ -1,13 +1,13 @@
 """Adapter + stats smoke (ultimate-completion):
 1) TorchlessBackend produces identical greedy tokens to direct Session.
-2) LlamaCppBackend refuses honestly (NotImplementedError).
+2) LlamaCppBackendStub refuses honestly (NotImplementedError).
 3) stats JSON exposes residency fields (ram_utilization, tier_*_bytes,
    decisions alias) with sane values.
 Reproducible: python3 benchmarks/smoke_adapter.py"""
 from __future__ import annotations
 import json, pathlib, sys
 sys.path.insert(0, "vendor/torchless"); sys.path.insert(0, "python"); sys.path.insert(0, "benchmarks")
-from backend_adapter import TorchlessBackend, LlamaCppBackend
+from backend_adapter import TorchlessBackend, LlamaCppBackendStub
 from mosaic_driver import Session, tokenize, MODEL_135M
 
 ids = tokenize(MODEL_135M, "The history of the railway began in the early nineteenth century. " * 4)[:128]
@@ -46,7 +46,7 @@ finally:
     b.close()
 
 try:
-    LlamaCppBackend()
+    LlamaCppBackendStub()
     stub_ok = False
 except NotImplementedError:
     stub_ok = True

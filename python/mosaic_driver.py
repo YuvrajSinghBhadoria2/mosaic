@@ -36,12 +36,20 @@ sys.path.insert(0, str(VENDOR))
 
 MODEL_135M = os.environ.get(
     "MOSAIC_MODEL",
-    "/Users/apple/open-discovery/torchless/models/smollm2-135m-q8_0.gguf")
+    "models/smollm2-135m-q8_0.gguf")
 
 # ---- libmosaic ctypes -------------------------------------------------------
-_lib = ctypes.CDLL(str(ROOT / "libmosaic.dylib"))
+_libpath = ROOT / "libmosaic.dylib"
+if not _libpath.exists():
+    _libpath = ROOT / "libmosaic.so"  # Linux build artifact
+_lib = ctypes.CDLL(str(_libpath))
 _F32P = ctypes.POINTER(ctypes.c_float)
 _CP = ctypes.c_void_p
+try:
+    _lib.mosaic_accel_kernel_ok.restype = ctypes.c_int
+    _lib.mosaic_accel_kernel_ok.argtypes = []
+except AttributeError:
+    pass  # older libmosaic: gate falls back to unverified -> refuse accel path
 _lib.mosaic_create.restype = _CP
 _lib.mosaic_create.argtypes = [ctypes.c_ulonglong, ctypes.c_char_p, ctypes.c_int,
                                ctypes.c_int, ctypes.c_int, ctypes.c_int, ctypes.c_int]
@@ -96,6 +104,33 @@ class MosaicError(RuntimeError):
     pass
 
 
+def accel_kernel_ok() -> bool:
+    """AUD-17 gate: True only if AVX2+F16C+FMA verified via libmosaic.
+
+    Unknown/unverified counts as False (header contract in hwinfo.hpp):
+    the Torchless kernel is built -mavx2 -mf16c -mfma, so running it
+    without these features risks SIGILL instead of a clean error.
+    """
+    fn = getattr(_lib, "mosaic_accel_kernel_ok", None)
+    if fn is None:
+        return False
+    try:
+        return int(fn()) == 1
+    except Exception:
+        return False
+
+
+def require_accel_kernel(ok=None) -> None:
+    """Raise a clean MosaicError (never SIGILL) if SIMD requirements unmet."""
+    if ok is None:
+        ok = accel_kernel_ok()
+    if not ok:
+        raise MosaicError(
+            "Torchless kernel requires AVX2+F16C+FMA CPU features "
+            "(verified via mosaic_accel_kernel_ok); refusing to start "
+            "accelerated decode on this machine")
+
+
 class Session:
     """One model + one active ctx + one scratch ctx (replay) + libmosaic."""
 
@@ -103,6 +138,7 @@ class Session:
                  ram_budget_bytes=1 << 62, tokens_per_block=16,
                  ssd_dir=None, allow_lossy=False, min_residency=2,
                  ssd_nocache=False):
+        require_accel_kernel()  # AUD-17: clean error before any AVX2 kernel load
         from model import Model
         from kernels.q8lib import Fwd, set_threads
         self.model = Model(model_path, lazy=True)
@@ -258,6 +294,12 @@ class Session:
 
     def restore(self, seq):
         """Materialize seq blocks into a freshly reset active ctx window."""
+        # AUD-24 invariant guard: len must not exceed retained tokens.
+        if self.seqs[seq]["len"] > len(self.seqs[seq]["tokens"]):
+            raise MosaicError(
+                f"restore invariant broken seq={seq}: len={self.seqs[seq]['len']} > "
+                f"len(tokens)={len(self.seqs[seq]['tokens'])} "
+                "(decode_tiered must append generated tokens; see AUD-24)")
         t0 = time.perf_counter()
         self.fwd.reset()
         n = self.seqs[seq]["len"]
@@ -275,6 +317,17 @@ class Session:
                 self.fwd.kcache_array(l, self.cap, self.kv_dim)[ts:ts+tc] = K
                 self.fwd.vcache_array(l, self.cap, self.kv_dim)[ts:ts+tc] = V
             b += 1
+        # AUD-20: refresh logits for the restored sequence. KV writes above do
+        # not update the engine logits buffer, which still holds the previous
+        # sequence's last-step logits. Re-stepping the last fed token at its
+        # own position idempotently overwrites the identical KV slot and
+        # recomputes this sequence's logits; when pending was never primed
+        # (switch-before-first-generation), also prime it from that result.
+        if n > 0:
+            last_tok = int(self.seqs[seq]["tokens"][n - 1])
+            nxt = self.fwd.step(last_tok, n - 1)
+            if self.seqs[seq].get("pending") is None:
+                self.seqs[seq]["pending"] = int(nxt)
         return time.perf_counter() - t0
 
     def switch_to(self, seq, policy):
@@ -351,6 +404,26 @@ class Session:
         self.fwd.kcache_array(layer, self.cap, self.kv_dim)[ts:ts+tc] = 0.0
         self.fwd.vcache_array(layer, self.cap, self.kv_dim)[ts:ts+tc] = 0.0
 
+    def _refresh_demoted(self, seq):
+        """AUD-03: recompute the _demoted cache from manager metas for `seq`.
+
+        place_block maintains _demoted, but the switch path (place_dormant)
+        demotes blocks without updating it, so mixed switch->tiered use in
+        one Session left the cache stale and materialize_prefix could skip
+        restoring non-RAM blocks. Recomputing from _meta at decode_tiered
+        entry makes the cache a derived view, not trusted state.
+        """
+        tpb = self.tokens_per_block
+        n = max(self.seqs[seq]["len"], len(self.seqs[seq]["tokens"]))
+        nb = (n + tpb - 1) // tpb
+        for b in range(nb):
+            for l in range(self.n_layers):
+                m = self._meta(seq, l, b)
+                if m is not None and m["tier"] != TIER_RAM:
+                    self._demoted.add((l, b))
+                else:
+                    self._demoted.discard((l, b))
+
     def materialize_prefix(self, seq, upto):
         """Restore every completed block fully before `upto` from its tier into
         the ctx window. RAM-tier blocks are already valid in-window (skipped).
@@ -421,6 +494,7 @@ class Session:
         NOTE: static_recompute + tiered active decode replays the prefix on
         (nearly) every step after demotion — O(n^2); callers must bound gen_n.
         """
+        self._refresh_demoted(seq)  # AUD-03 defense-in-depth at tiered entry
         toks = self.seqs[seq]["tokens"]
         step_times = []
         token_times = []  # wall-clock (rel. t_start) at each token emission
@@ -433,6 +507,7 @@ class Session:
             self.active = seq
         pos = self.seqs[seq]["len"]
         total_feed = list(toks)  # prompt tokens to feed first
+        prompt_len = len(total_feed)  # AUD-24: stable fed_gen threshold (toks grows as generated are appended)
         gen_done = 0
         pending = None
         t_start = time.perf_counter()
@@ -451,9 +526,11 @@ class Session:
             token_times.append(time.perf_counter() - t_start)
             if record_logits:
                 logits_list.append(self.fwd.logits().copy())
-            fed_gen = pos >= len(toks)
+            fed_gen = pos >= prompt_len
             if fed_gen:
                 generated.append(tok)
+                # AUD-24: maintain len == len(tokens) invariant for restore()
+                self.seqs[seq]["tokens"].append(int(tok))
                 gen_done += 1
                 pending = int(nxt)
             pos += 1
@@ -471,6 +548,14 @@ class Session:
             accounted.append(int(_lib.mosaic_ram_used(self.h)))
             if pos >= len(total_feed) and gen_done >= gen_n:
                 break
+        # AUD-25: sync exit state back to the seq record so a subsequent
+        # step_generated() continues from tiered decode instead of re-feeding
+        # a stale pending token. `pending` here is the next token to feed
+        # (argmax after the last fed token), matching step_generated's contract.
+        if generated:
+            self.seqs[seq].setdefault("generated", []).extend(int(t) for t in generated)
+        if pending is not None:
+            self.seqs[seq]["pending"] = int(pending)
         return {"generated": generated, "step_times_s": step_times,
                 "token_times_s": token_times,
                 "accounted_samples": accounted,
@@ -485,8 +570,10 @@ class Session:
         return json.loads(buf.value.decode())
 
     def decision_log(self):
-        buf = ctypes.create_string_buffer(1 << 20)
-        _lib.mosaic_decision_log(self.h, buf, 1 << 20)
+        # RES-01 follow-up: 1MiB buffer truncated logs at ~7205 decisions,
+        # hiding later tier choices. 16MiB covers full workload runs.
+        buf = ctypes.create_string_buffer(1 << 24)
+        _lib.mosaic_decision_log(self.h, buf, 1 << 24)
         return buf.value.decode()
 
     def set_budget(self, nbytes):

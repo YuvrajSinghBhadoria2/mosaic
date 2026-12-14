@@ -26,10 +26,13 @@
 8. Manager `recompute_tokens` stat counts per-block callback REQUESTS
    (475,440/run incl. cache hits), not tokens actually fed to the engine
    (driver ground truth: 1,656/run). Use the driver counter.
-9. C7 (INT8 quality) PARTIAL: argmax preserved + bounded block error, but
-   perplexity delta unmeasured and workload generation is repetitive.
-   C8 (held-out prediction MAPE) NOT VERIFIED: rates calibrate online but
-   the frozen-model held-out protocol was not run.
+9. C7 (INT8 quality) FAIL (remediation Exp F, 2026-12-12): perplexity leg
+   passes (ΔPPL +0.171%) but argmax-vs-RAM agreement 242/256 = 94.5% < 98%
+   threshold — INT8 transparency refuted; treat INT8 as lossy mode. FP16 also
+   fails ≥98% (246/256). Workload generation is repetitive (weak-evidence caveat).
+   C8 (held-out prediction MAPE) FAIL (Exp J, frozen params): int8 MAPE 26.6%
+   bias +22.7% and ssd bias -18.5% exceed thresholds; mechanism claim weakened,
+   not validated. See BENCHMARK_RESULTS.md remediation section.
 10. Primary model SmolLM2-135M only; 1.7B spot-check not run. Single machine.
     Workload prompts produce repetitive greedy loops — lossy-tier token
     agreement is weaker evidence than on diverse text.

@@ -92,7 +92,7 @@ Raw: `workload_shift_v2_20261212_170718.{csv,json}`.
 - Recompute: driver ground-truth tokens fed = 1,656/run (manager counter
   475,440 counts per-block callback requests incl. cache hits — do not use).
   Restore share ~90.2% of static_recompute makespan (corrected 2026-12-12
-  per FINAL_RESEARCH_AUDIT.md; originally misstated as ~92%).
+  per docs/FINAL_RESEARCH_AUDIT.md; originally misstated as ~92%).
   Replay never chosen by adaptive (predicted cost correctly highest;
   decisions all ssd_raw v1/v2).
 - C1 bootstrap (§5.2, added 2026-12-12, `bootstrap_c1.json`): paired-block

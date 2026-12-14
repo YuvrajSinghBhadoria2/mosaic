@@ -4,15 +4,16 @@ SmolLM2-1.7B Q4_0. Arms per model: unmanaged vs adaptive-managed (real
 controller demotion + eviction-simulated restore, see demo_llamacpp.py).
 Tokens must match unmanaged for lossless arms. No criterion claimed."""
 from __future__ import annotations
-import json, pathlib, sys, time
+import json, os, pathlib, sys, time
 sys.path.insert(0, "vendor/torchless"); sys.path.insert(0, "python"); sys.path.insert(0, "benchmarks")
 from demo_llamacpp import unmanaged, managed, PROMPT, TPB
 from llamacpp_backend import LlamaCppBackend
 
+_DEFAULT_MODELS_DIR = pathlib.Path(os.environ.get("MOSAIC_MODELS_DIR", "models"))
 MODELS = {
-    "smollm2-135m-q8_0": "/Users/apple/open-discovery/torchless/models/smollm2-135m-q8_0.gguf",
-    "smollm2-1.7b-q8_0": "/Users/apple/open-discovery/torchless/models/smollm2-1.7b-q8_0.gguf",
-    "smollm2-1.7b-q4_0": "/Users/apple/open-discovery/torchless/models/smollm2-1.7b-q4_0.gguf",
+    "smollm2-135m-q8_0": os.environ.get("MOSAIC_MODEL_135M", os.environ.get("MOSAIC_MODEL", str(_DEFAULT_MODELS_DIR / "smollm2-135m-q8_0.gguf"))),
+    "smollm2-1.7b-q8_0": os.environ.get("MOSAIC_MODEL_17B", str(_DEFAULT_MODELS_DIR / "smollm2-1.7b-q8_0.gguf")),
+    "smollm2-1.7b-q4_0": os.environ.get("MOSAIC_MODEL_17B_Q4", str(_DEFAULT_MODELS_DIR / "smollm2-1.7b-q4_0.gguf")),
 }
 
 

@@ -2,7 +2,7 @@
 
 Autonomous completion mission baseline. Sources: FINAL_RESEARCH_AUDIT.md,
 BENCHMARK_RESULTS.md (post-remediation), EXPERIMENT_DESIGN.md (preregistration),
-EXPERIMENT_REMEDIATION_PLAN.md, live process/artifact inspection this session.
+../docs/EXPERIMENT_REMEDIATION_PLAN.md, live process/artifact inspection this session.
 Workspace is not a git repository (no commits possible; local file state is truth).
 
 ## 1. Engineering status — COMPLETE with one open validation item

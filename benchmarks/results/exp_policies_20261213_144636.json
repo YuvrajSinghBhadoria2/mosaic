@@ -1,0 +1,82 @@
+{
+  "schedule": [
+    [
+      16,
+      16
+    ],
+    [
+      24,
+      0
+    ],
+    [
+      8,
+      24
+    ],
+    [
+      24,
+      0
+    ],
+    [
+      16,
+      16
+    ]
+  ],
+  "blocks_per_seq": 37,
+  "policies": {
+    "static_oldest": {
+      "demotions": 196,
+      "wasted": 148,
+      "cold_missed": 26,
+      "ssd_bytes": 8454144,
+      "precision": 0.24489795918367346,
+      "recall": 0.8243243243243243,
+      "wasted_ssd_mb": 3.637248
+    },
+    "lru": {
+      "demotions": 196,
+      "wasted": 172,
+      "cold_missed": 50,
+      "ssd_bytes": 9043968,
+      "precision": 0.12244897959183673,
+      "recall": 0.6621621621621622,
+      "wasted_ssd_mb": 4.227072
+    },
+    "lfu": {
+      "demotions": 196,
+      "wasted": 147,
+      "cold_missed": 25,
+      "ssd_bytes": 8429568,
+      "precision": 0.25,
+      "recall": 0.8310810810810811,
+      "wasted_ssd_mb": 3.612672
+    },
+    "cost_adaptive": {
+      "demotions": 196,
+      "wasted": 122,
+      "cold_missed": 0,
+      "ssd_bytes": 7815168,
+      "precision": 0.37755102040816324,
+      "recall": 1.0,
+      "wasted_ssd_mb": 2.998272
+    },
+    "oracle": {
+      "demotions": 196,
+      "wasted": 122,
+      "cold_missed": 0,
+      "ssd_bytes": 7815168,
+      "precision": 0.37755102040816324,
+      "recall": 1.0,
+      "wasted_ssd_mb": 2.998272
+    }
+  },
+  "trace_steps": 144,
+  "live_lru": {
+    "seq0_match": true,
+    "seq1_match": true,
+    "seq1_reclaimed_bytes": 24330240
+  },
+  "interleaved_matches_solo": {
+    "0": false,
+    "1": false
+  }
+}

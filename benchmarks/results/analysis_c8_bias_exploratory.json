@@ -1,0 +1,43 @@
+{
+  "hypothesis": "per-op multiplicative bias (fit on disjoint cell half) reduces held-out MAPE",
+  "status": "EXPLORATORY split-half on stored held-out pool \u2014 NOT a C8 revision (historical C8 FAIL preserved); motivates fresh preregistered calibration if positive",
+  "results": {
+    "ssd": {
+      "lowL->highL": {
+        "scale": 1.119,
+        "MAPE_before": 23.8,
+        "MAPE_after": 14.7,
+        "n_eval": 3
+      },
+      "highL->lowL": {
+        "scale": 1.218,
+        "MAPE_before": 10.5,
+        "MAPE_after": 9.0,
+        "n_eval": 2
+      }
+    },
+    "int8": {
+      "lowL->highL": {
+        "scale": 1.0,
+        "MAPE_before": 42.1,
+        "MAPE_after": 42.1,
+        "n_eval": 3
+      },
+      "highL->lowL": {
+        "scale": 0.647,
+        "MAPE_before": 3.4,
+        "MAPE_after": 35.2,
+        "n_eval": 2
+      }
+    },
+    "fp16": {
+      "note": "n=3 too small for split-half"
+    },
+    "zlib": {
+      "note": "n=3 too small for split-half"
+    },
+    "recompute": {
+      "note": "n=3 too small for split-half"
+    }
+  }
+}

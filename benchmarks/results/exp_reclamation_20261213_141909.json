@@ -1,0 +1,533 @@
+{
+  "model": "/Users/apple/open-discovery/torchless/models/smollm2-135m-q8_0.gguf",
+  "prompt_len": 4096,
+  "tpb": 16,
+  "kv_bytes_per_tok": 46080,
+  "method": "mach TASK_VM_INFO resident_size+phys_footprint at phase boundaries; ru_maxrss peak; greedy threads=4",
+  "arms": {
+    "A": {
+      "arm": "A",
+      "kv_mmap": false,
+      "mem": {
+        "after_prefill": {
+          "resident_kb": 646400,
+          "footprint_kb": 496484,
+          "peak_maxrss_kb": 661913600
+        },
+        "final": {
+          "resident_kb": 649004,
+          "footprint_kb": 499068,
+          "peak_maxrss_kb": 666210304
+        }
+      },
+      "n_layers": 30,
+      "kv_dim": 192,
+      "prefill_s": 18.97093837207649,
+      "kv_total_mb": 188.74368,
+      "tokens": [
+        1463,
+        282,
+        260,
+        15415,
+        2585,
+        281,
+        260,
+        1584,
+        12249,
+        2070,
+        645,
+        9403,
+        36915,
+        808,
+        4891,
+        13913,
+        826,
+        4674,
+        8820,
+        30,
+        378,
+        1463,
+        282,
+        260,
+        15415,
+        2585,
+        281,
+        260,
+        1584,
+        12249,
+        2070,
+        645
+      ],
+      "tokens_match_A": true,
+      "first_diverge": null
+    },
+    "B": {
+      "arm": "B",
+      "kv_mmap": false,
+      "mem": {
+        "after_prefill": {
+          "resident_kb": 647552,
+          "footprint_kb": 494132,
+          "peak_maxrss_kb": 666210304
+        },
+        "after_snapshot": {
+          "resident_kb": 835428,
+          "footprint_kb": 681972,
+          "peak_maxrss_kb": 855478272
+        },
+        "final": {
+          "resident_kb": 721944,
+          "footprint_kb": 531060,
+          "peak_maxrss_kb": 855674880
+        }
+      },
+      "n_layers": 30,
+      "kv_dim": 192,
+      "prefill_s": 17.679024162935093,
+      "kv_total_mb": 188.74368,
+      "snapshot_s": 0.4258931069634855,
+      "demote_s_c0": 3.509352553053759,
+      "mem_after_demote_c0": {
+        "resident_kb": 721132,
+        "footprint_kb": 530248,
+        "peak_maxrss_kb": 855674880
+      },
+      "restore_s_c0": 0.7138424019794911,
+      "mem_after_restore_c0": {
+        "resident_kb": 721156,
+        "footprint_kb": 530272,
+        "peak_maxrss_kb": 855674880
+      },
+      "demote_s_c1": 3.5621878820238635,
+      "mem_after_demote_c1": {
+        "resident_kb": 721544,
+        "footprint_kb": 530660,
+        "peak_maxrss_kb": 855674880
+      },
+      "restore_s_c1": 0.7033694200217724,
+      "mem_after_restore_c1": {
+        "resident_kb": 721544,
+        "footprint_kb": 530660,
+        "peak_maxrss_kb": 855674880
+      },
+      "demote_s_c2": 3.440179507015273,
+      "mem_after_demote_c2": {
+        "resident_kb": 721932,
+        "footprint_kb": 531048,
+        "peak_maxrss_kb": 855674880
+      },
+      "restore_s_c2": 0.7195103130070493,
+      "mem_after_restore_c2": {
+        "resident_kb": 721936,
+        "footprint_kb": 531052,
+        "peak_maxrss_kb": 855674880
+      },
+      "tokens": [
+        1463,
+        282,
+        260,
+        15415,
+        2585,
+        281,
+        260,
+        1584,
+        12249,
+        2070,
+        645,
+        9403,
+        36915,
+        808,
+        4891,
+        13913,
+        826,
+        4674,
+        8820,
+        30,
+        378,
+        1463,
+        282,
+        260,
+        15415,
+        2585,
+        281,
+        260,
+        1584,
+        12249,
+        2070,
+        645
+      ],
+      "stats": {
+        "ram_used": 0,
+        "ram_budget": 377487360,
+        "ssd_used": 188743680,
+        "blocks": 7680,
+        "tier_ram_blocks": 0,
+        "tier_comp_blocks": 0,
+        "tier_ssd_blocks": 7680,
+        "tier_drop_blocks": 0,
+        "ssd_bytes_read": 945868800,
+        "ssd_bytes_written": 567521280,
+        "ssd_reads": 38400,
+        "ssd_writes": 23040,
+        "ssd_read_seconds": 0.58385,
+        "ssd_write_seconds": 6.078829,
+        "compress_ops": 23040,
+        "compress_seconds": 0.051528,
+        "decompress_ops": 23040,
+        "decompress_seconds": 1.188248,
+        "recompute_ops": 0,
+        "recompute_tokens": 0,
+        "recompute_seconds": 0.0,
+        "cost_ssd_read_s_per_byte": 6.173e-10,
+        "cost_ssd_write_s_per_byte": 1.071e-08,
+        "cost_decompress_s_per_byte": 5e-09,
+        "cost_recompute_s_per_token": 0.001,
+        "calibrated_ssd_read": 1,
+        "calibrated_recompute": 0,
+        " decisions": 0,
+        "decisions": 0,
+        "ram_utilization": 0.0,
+        "tier_ram_bytes": 0,
+        "tier_comp_bytes": 0,
+        "tier_ssd_bytes": 188743680,
+        "tier_drop_bytes": 0,
+        "decision_compute_seconds": 0.0,
+        "decision_calls": 0,
+        "decision_compute_max_s": 0.0,
+        "decision_p50_s": 0.0,
+        "decision_p95_s": 0.0,
+        "decision_mean_s": 0.0
+      },
+      "tokens_match_A": true,
+      "first_diverge": null
+    },
+    "C": {
+      "arm": "C",
+      "kv_mmap": true,
+      "mem": {
+        "after_prefill": {
+          "resident_kb": 719080,
+          "footprint_kb": 529320,
+          "peak_maxrss_kb": 855674880
+        },
+        "after_snapshot": {
+          "resident_kb": 835648,
+          "footprint_kb": 645888,
+          "peak_maxrss_kb": 855703552
+        },
+        "final": {
+          "resident_kb": 763280,
+          "footprint_kb": 541692,
+          "peak_maxrss_kb": 855867392
+        }
+      },
+      "n_layers": 30,
+      "kv_dim": 192,
+      "prefill_s": 21.32120370399207,
+      "kv_total_mb": 188.74368,
+      "snapshot_s": 0.44255633000284433,
+      "demote_s_c0": 3.394847775925882,
+      "mem_after_demote_c0": {
+        "resident_kb": 762300,
+        "footprint_kb": 540716,
+        "peak_maxrss_kb": 855867392
+      },
+      "reclaim_s_c0": 0.06317755999043584,
+      "reclaimed_bytes_c0": 65617920,
+      "reclaim_rc_min_c0": 24576,
+      "mem_after_reclaim_c0": {
+        "resident_kb": 698292,
+        "footprint_kb": 476704,
+        "peak_maxrss_kb": 855867392
+      },
+      "restore_s_c0": 0.5232020480325446,
+      "mem_after_restore_c0": {
+        "resident_kb": 762460,
+        "footprint_kb": 540872,
+        "peak_maxrss_kb": 855867392
+      },
+      "demote_s_c1": 3.6439884040737525,
+      "mem_after_demote_c1": {
+        "resident_kb": 762860,
+        "footprint_kb": 541272,
+        "peak_maxrss_kb": 855867392
+      },
+      "reclaim_s_c1": 0.07270572194829583,
+      "reclaimed_bytes_c1": 65617920,
+      "reclaim_rc_min_c1": 24576,
+      "mem_after_reclaim_c1": {
+        "resident_kb": 698780,
+        "footprint_kb": 477192,
+        "peak_maxrss_kb": 855867392
+      },
+      "restore_s_c1": 0.4646877389168367,
+      "mem_after_restore_c1": {
+        "resident_kb": 762860,
+        "footprint_kb": 541272,
+        "peak_maxrss_kb": 855867392
+      },
+      "demote_s_c2": 3.3605236780131236,
+      "mem_after_demote_c2": {
+        "resident_kb": 763244,
+        "footprint_kb": 541656,
+        "peak_maxrss_kb": 855867392
+      },
+      "reclaim_s_c2": 0.06835551594849676,
+      "reclaimed_bytes_c2": 65617920,
+      "reclaim_rc_min_c2": 24576,
+      "mem_after_reclaim_c2": {
+        "resident_kb": 699164,
+        "footprint_kb": 477576,
+        "peak_maxrss_kb": 855867392
+      },
+      "restore_s_c2": 0.44202617497649044,
+      "mem_after_restore_c2": {
+        "resident_kb": 763244,
+        "footprint_kb": 541656,
+        "peak_maxrss_kb": 855867392
+      },
+      "tokens": [
+        1463,
+        282,
+        260,
+        15415,
+        2585,
+        281,
+        260,
+        1584,
+        12249,
+        2070,
+        645,
+        9403,
+        36915,
+        808,
+        4891,
+        13913,
+        826,
+        4674,
+        8820,
+        30,
+        378,
+        1463,
+        282,
+        260,
+        15415,
+        2585,
+        281,
+        260,
+        1584,
+        12249,
+        2070,
+        645
+      ],
+      "stats": {
+        "ram_used": 0,
+        "ram_budget": 377487360,
+        "ssd_used": 188743680,
+        "blocks": 7680,
+        "tier_ram_blocks": 0,
+        "tier_comp_blocks": 0,
+        "tier_ssd_blocks": 7680,
+        "tier_drop_blocks": 0,
+        "ssd_bytes_read": 575649840,
+        "ssd_bytes_written": 567521280,
+        "ssd_reads": 23370,
+        "ssd_writes": 23040,
+        "ssd_read_seconds": 0.400486,
+        "ssd_write_seconds": 5.887237,
+        "compress_ops": 23040,
+        "compress_seconds": 0.048908,
+        "decompress_ops": 8010,
+        "decompress_seconds": 0.50297,
+        "recompute_ops": 0,
+        "recompute_tokens": 0,
+        "recompute_seconds": 0.0,
+        "cost_ssd_read_s_per_byte": 6.957e-10,
+        "cost_ssd_write_s_per_byte": 1.037e-08,
+        "cost_decompress_s_per_byte": 5e-09,
+        "cost_recompute_s_per_token": 0.001,
+        "calibrated_ssd_read": 1,
+        "calibrated_recompute": 0,
+        " decisions": 0,
+        "decisions": 0,
+        "ram_utilization": 0.0,
+        "tier_ram_bytes": 0,
+        "tier_comp_bytes": 0,
+        "tier_ssd_bytes": 188743680,
+        "tier_drop_bytes": 0,
+        "decision_compute_seconds": 0.0,
+        "decision_calls": 0,
+        "decision_compute_max_s": 0.0,
+        "decision_p50_s": 0.0,
+        "decision_p95_s": 0.0,
+        "decision_mean_s": 0.0
+      },
+      "tokens_match_A": true,
+      "first_diverge": null
+    },
+    "D": {
+      "arm": "D",
+      "kv_mmap": true,
+      "mem": {
+        "after_prefill": {
+          "resident_kb": 510212,
+          "footprint_kb": 541756,
+          "peak_maxrss_kb": 855867392
+        },
+        "after_snapshot": {
+          "resident_kb": 721388,
+          "footprint_kb": 693324,
+          "peak_maxrss_kb": 855867392
+        },
+        "final": {
+          "resident_kb": 701944,
+          "footprint_kb": 625188,
+          "peak_maxrss_kb": 855867392
+        }
+      },
+      "n_layers": 30,
+      "kv_dim": 192,
+      "prefill_s": 22.934924919973128,
+      "kv_total_mb": 188.74368,
+      "snapshot_s": 0.5026355129666626,
+      "demote_s_c0": 2.4793570160400122,
+      "mem_after_demote_c0": {
+        "resident_kb": 700964,
+        "footprint_kb": 624228,
+        "peak_maxrss_kb": 855867392
+      },
+      "reclaim_s_c0": 0.1538942960323766,
+      "reclaimed_bytes_c0": 122707968,
+      "reclaim_rc_min_c0": 24576,
+      "mem_after_reclaim_c0": {
+        "resident_kb": 581200,
+        "footprint_kb": 504464,
+        "peak_maxrss_kb": 855867392
+      },
+      "restore_s_c0": 1.0344709940254688,
+      "mem_after_restore_c0": {
+        "resident_kb": 701064,
+        "footprint_kb": 624324,
+        "peak_maxrss_kb": 855867392
+      },
+      "demote_s_c1": 0.07776459900196642,
+      "mem_after_demote_c1": {
+        "resident_kb": 701224,
+        "footprint_kb": 624468,
+        "peak_maxrss_kb": 855867392
+      },
+      "reclaim_s_c1": 0.19879182800650597,
+      "reclaimed_bytes_c1": 122707968,
+      "reclaim_rc_min_c1": 24576,
+      "mem_after_reclaim_c1": {
+        "resident_kb": 581456,
+        "footprint_kb": 504700,
+        "peak_maxrss_kb": 855867392
+      },
+      "restore_s_c1": 1.4254705680068582,
+      "mem_after_restore_c1": {
+        "resident_kb": 701448,
+        "footprint_kb": 624692,
+        "peak_maxrss_kb": 855867392
+      },
+      "demote_s_c2": 0.06111329002305865,
+      "mem_after_demote_c2": {
+        "resident_kb": 701944,
+        "footprint_kb": 625188,
+        "peak_maxrss_kb": 855867392
+      },
+      "reclaim_s_c2": 0.1863070570398122,
+      "reclaimed_bytes_c2": 122707968,
+      "reclaim_rc_min_c2": 24576,
+      "mem_after_reclaim_c2": {
+        "resident_kb": 582112,
+        "footprint_kb": 505356,
+        "peak_maxrss_kb": 855867392
+      },
+      "restore_s_c2": 1.1671931570162997,
+      "mem_after_restore_c2": {
+        "resident_kb": 701944,
+        "footprint_kb": 625188,
+        "peak_maxrss_kb": 855867392
+      },
+      "tokens": [
+        1463,
+        282,
+        260,
+        15415,
+        2585,
+        281,
+        260,
+        1584,
+        12249,
+        2070,
+        645,
+        9403,
+        36915,
+        808,
+        4891,
+        13913,
+        826,
+        4674,
+        8820,
+        30,
+        378,
+        1463,
+        282,
+        260,
+        15415,
+        2585,
+        281,
+        260,
+        1584,
+        12249,
+        2070,
+        645
+      ],
+      "stats": {
+        "ram_used": 66035712,
+        "ram_budget": 66060287,
+        "ssd_used": 122707968,
+        "blocks": 7680,
+        "tier_ram_blocks": 2687,
+        "tier_comp_blocks": 0,
+        "tier_ssd_blocks": 4993,
+        "tier_drop_blocks": 0,
+        "ssd_bytes_read": 368962728,
+        "ssd_bytes_written": 122987576,
+        "ssd_reads": 14979,
+        "ssd_writes": 4993,
+        "ssd_read_seconds": 0.287097,
+        "ssd_write_seconds": 1.304507,
+        "compress_ops": 4993,
+        "compress_seconds": 0.021006,
+        "decompress_ops": 14979,
+        "decompress_seconds": 1.166828,
+        "recompute_ops": 0,
+        "recompute_tokens": 0,
+        "recompute_seconds": 0.0,
+        "cost_ssd_read_s_per_byte": 7.262e-10,
+        "cost_ssd_write_s_per_byte": 1.061e-08,
+        "cost_decompress_s_per_byte": 5e-09,
+        "cost_recompute_s_per_token": 0.001,
+        "calibrated_ssd_read": 1,
+        "calibrated_recompute": 0,
+        " decisions": 4993,
+        "decisions": 4993,
+        "ram_utilization": 0.999628,
+        "tier_ram_bytes": 66035712,
+        "tier_comp_bytes": 0,
+        "tier_ssd_bytes": 122707968,
+        "tier_drop_bytes": 0,
+        "decision_compute_seconds": 0.010163,
+        "decision_calls": 3,
+        "decision_compute_max_s": 0.010163,
+        "decision_p50_s": 0.0,
+        "decision_p95_s": 0.010163,
+        "decision_mean_s": 0.003388
+      },
+      "tokens_match_A": true,
+      "first_diverge": null
+    }
+  }
+}

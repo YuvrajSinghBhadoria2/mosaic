@@ -6,6 +6,7 @@
 #include <mach/vm_statistics.h>
 #include <unistd.h>
 #elif defined(__linux__)
+#include <unistd.h>
 #include <fstream>
 #include <string>
 #endif
@@ -29,7 +30,8 @@ PressureMonitor::Raw PressureMonitor::raw() const {
 #elif defined(__linux__)
     std::ifstream f("/proc/meminfo");
     std::string line;
-    r.page_size = 4096;
+    const long ps = ::sysconf(_SC_PAGESIZE);
+    r.page_size = (ps > 0) ? static_cast<uint64_t>(ps) : 4096;
     while (std::getline(f, line)) {
         auto get = [&](const char* key) -> uint64_t {
             if (line.rfind(key, 0) != 0) return 0;

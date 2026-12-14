@@ -98,6 +98,47 @@ else:
                  '<code>python3 benchmarks/demo_llamacpp.py</code> with a patched '
                  'libllama build, then regenerate this page.</p>')
 
+def _latest(pat):
+    fs = sorted(R.glob(pat))
+    return fs[-1] if fs else None
+
+v3_parts = []
+_lx = _latest("exp_reclamation_linux_*.json")
+if _lx:
+    _d = json.loads(_lx.read_text())
+    _rows = ""
+    for _a in ("C", "D"):
+        _r = _d["arms"][_a]
+        _dm = _r["mem_after_demote_c0"]["resident_kb"]; _rc = _r["mem_after_reclaim_c0"]["resident_kb"]
+        _rows += (f'<tr><td>Linux arm {_a}</td><td>{(_rc-_dm)/1024:.1f} MB</td>'
+                  f'<td>{_r["reclaimed_bytes_c0"]/1e6:.1f} MB</td><td>{_r.get("tokens_match_A")}</td></tr>')
+    v3_parts.append(f'<h3>Linux runtime reclamation (GitHub runner, tiny GGUF, run 49092627835)</h3>'
+                    f'<table><tr><th>arm</th><th>Δ resident</th><th>munmapped</th><th>tokens match</th></tr>{_rows}</table>'
+                    f'<p class="src">Source: {_lx.name}</p>')
+_ms = _latest("exp_multiseq_*.json")
+if _ms:
+    _d = json.loads(_ms.read_text())
+    v3_parts.append(f'<h3>Multi-request isolation (2 seqs, llama.cpp)</h3>'
+                    f'<p>seq0 match={_d["seq0_tokens_match"]}, seq1 match={_d["seq1_tokens_match"]}, '
+                    f'seq1 isolated during seq0 reclaim={_d["seq1_isolated_during_seq0_reclaim"]}, '
+                    f'seq0 reclaimed={_d["seq0_reclaimed_bytes"]/1e6:.1f} MB.</p><p class="src">Source: {_ms.name}</p>')
+_pol = _latest("exp_policies_*.json")
+if _pol:
+    _d = json.loads(_pol.read_text())
+    _rows = "".join(f'<tr><td>{k}</td><td>{v["wasted"]}</td><td>{v["precision"]:.2f}</td><td>{v["recall"]:.2f}</td></tr>'
+                    for k, v in _d["policies"].items())
+    v3_parts.append(f'<h3>Demotion policies (recorded trace replay)</h3>'
+                    f'<table><tr><th>policy</th><th>wasted</th><th>precision</th><th>recall</th></tr>{_rows}</table>'
+                    f'<p class="src">Source: {_pol.name}. Live LRU: {_d.get("live_lru")}. Note: cost_adaptive here is a schedule-aware heuristic stand-in (peeks at next-phase activity); the deployable controller evidence is reclamation arm D (real enforce_budget).</p>')
+_rp = _latest("exp_reps10_*.json")
+if _rp:
+    _d = json.loads(_rp.read_text())
+    v3_parts.append(f'<h3>n=10 reps (135M adaptive-managed)</h3>'
+                    f'<p>tokens match all reps: {_d["tokens_match_all_reps"]}; unmanaged median '
+                    f'{_d["wall_stats"]["unmanaged"]["median"]:.2f}s; adaptive managed phases median '
+                    f'{_d["wall_stats"]["adaptive"]["median"]:.2f}s (excl. common prefill).</p><p class="src">Source: {_rp.name}</p>')
+v3_html = "".join(v3_parts) or '<p class="note">No V3 artifacts found yet.</p>'
+
 html_doc = f"""<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -122,11 +163,11 @@ h2{{font-size:20px;margin:6px 0 10px}} p{{max-width:72ch}} .note{{color:var(--mu
 .card{{background:#fff;border:1px solid var(--line);border-radius:8px;padding:14px}} .card b{{display:block;margin-bottom:4px}}
 </style></head><body>
 <header><h1>MOSAIC — Research Explorer</h1>
-<div class="sub">Memory-Orchestrated System for Adaptive Inference on CPUs · generated {OUT.stat().st_mtime if OUT.exists() else 'build'} from stored artifacts · every number links to its source file + sha256 prefix</div></header>
+<div class="sub">Memory-Orchestrated System for Adaptive Inference on CPUs · generated from stored artifacts · every number links to its source file + sha256 prefix</div></header>
 <nav id="tabs">
 <button data-t="overview" class="on">Overview</button><button data-t="arch">Architecture</button>
 <button data-t="bench">Benchmarks</button><button data-t="cost">Cost model</button>
-<button data-t="evidence">Evidence</button><button data-t="live">Live demo</button><button data-t="repro">Reproducibility</button></nav>
+<button data-t="evidence">Evidence</button><button data-t="live">Live demo</button><button data-t="v3">V3: Linux + multi-req</button><button data-t="repro">Reproducibility</button></nav>
 <main>
 <section id="overview" class="on"><h2>Research question</h2>
 <p>Can an online, measured, cost-aware controller manage transformer KV-cache across RAM retention,
@@ -184,6 +225,10 @@ frozen artifacts. Negative results (C7, C8) are first-class findings, not hidden
 
 <section id="live"><h2>Live inference demonstration (recorded run, llama.cpp backend)</h2>
 {demo_live}
+</section>
+
+<section id="v3"><h2>V3 — Linux runtime, multi-request, policies, reps</h2>
+{v3_html}
 </section>
 
 <section id="repro"><h2>Reproduction</h2>

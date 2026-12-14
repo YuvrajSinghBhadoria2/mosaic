@@ -1,5 +1,14 @@
 # MOSAIC — Changelog
 
+## Unreleased — factory remediation program (2026-12-14, local branches only)
+- NOT a release: verified fixes live in isolated local worktrees pending
+  authorized integration (AUD-01..25, fuzz harness GAP-04). No version bump,
+  no tag move (`mosaic-v1.0` frozen). Summary: SSD header validation +
+  restart recovery, C-ABI exception/capacity/geometry hardening, driver
+  restore/logits/tiered invariants, SIMD gates, page-size portability,
+  orchestrator timeouts, explorer byte-stability, docs corrections.
+  Evidence: `factory/state.json`, `factory/evidence/`.
+
 ## Iteration 3 — Experiments + release (2026-12-12)
 - Workload-shift Exp H v1 (5×7): adaptive 4.131s vs SSD 3.738s (C1 FAIL vs
   lossless-compliant; diagnosed O(n²) controller rescan).
@@ -17,6 +26,6 @@
 
 ## Iteration 1 (Phase 0)
 - Project scaffold created in isolated workspace; upstream Torchless untouched.
-- Phase 0 audit docs: PROJECT_STATUS.md, TODO.md, DECISIONS.md, EXECUTION_LOG.md,
-  KNOWN_ISSUES.md, docs/HARDWARE.md, docs/REPO_AUDIT.md, docs/ARCHITECTURE.md.
+- Phase 0 audit docs: docs/PROJECT_STATUS.md, docs/docs/TODO.md, docs/DECISIONS.md, EXECUTION_LOG.md,
+  docs/KNOWN_ISSUES.md, docs/HARDWARE.md, docs/REPO_AUDIT.md, docs/ARCHITECTURE.md.
 - Backend decision: Torchless vendored + KV-accessor patch (DECISIONS D1).

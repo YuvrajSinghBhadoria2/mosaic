@@ -15,35 +15,46 @@ double ema_observe(double cur, uint64_t bytes, double seconds, bool& calibrated)
 }
 }
 
-void CostModel::observe_ssd_read(uint64_t bytes, double seconds) {
+static double effective_seconds(double seconds, double overhead_s) {
+    double eff = seconds - overhead_s;
+    double floor_s = seconds * 0.05;  // never let subtraction erase the signal
+    return eff > floor_s ? eff : floor_s;
+}
+
+void CostModel::observe_ssd_read(uint64_t bytes, double seconds, double overhead_s) {
     double pred = predict_ssd_read((size_t)bytes);
     if (pred > 0 && seconds > 0) last_rel_err_ssd_read = std::fabs(seconds - pred) / seconds;
     obs_ssd_read++;
-    ssd_read_s_per_byte = ema_observe(ssd_read_s_per_byte, bytes, seconds, calibrated_ssd_read);
+    ssd_read_s_per_byte = ema_observe(ssd_read_s_per_byte, bytes, effective_seconds(seconds, overhead_s), calibrated_ssd_read);
 }
-void CostModel::observe_ssd_write(uint64_t bytes, double seconds) {
-    ssd_write_s_per_byte = ema_observe(ssd_write_s_per_byte, bytes, seconds, calibrated_ssd_write);
+void CostModel::observe_ssd_write(uint64_t bytes, double seconds, double overhead_s) {
+    ssd_write_s_per_byte = ema_observe(ssd_write_s_per_byte, bytes, effective_seconds(seconds, overhead_s), calibrated_ssd_write);
 }
-void CostModel::observe_compress(uint64_t bytes, double seconds) {
-    compress_s_per_byte = ema_observe(compress_s_per_byte, bytes, seconds, calibrated_compress);
+void CostModel::observe_compress(uint64_t bytes, double seconds, double overhead_s) {
+    compress_s_per_byte = ema_observe(compress_s_per_byte, bytes, effective_seconds(seconds, overhead_s), calibrated_compress);
 }
-void CostModel::observe_decompress(uint64_t bytes, double seconds) {
+void CostModel::observe_decompress(uint64_t bytes, double seconds, double overhead_s) {
     obs_decompress++;
-    decompress_s_per_byte = ema_observe(decompress_s_per_byte, bytes, seconds, calibrated_decompress);
+    decompress_s_per_byte = ema_observe(decompress_s_per_byte, bytes, effective_seconds(seconds, overhead_s), calibrated_decompress);
 }
 void CostModel::observe_recompute(uint64_t tokens, double seconds) {
     double pred = predict_recompute(tokens);
     if (pred > 0 && seconds > 0) last_rel_err_recompute = std::fabs(seconds - pred) / seconds;
     obs_recompute++;
-    recompute_s_per_token = ema_observe(recompute_s_per_token, tokens, seconds, calibrated_recompute);
+    { double tk = (double)tokens;
+      double eff = effective_seconds(seconds, recompute_quad_s_per_tok2 * tk * tk);
+      recompute_s_per_token = ema_observe(recompute_s_per_token, tokens, eff, calibrated_recompute); }
 }
 
 void AdaptiveController::note_sequence_access(uint64_t, uint64_t) {
-    // Reuse prediction v1: block last-access ticks already encode recency;
-    // sequence-level EMA is a refinement point (documented in ARCHITECTURE).
+    // AUD-15: deprecated no-op (see header). Intentionally does nothing:
+    // block last-access ticks encode recency; no sequence-level EMA exists.
 }
 
 int AdaptiveController::enforce_budget() {
+    // AUD-16: sample OS pressure at decision time (logged via stats_json
+    // os_pressure_ratio; does not alter demotion choices).
+    last_os_pressure_ratio_ = PressureMonitor().pressure_ratio();
     // v2 (post-pilot fix): single-pass ranking. v1 rescanned + re-sorted all
     // candidates after EVERY demotion (O(n^2) with allocations), which
     // dominated place time in workload_shift v1 (see BENCHMARK_RESULTS.md).
@@ -66,17 +77,16 @@ int AdaptiveController::enforce_budget() {
             if (m.tier == Tier::SSD || m.tier == Tier::DROPPED) continue;
             if (now_tick_hint - m.last_access_tick < min_residency_ && metas.size() > 1) continue;
             size_t raw = 2 * (size_t)m.token_count * (size_t)mgr_.config().kv_dim * 4;
-            DecisionRecord rec;
-            rec.seq = m.id.seq; rec.layer = m.id.layer; rec.block_idx = m.id.block_idx;
-            rec.alt_ram_s = costs_.predict_ram_copy(raw);
-            rec.alt_ssd_s = costs_.predict_ssd_write(raw) + costs_.predict_ssd_read(raw);
-            rec.alt_decomp_s = costs_.predict_decompress(raw);
-            rec.alt_recompute_s = costs_.predict_recompute((uint64_t)(m.token_start + m.token_count));
+            // AUD-13: only alt_ssd/alt_recompute are consumed below; the
+            // DecisionRecord built here was discarded (the logged record is
+            // constructed fresh for the chosen candidate). Use plain locals.
+            const double alt_ssd_s = costs_.predict_ssd_write(raw) + costs_.predict_ssd_read(raw);
+            const double alt_recompute_s = costs_.predict_recompute((uint64_t)(m.token_start + m.token_count));
             // Candidate actions with predicted RESTORE cost (not demote cost):
             struct Opt { Tier to; Codec codec; std::string action; double restore; size_t freed; bool lossy; };
             std::vector<Opt> opts;
             // SSD with RAW payload (lossless, safe fallback):
-            opts.push_back({Tier::SSD, Codec::RAW, "ssd_raw", rec.alt_ssd_s, m.ram_bytes, false});
+            opts.push_back({Tier::SSD, Codec::RAW, "ssd_raw", alt_ssd_s, m.ram_bytes, false});
             // Compressed RAM (decompress to restore; stays in budget accounting at blob size)
             {
                 size_t enc = codec_encoded_size(Codec::ZLIB, 2 * (size_t)m.token_count, (size_t)mgr_.config().kv_dim);
@@ -97,7 +107,7 @@ int AdaptiveController::enforce_budget() {
             // Drop + recompute (valid only with tokens; cost amortized per prefix)
             if (mgr_.has_sequence_tokens(m.id.seq, m.token_start + m.token_count)) {
                 opts.push_back({Tier::DROPPED, Codec::RAW, "drop_recompute",
-                                rec.alt_recompute_s, m.ram_bytes, false});
+                                alt_recompute_s, m.ram_bytes, false});
             }
             for (auto& o : opts) {
                 if (o.freed == 0) continue;
@@ -105,9 +115,6 @@ int AdaptiveController::enforce_budget() {
                 // Slight preference for lossless when scores tie (safety):
                 if (!o.lossy) score *= 0.999;
                 cands.push_back({m, score, o.to, o.codec, o.action, o.restore, o.freed});
-                rec.pred_cost_s = std::min(rec.pred_cost_s == 0 ? 1e300 : rec.pred_cost_s, o.restore);
-                rec.action = o.action; rec.bytes_freed = o.freed;
-                rec.reason = "min restore-cost/byte under budget pressure";
             }
         }
         if (cands.empty()) { record_rank(); return demoted; } // cannot free more (all recent) — hard stop, no thrash

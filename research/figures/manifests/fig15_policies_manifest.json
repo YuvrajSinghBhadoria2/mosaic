@@ -1,0 +1,22 @@
+{
+  "figure": "fig15_policies",
+  "generated_utc": "2026-12-13T09:35:44Z",
+  "script": "fig15_policies.py",
+  "script_sha256": "f3e60fc2c080950958972e3fd990668a439d5d5dd45adc977b48a1e2bc910cea",
+  "sources": [
+    {
+      "path": "benchmarks/results/exp_policies_20261213_144703.json",
+      "sha256": "bf5aaa841a3aaecf1fa1ece9b9da30624b6ccae3e70d8cdd7bacd9c268c8b6ad",
+      "bytes": 1588
+    }
+  ],
+  "exports": {
+    "pdf": "research/figures/final/pdf/fig15_policies.pdf",
+    "svg": "research/figures/final/svg/fig15_policies.svg",
+    "png": "research/figures/final/png/fig15_policies.png"
+  },
+  "png_dpi": 600,
+  "stats_method": "offline replay on recorded interleaved trace (exp_policies); oracle = future-access bound, non-deployable",
+  "data_availability": "DATA AVAILABLE (exp_policies artifact)",
+  "n": "4 decision boundaries; 196 demotions/policy; schedule-derived trace (attention reads active seq KV)"
+}

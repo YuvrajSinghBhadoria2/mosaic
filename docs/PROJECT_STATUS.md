@@ -68,6 +68,18 @@ future portability backend.
 - [x] Known limitations disclosed (KNOWN_ISSUES.md incl. C7/C8 partial)
 - [x] Fresh checkout/build procedure verified (clean build_fresh 68/68, 2026-12-12)
 
+## Factory/audit addendum (2026-12-14)
+
+The "COMPLETE" phase verdict above is the 2026-12-12 snapshot. A later
+forensic audit (`research/MOSAIC_COMPLETE_ISSUE_REGISTER.md`, AUD-01..21)
+and the Software Factory (`factory/`) found additional defects. As of
+2026-12-14 all AUD-01..25 fixes are implemented and verified in isolated
+local worktrees (not yet integrated/pushed — merge requires authorization);
+fuzz harness added (GAP-04); baseline + crossover reproduced fresh
+(EXP-01/02); workload-shift fresh reproduction blocked on run window
+(EXP-03). Publication readiness remains NOT established (C7/C8 FAIL,
+Linux-full/ARM64 unvalidated). See `research/MOSAIC_FINAL_*.md`.
+
 ## Blockers
 
 - None technical at audit time. Note: Torchless `check_greedy.py` needs

@@ -126,7 +126,14 @@ void calibrate_memcpy(HwInfo& hw, size_t bytes, int iters) {
     if (bytes == 0) bytes = 64ull * 1024 * 1024;
     if (iters < 1) iters = 1;
     std::vector<char> a(bytes), b(bytes);
-    for (size_t i = 0; i < bytes; i += 4096) a[i] = (char)i;
+    // Touch each page so the source buffer is faulted in before timing memcpy.
+    // Use the runtime page size (not a hardcoded 4096) to match the actual OS
+    // page granularity (e.g. 16KB on Apple Silicon, 4KB on x86_64 Linux).
+    // Fallback to 4096 only if sysconf(_SC_PAGESIZE) fails; 4096 is the common
+    // minimum page size and keeps the prior safe behavior as a last resort.
+    long page = sysconf(_SC_PAGESIZE);
+    const size_t stride = (page > 0) ? static_cast<size_t>(page) : static_cast<size_t>(4096);
+    for (size_t i = 0; i < bytes; i += stride) a[i] = static_cast<char>(i);
     auto t0 = std::chrono::steady_clock::now();
     for (int i = 0; i < iters; i++) std::memcpy(b.data(), a.data(), bytes);
     auto t1 = std::chrono::steady_clock::now();

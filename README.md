@@ -2,12 +2,13 @@
 
 CPU-native LLM inference research: an online, cost-aware controller that
 dynamically chooses per KV-cache block among RAM retention, compression,
-NVMe SSD offload, and valid prefix recomputation under changing memory
-pressure and workloads. Target machine: 2017 Intel i7 MacBook (6C/12T,
+NVMe SSD offload, and valid prefix recomputation under changing accounted
+RAM-budget pressure and workloads (OS pressure is sampled and logged as
+`os_pressure_ratio`, but demotion is driven by the exact accounted budget). Target machine: 2017 Intel i7 MacBook (6C/12T,
 16 GB, AVX2, macOS) — no GPU.
 
 **Status: research prototype, iteratively verified.** See
-`PROJECT_STATUS.md` for phase/completion status, `BENCHMARK_RESULTS.md`
+`docs/PROJECT_STATUS.md` for phase/completion status, `docs/BENCHMARK_RESULTS.md`
 for measured results (raw data in `benchmarks/results/`), and
 `research/NOVELTY_HYPOTHESIS.md` for the honest novelty assessment
 (the broad retain/compress/offload/recompute combination is prior art;
@@ -32,7 +33,7 @@ cp build/libmosaic.dylib ./libmosaic.dylib
 python3 benchmarks/baseline_check.py --n 16
 ```
 
-## Key measured facts so far (details in BENCHMARK_RESULTS.md)
+## Key measured facts so far (details in docs/BENCHMARK_RESULTS.md)
 - Torchless smoke PASS; oracle↔native argmax 12/12 on SmolLM2-135M.
 - All placement policies token-exact on switch round-trip at pilot scale.
 - Prefix recompute restore ≫ SSD restore at measured scales (crossover
