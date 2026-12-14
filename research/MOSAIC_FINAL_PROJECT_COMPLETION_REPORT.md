@@ -126,7 +126,7 @@ MOSAIC has a real, tested factory control plane and real verified fixes for a su
 | 6 | Original experiments reproduced or limits documented | PARTIAL | EXP-01 baseline ✓, EXP-02 crossover ✓, EXP-04 fault injection ✓; EXP-03 full workload-shift BLOCKED (timeout), EXP-05 scaled running |
 | 7 | Correctness/reliability/performance tests pass | PARTIAL | macOS suites pass (207 + python regressions + sanitizers + fuzz); Linux-full/ARM64 not run |
 | 8 | External validation gaps explicit | DONE | GAP-02/03/05 BLOCKED with exact missing resources; CI evidence scoped honestly |
-| 9 | Docs match implementation | PARTIAL | DOC-01 synced 4 docs; root FINAL_RESEARCH_AUDIT.md in integrated tree still stale pre-remediation (AUDIT-01 annotation); main-workspace final reports corrected by appendices |
+| 9 | Docs match implementation | PARTIAL | DOC-01 synced 4 docs; root ../docs/FINAL_RESEARCH_AUDIT.md in integrated tree still stale pre-remediation (AUDIT-01 annotation); main-workspace final reports corrected by appendices |
 | 10 | Independent final audit confirms status | PARTIAL | Role-H subagent audits per-fix + INT-01 integration PASS; no external human audit; publication NOT established |
 
 Overall: NOT COMPLETE (criteria 1/3/4/6/7/9/10 partial per independent final audit 2026-12-14). Remaining local items: TSan-on-integrated, stale-doc annotation (AUDIT-01); external: GAP-02/03/05, EXP-03 window, integration authorization.

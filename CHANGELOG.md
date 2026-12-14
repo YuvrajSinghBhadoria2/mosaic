@@ -26,6 +26,6 @@
 
 ## Iteration 1 (Phase 0)
 - Project scaffold created in isolated workspace; upstream Torchless untouched.
-- Phase 0 audit docs: PROJECT_STATUS.md, TODO.md, DECISIONS.md, EXECUTION_LOG.md,
+- Phase 0 audit docs: PROJECT_STATUS.md, docs/TODO.md, DECISIONS.md, EXECUTION_LOG.md,
   KNOWN_ISSUES.md, docs/HARDWARE.md, docs/REPO_AUDIT.md, docs/ARCHITECTURE.md.
 - Backend decision: Torchless vendored + KV-accessor patch (DECISIONS D1).
