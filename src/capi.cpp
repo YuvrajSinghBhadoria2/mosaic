@@ -197,14 +197,8 @@ void mosaic_sync_costs(MosaicHandle* h) {
     try {
         if (!HOK(h)) return;
         auto st = h->mgr->stats();
-        double dec_p50 = 0, dec_p95 = 0, dec_mean = 0;
-        if (!st.decision_durations_s.empty()) {
-            auto durs = st.decision_durations_s;
-            std::sort(durs.begin(), durs.end());
-            dec_p50 = durs[durs.size() / 2];
-            dec_p95 = durs[std::min(durs.size() - 1, (size_t)(0.95 * (double)durs.size()))];
-            dec_mean = st.decision_compute_seconds / (double)std::max<size_t>(1, st.decision_calls);
-        }
+        // AUD-13: decision p50/p95/mean were computed here and discarded
+        // (mosaic_stats_json recomputes them for output). Removed dead work.
         if (st.ssd_bytes_read > h->last_ssd_read_bytes)
             h->costs.observe_ssd_read(st.ssd_bytes_read - h->last_ssd_read_bytes,
                                       st.ssd_read_seconds - h->last_ssd_read_s);
@@ -241,6 +235,7 @@ int mosaic_stats_json(MosaicHandle* h, char* buf, int cap) {
         uint64_t cnt_tier[4] = {0,0,0,0};
         for (auto& m : metas) {
             int t = (int)m.tier;
+            if (t < 0 || t >= 4) continue;  // AUD-13: guard tier index (latent OOB)
             by_tier[t] += (t == (int)mosaic::Tier::SSD) ? m.ssd_bytes : m.ram_bytes;
             cnt_tier[t]++;
         }
