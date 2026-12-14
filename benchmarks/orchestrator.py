@@ -19,7 +19,7 @@ for the exact historical commands — this orchestrator never re-runs them
 automatically because they would take hours and must stay opt-in per-cell).
 """
 from __future__ import annotations
-import argparse, datetime, hashlib, json, pathlib, platform, shutil, subprocess, sys, time
+import argparse, datetime, hashlib, json, os, pathlib, platform, shutil, signal, subprocess, sys, time
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 RESULTS = ROOT / "benchmarks" / "results"
@@ -82,7 +82,25 @@ def check_resources(names: list[str]) -> list[str]:
     return problems
 
 
-def run_one(name: str, extra_args: list[str], resume: bool) -> dict:
+def default_timeout_s(spec) -> int:
+    """AUD-10: per-experiment wall timeout (seconds).
+
+    Explicit env override wins; otherwise bound by 2x the registered
+    estimate with a 5-minute floor, so a hung experiment can never hang
+    the queue forever while legitimate long runs are not cut off.
+    """
+    env = os.environ.get("MOSAIC_ORCHESTRATOR_TIMEOUT_S")
+    if env:
+        try:
+            v = int(env)
+            if v > 0:
+                return v
+        except ValueError:
+            pass
+    return max(300, int(spec.get("est_min", 2)) * 120)
+
+
+def run_one(name: str, extra_args: list[str], resume: bool, timeout_s: int | None = None) -> dict:
     spec = REGISTRY[name]
     MANIFESTS.mkdir(parents=True, exist_ok=True)
     stamp = datetime.datetime.now().strftime("%Y%m%d_%H%M%S")
@@ -106,8 +124,23 @@ def run_one(name: str, extra_args: list[str], resume: bool) -> dict:
                 continue
     print(f"[run] {' '.join(rec['cmd'])}", flush=True)
     t_start = time.perf_counter()
-    proc = subprocess.run(rec["cmd"] + extra_args, cwd=ROOT)
+    timeout_s = int(timeout_s) if timeout_s else default_timeout_s(spec)
+    rec["timeout_s"] = timeout_s
+    timed_out = False
+    # AUD-10: bounded execution. Own process group so a timeout kills the
+    # whole tree (experiment + any children), not just the direct child.
+    proc = subprocess.Popen(rec["cmd"] + extra_args, cwd=ROOT, start_new_session=True)
+    try:
+        proc.wait(timeout=timeout_s)
+    except subprocess.TimeoutExpired:
+        timed_out = True
+        try:
+            os.killpg(proc.pid, signal.SIGKILL)
+        except (ProcessLookupError, PermissionError):
+            proc.kill()
+        proc.wait()
     rec["wall_s"] = time.perf_counter() - t_start
+    rec["timed_out"] = timed_out
     rec["exit_code"] = proc.returncode
     after = {p.name for p in RESULTS.glob("*")} if RESULTS.exists() else set()
     new = sorted(after - before)
@@ -121,7 +154,7 @@ def run_one(name: str, extra_args: list[str], resume: bool) -> dict:
             rec.setdefault("violations", []).append(f"MODIFIED/DELETED frozen artifact: {rel}")
     rec["new_outputs"] = [{"path": f"benchmarks/results/{n}", "sha256": sha256(RESULTS / n)}
                           for n in new if (RESULTS / n).is_file()]
-    rec["status"] = "completed" if proc.returncode == 0 and "violations" not in rec else "failed"
+    rec["status"] = "completed" if proc.returncode == 0 and not timed_out and "violations" not in rec else ("timeout" if timed_out else "failed")
     manifest.write_text(json.dumps(rec, indent=2))
     print(f"[done] {name}: exit={proc.returncode} wall={rec['wall_s']:.1f}s manifest={manifest.name}")
     return rec
@@ -195,6 +228,8 @@ def main(argv=None) -> int:
         p.add_argument("target", nargs="?", default=None)
         p.add_argument("--args", nargs="*", default=[])
         p.add_argument("--resume", action="store_true")
+        p.add_argument("--timeout", type=int, default=None,
+                       help="per-experiment wall timeout in seconds (default: env MOSAIC_ORCHESTRATOR_TIMEOUT_S or 2x estimate, AUD-10)")
     sub.add_parser("validate"); sub.add_parser("report")
     a = ap.parse_args(argv)
     if a.mode == "list":
@@ -219,7 +254,7 @@ def main(argv=None) -> int:
         probs = check_resources([a.target])
         if probs:
             print("refusing:", probs); return 1
-        rec = run_one(a.target, a.args, a.resume)
+        rec = run_one(a.target, a.args, a.resume, timeout_s=a.timeout)
         return 0 if rec["status"] == "completed" else 1
     if a.mode == "run-suite":
         names = SUITES.get(a.target, [])
@@ -230,7 +265,7 @@ def main(argv=None) -> int:
             print("refusing:", probs); return 1
         rc = 0
         for n in names:
-            rc |= 0 if run_one(n, [], a.resume)["status"] == "completed" else 1
+            rc |= 0 if run_one(n, [], a.resume, timeout_s=a.timeout)["status"] == "completed" else 1
         return rc
     return 0
 
