@@ -16,6 +16,22 @@ static double secs_since(Clock::time_point t0) {
     return std::chrono::duration<double>(Clock::now() - t0).count();
 }
 
+// Exact encoded payload size for fixed-size codecs (overflow-checked).
+// ZLIB is variable-size and returns false (decode-validation required).
+static bool expected_payload_bytes(Codec c, int64_t token_count, int64_t kv_dim, uint64_t& out) {
+    if (token_count <= 0 || kv_dim <= 0) return false;
+    __int128 tc = token_count, kd = kv_dim, v = 0;
+    switch (c) {
+        case Codec::RAW: v = (__int128)8 * tc * kd; break;
+        case Codec::FP16: v = (__int128)4 * tc * kd; break;
+        case Codec::INT8: v = (__int128)2 * tc * (kd + 4); break;
+        case Codec::ZLIB: return false;
+    }
+    if (v <= 0 || v > (__int128)UINT64_MAX) return false;
+    out = (uint64_t)v;
+    return true;
+}
+
 BlockManager::BlockManager(ManagerConfig cfg) : cfg_(std::move(cfg)) {
     if (!cfg_.ssd_dir.empty()) {
         std::error_code ec;
@@ -248,7 +264,7 @@ bool BlockManager::demote_to_ssd(const BlockId& id, Codec codec) {
     if (!encode_current_locked(b, codec, blob)) return false;
     std::string path;
     size_t old_ram = b.meta.ram_bytes, old_ssd = b.meta.ssd_bytes;
-    if (!ssd_write(id, blob.data(), blob.size(), path)) return false;
+    if (!ssd_write(id, codec, blob.data(), blob.size(), path)) return false;
     if (!b.ssd_path.empty() && b.ssd_path != path) ::unlink(b.ssd_path.c_str());
     b.ssd_path = path;
     b.blob.clear(); b.blob.shrink_to_fit();
@@ -433,7 +449,7 @@ void BlockManager::record_decision_compute(double seconds) {
 //   magic[8]="MOSAIC1\0", seq u64, layer i32, block_idx i32, token_start i32,
 //   token_count i32, kv_dim i32, codec i32, payload_bytes u64, crc32 u32, pad
 // Payload follows. crc32 covers payload only.
-bool BlockManager::ssd_write(const BlockId& id, const uint8_t* data, size_t bytes, std::string& path_out) {
+bool BlockManager::ssd_write(const BlockId& id, Codec codec, const uint8_t* data, size_t bytes, std::string& path_out) {
     if (cfg_.inject_ssd_write_fail) return false;
     char name[128];
     std::snprintf(name, sizeof(name), "/blk_%llu_%d_%d.bin",
@@ -449,7 +465,7 @@ bool BlockManager::ssd_write(const BlockId& id, const uint8_t* data, size_t byte
     h.token_start = (it != blocks_.end()) ? it->second.meta.token_start : 0;
     h.token_count = (it != blocks_.end()) ? it->second.meta.token_count : 0;
     h.kv_dim = cfg_.kv_dim;
-    h.codec = 0; // caller sets meta.codec after; payload codec recorded by caller path
+    h.codec = (int32_t)codec; // AUD-02: record the real payload codec (was hardcoded 0/RAW)
     h.payload_bytes = bytes;
     h.crc = crc32_of(data, bytes);
     auto t0 = Clock::now();
@@ -503,33 +519,119 @@ bool BlockManager::ssd_read(const std::string& path, std::vector<uint8_t>& out) 
         off += (size_t)r;
     }
     if (ok && std::memcmp(h.magic, "MOSAIC1", 8) != 0) ok = false;
+    // AUD-02: validate header fields (were ignored). Codec must be a known
+    // enum, kv_dim must match this manager, token range must be sane.
+    if (ok) {
+        if (h.codec < 0 || h.codec > 3) ok = false;
+        else if (h.kv_dim != (int32_t)cfg_.kv_dim) ok = false;
+        else if (h.token_count <= 0 || h.token_start < 0) ok = false;
+        else if (h.payload_bytes == 0) ok = false;
+        else if (h.layer < 0 || (cfg_.n_layers > 0 && h.layer >= cfg_.n_layers)) ok = false;
+        else if (h.block_idx < 0) ok = false;
+        else if (h.token_count > (1 << 20)) ok = false;
+        else if (h.codec != 1) {  // fixed-size codecs: exact payload size (ZLIB=1 is variable)
+            uint64_t exp = 0;
+            if (!expected_payload_bytes((Codec)h.codec, h.token_count, h.kv_dim, exp) || exp != h.payload_bytes) ok = false;
+        }
+    }
     if (ok) {
         struct stat st {};
-        if (::fstat(fd, &st) != 0) { ok = false; }
+        if (::fstat(fd, &st) != 0) ok = false;
         const uint64_t payload = h.payload_bytes;
-        const uint64_t max_payload = 64ull * 1024ull * 1024ull; // sane cap; block payloads are far smaller
+        const uint64_t max_payload = 64ull * 1024ull * 1024ull;
         const uint64_t file_size = (st.st_size > 0) ? (uint64_t)st.st_size : 0;
         if (ok) {
             if (payload > max_payload) ok = false;
-            else if (payload + (uint64_t)sizeof(h) < payload) ok = false; // overflow
-            else if (payload + (uint64_t)sizeof(h) > file_size) ok = false; // truncated/lying header
+            else if (payload + (uint64_t)sizeof(h) < payload) ok = false;
+            else if (payload + (uint64_t)sizeof(h) > file_size) ok = false;
         }
-        if (ok) {
-            out.resize((size_t)payload);
-            size_t poff = 0;
-            while (poff < (size_t)payload) {
-                ssize_t r = ::pread(fd, out.data() + poff, (size_t)payload - poff,
-                                    (off_t)(sizeof(h) + poff));
-                if (r <= 0) { ok = false; break; }
-                poff += (size_t)r;
-            }
-            if (ok && crc32_of(out.data(), out.size()) != h.crc) ok = false; // corruption
+        if (!ok) { ::close(fd); return false; }
+        out.resize((size_t)payload);
+        size_t poff = 0;
+        while (poff < (size_t)h.payload_bytes) {
+            ssize_t r = ::pread(fd, out.data() + poff, (size_t)h.payload_bytes - poff,
+                                (off_t)(sizeof(h) + poff));
+            if (r <= 0) { ok = false; break; }
+            poff += (size_t)r;
         }
+        if (ok && crc32_of(out.data(), out.size()) != h.crc) ok = false; // corruption
     }
     ::close(fd);
     stats_.ssd_read_seconds += secs_since(t0);
     if (ok) { stats_.ssd_reads++; stats_.ssd_bytes_read += out.size() + sizeof(h); }
     return ok;
+}
+
+bool BlockManager::ssd_peek_header(const std::string& path, BlockId& id_out, int& token_start,
+                                   int& token_count, Codec& codec_out, uint64_t& payload_bytes) {
+    int fd = ::open(path.c_str(), O_RDONLY);
+    if (fd < 0) return false;
+    struct Hdr { char magic[8]; uint64_t seq; int32_t layer, block_idx, token_start, token_count, kv_dim, codec; uint64_t payload_bytes; uint32_t crc; uint32_t pad; } h {};
+    size_t off = 0; bool ok = true;
+    uint8_t* hp = reinterpret_cast<uint8_t*>(&h);
+    while (off < sizeof(h)) {
+        ssize_t r = ::pread(fd, hp + off, sizeof(h) - off, (off_t)off);
+        if (r <= 0) { ok = false; break; }
+        off += (size_t)r;
+    }
+    ::close(fd);
+    if (!ok || std::memcmp(h.magic, "MOSAIC1", 8) != 0) return false;
+    if (h.codec < 0 || h.codec > 3 || h.kv_dim != (int32_t)cfg_.kv_dim || h.token_count <= 0 || h.token_start < 0) return false;
+    if (h.layer < 0 || (cfg_.n_layers > 0 && h.layer >= cfg_.n_layers) || h.block_idx < 0) return false;
+    if (h.token_count > (1 << 20)) return false;
+    id_out = BlockId{h.seq, h.layer, h.block_idx};
+    token_start = h.token_start; token_count = h.token_count;
+    codec_out = (Codec)h.codec; payload_bytes = h.payload_bytes;
+    return true;
+}
+
+size_t BlockManager::recover_ssd() {
+    if (cfg_.ssd_dir.empty()) return 0;
+    std::lock_guard<std::mutex> lk(mu_);
+    std::vector<std::string> files;
+    std::error_code ec;
+    for (const auto& e : fs::directory_iterator(cfg_.ssd_dir, ec)) {
+        const std::string name = e.path().filename().string();
+        if (name.rfind("blk_", 0) == 0 && name.size() > 4 &&
+            name.compare(name.size() - 4, 4, ".bin") == 0)
+            files.push_back(e.path().string());
+    }
+    size_t adopted = 0;
+    for (const auto& path : files) {
+        BlockId id{}; int ts = 0, tc = 0; Codec codec = Codec::RAW; uint64_t payload = 0;
+        if (!ssd_peek_header(path, id, ts, tc, codec, payload)) continue;  // invalid: leave orphan, never fabricate
+        if (blocks_.count(id)) continue;
+        // Filename must encode the same id as the header (canonical-name check).
+        {
+            const std::string name = fs::path(path).filename().string();
+            unsigned long long fseq = 0; int flayer = -1, fidx = -1; char extra = 0;
+            int nscan = std::sscanf(name.c_str(), "blk_%llu_%d_%d%c", &fseq, &flayer, &fidx, &extra);
+            if (nscan < 3 || (nscan == 4 && extra != '.')) continue;
+            if (fseq != (unsigned long long)id.seq || flayer != id.layer || fidx != id.block_idx) continue;
+        }
+        std::vector<uint8_t> blob;
+        if (!ssd_read(path, blob)) continue;  // CRC/size validation; skip corrupt
+        if (codec == Codec::ZLIB) {
+            // Decode-validate before adoption with a bounded output buffer:
+            // adopted tc must imply <=64MiB decoded, else later get_block
+            // allocation could be abused by a tampered header.
+            __int128 decoded = (__int128)2 * tc * cfg_.kv_dim * 4;
+            if (decoded <= 0 || decoded > (__int128)64 * 1024 * 1024) continue;
+            std::vector<float> tmp((size_t)(2 * (size_t)tc * (size_t)cfg_.kv_dim));
+            if (!codec_decode(codec, blob.data(), blob.size(), 2 * (size_t)tc,
+                              (size_t)cfg_.kv_dim, tmp.data())) continue;
+        }
+        Block b;
+        b.meta.id = id; b.meta.token_start = ts; b.meta.token_count = tc;
+        b.meta.tier = Tier::SSD; b.meta.codec = codec; b.meta.sealed = true;
+        b.meta.created_tick = ++tick_; b.meta.last_access_tick = tick_;
+        b.meta.ssd_bytes = blob.size();
+        b.ssd_path = path;
+        blocks_[id] = std::move(b);
+        ssd_used_ += blob.size();
+        adopted++;
+    }
+    return adopted;
 }
 
 } // namespace mosaic
