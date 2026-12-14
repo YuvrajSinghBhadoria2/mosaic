@@ -62,6 +62,16 @@ int main() {
         CHECK(!hw.cpu_brand.empty(), "hw.cpu_brand nonempty");
         calibrate_memcpy(hw, 8*1024*1024, 3);
         CHECK(hw.memcpy_gbps > 0.1, "hw.memcpy calibrated >0.1 GB/s");
+        // Regression (AUD-22): calibrate_memcpy must work with non-page-multiple
+        // buffer sizes and must not assume a 4096-byte page (stride uses
+        // sysconf(_SC_PAGESIZE); 16KB on Apple Silicon, 4KB on x86_64).
+        HwInfo hw2;
+        calibrate_memcpy(hw2, (256 * 1024) + 137, 3);
+        CHECK(hw2.memcpy_gbps > 0.1, "AUD-22 hw.memcpy non-page-multiple size calibrates");
+        // Also exercise a sub-4KB buffer to ensure small sizes are handled.
+        HwInfo hw3;
+        calibrate_memcpy(hw3, 100, 2);
+        CHECK(hw3.memcpy_gbps > 0.0, "AUD-22 hw.memcpy sub-page buffer calibrates");
         std::printf("  hw: %s\n", hwinfo_to_json(hw).c_str());
     }
     // --- Pressure ---
