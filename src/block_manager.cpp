@@ -149,17 +149,32 @@ bool BlockManager::materialize_locked(Block& b, float* k_out, float* v_out) {
     return ok;
 }
 
+bool BlockManager::get_block_cap(const BlockId& id, float* k_out, float* v_out, size_t capacity_floats_each) {
+    if (!k_out || !v_out) return false;
+    std::lock_guard<std::mutex> lk(mu_);
+    auto it = blocks_.find(id);
+    if (it == blocks_.end()) return false;
+    const size_t need = (size_t)it->second.meta.token_count * (size_t)cfg_.kv_dim;
+    if (capacity_floats_each < need) return false;  // checked under same lock as materialization (AUD-18 TOCTOU fix)
+    return get_block_locked(it->second, k_out, v_out);
+}
+
 bool BlockManager::get_block(const BlockId& id, float* k_out, float* v_out) {
     if (!k_out || !v_out) return false;
     std::lock_guard<std::mutex> lk(mu_);
     auto it = blocks_.find(id);
     if (it == blocks_.end()) return false;
-    if (it->second.meta.tier == Tier::DROPPED) {
+    return get_block_locked(it->second, k_out, v_out);
+}
+
+bool BlockManager::get_block_locked(Block& b, float* k_out, float* v_out) {
+    const BlockId id = b.meta.id;
+    if (b.meta.tier == Tier::DROPPED) {
         // Recompute this block's full prefix range through the callback.
         if (!recompute_fn_) return false;
         auto& toks = seq_tokens_[id.seq];
-        if ((int)toks.size() < it->second.meta.token_start + it->second.meta.token_count) return false;
-        int from = 0, to = it->second.meta.token_start + it->second.meta.token_count;
+        if ((int)toks.size() < b.meta.token_start + b.meta.token_count) return false;
+        int from = 0, to = b.meta.token_start + b.meta.token_count;
         std::vector<float> kb((size_t)cfg_.n_layers * (to - from) * cfg_.kv_dim);
         std::vector<float> vb(kb.size());
         auto t0 = Clock::now();
@@ -169,14 +184,14 @@ bool BlockManager::get_block(const BlockId& id, float* k_out, float* v_out) {
         stats_.recompute_ops++;
         stats_.recompute_tokens += (uint64_t)(to - from);
         if (!ok) return false;
-        size_t n = (size_t)it->second.meta.token_count * cfg_.kv_dim;
-        size_t off = (size_t)it->second.meta.token_start * cfg_.kv_dim;
+        size_t n = (size_t)b.meta.token_count * cfg_.kv_dim;
+        size_t off = (size_t)b.meta.token_start * cfg_.kv_dim;
         std::memcpy(k_out, kb.data() + (size_t)id.layer * (to - from) * cfg_.kv_dim + off, n * 4);
         std::memcpy(v_out, vb.data() + (size_t)id.layer * (to - from) * cfg_.kv_dim + off, n * 4);
-        it->second.meta.last_access_tick = ++tick_;
+        b.meta.last_access_tick = ++tick_;
         return true;
     }
-    return materialize_locked(it->second, k_out, v_out);
+    return materialize_locked(b, k_out, v_out);
 }
 
 bool BlockManager::encode_current_locked(Block& b, Codec codec, std::vector<uint8_t>& blob_out) {
