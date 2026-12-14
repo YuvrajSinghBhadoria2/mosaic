@@ -269,6 +269,12 @@ int main() {
         auto cst = mgr.stats();
         CHECK(cst.decision_calls >= 1 && cst.decision_compute_seconds > 0, "C4 decision compute recorded");
         CHECK(!cst.decision_durations_s.empty(), "C4 decision durations recorded for p95");
+        // AUD-15: deprecated hook is a harmless no-op (documented, no callers/ranking effect)
+        {
+            size_t decisions_before = ctrl.log().size();
+            ctrl.note_sequence_access(5, 12345);
+            CHECK(ctrl.log().size() == decisions_before, "AUD-15 note_sequence_access deprecated no-op");
+        }
     }
     // --- Concurrency hammer: distinct blocks from 4 threads ---
     {

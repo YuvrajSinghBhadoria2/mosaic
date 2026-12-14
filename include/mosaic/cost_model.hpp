@@ -64,7 +64,11 @@ public:
     int enforce_budget();
     const std::vector<DecisionRecord>& log() const { return log_; }
     std::string log_csv() const;
-    // Per-sequence reuse EMA (ticks between switch-ins), used for ranking.
+    // DEPRECATED (AUD-15): retained only for API compatibility. This hook is
+    // a deliberate no-op and is NOT used in ranking — per-block last-access
+    // ticks already encode recency for enforce_budget(). The former
+    // "per-sequence reuse EMA used for ranking" claim was inaccurate.
+    // New code must not call this expecting an effect.
     void note_sequence_access(uint64_t seq, uint64_t now_tick);
 
 private:
