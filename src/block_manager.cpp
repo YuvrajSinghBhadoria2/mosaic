@@ -321,7 +321,7 @@ bool BlockManager::promote_to_ram(const BlockId& id) {
         ok = true;
     }
     if (!ok) return false;
-    if (!b.ssd_path.empty()) { ::unlink(b.ssd_path.c_str()); ssd_used_ -= b.meta.ssd_bytes; }
+    if (!b.ssd_path.empty()) { ::unlink(b.ssd_path.c_str()); ssd_used_ = (ssd_used_ >= b.meta.ssd_bytes) ? ssd_used_ - b.meta.ssd_bytes : 0; }
     size_t old_ram = b.meta.ram_bytes;
     b.blob.clear(); b.blob.shrink_to_fit();
     b.ssd_path.clear();
