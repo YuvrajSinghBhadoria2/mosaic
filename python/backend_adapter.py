@@ -121,7 +121,7 @@ class TorchlessBackend(Backend):
             self._session.close(); self._session = None
 
 
-class LlamaCppBackend(Backend):
+class LlamaCppBackendStub(Backend):
     """V1.1 honest stub — SUPERSEDED in V2 by python/llamacpp_backend.py
     (real integration via research/llamacpp_kv_accessor.patch). Kept so
     v1.1 imports/references stay valid; import the V2 class for real use.
@@ -132,8 +132,8 @@ class LlamaCppBackend(Backend):
 
     def __init__(self, *a, **k):
         raise NotImplementedError(
-            "llama.cpp backend is not implemented/verified in MOSAIC v1.x; "
-            "use TorchlessBackend (see FINAL_BACKEND_COMPATIBILITY.md)")
+            "llama.cpp backend stub is not implemented/verified in MOSAIC v1.x; "
+            "use TorchlessBackend or python/llamacpp_backend.py LlamaCppBackend (V2)")
 
     # abstractmethod plumbing unreachable after __init__ raises; declared
     # so the class documents the same contract.
@@ -146,3 +146,7 @@ class LlamaCppBackend(Backend):
     def kv_dim(self) -> int: raise NotImplementedError  # pragma: no cover
     @property
     def n_layers(self) -> int: raise NotImplementedError  # pragma: no cover
+
+
+# Deprecated alias (AUD-04): name kept only for backward compat; prefer LlamaCppBackendStub.
+LlamaCppBackend = LlamaCppBackendStub
