@@ -5,6 +5,7 @@
 #include "mosaic/block_manager.hpp"
 #include "mosaic/cost_model.hpp"
 #include <cmath>
+#include <limits>
 #include <cstdio>
 #include <unistd.h>
 #include <atomic>
@@ -117,6 +118,27 @@ int main() {
             CHECK(codec_decode(Codec::INT8, blob.data(), blob.size(), rows, rowlen, out.data()), "int8 decode");
             double e = max_abs_err(data, out);
             CHECK(e > 0 && e < 0.05, "int8 err bounded nonzero <0.05");
+        }
+        // AUD-14: corrupt INT8 scales (NaN/Inf/negative) must be rejected
+        {
+            std::vector<uint8_t> blob;
+            CHECK(codec_encode(Codec::INT8, data.data(), rows, rowlen, blob), "aud14 int8 encode for tamper");
+            auto tamper_scale = [&](float bad) {
+                std::vector<uint8_t> b2 = blob;
+                std::memcpy(b2.data(), &bad, 4);  // first row scale
+                std::vector<float> out(data.size(), 0.0f);
+                return codec_decode(Codec::INT8, b2.data(), b2.size(), rows, rowlen, out.data());
+            };
+            const float nan_v = std::numeric_limits<float>::quiet_NaN();
+            const float inf_v = std::numeric_limits<float>::infinity();
+            CHECK(!tamper_scale(nan_v), "AUD-14 NaN scale rejected");
+            CHECK(!tamper_scale(inf_v), "AUD-14 Inf scale rejected");
+            CHECK(!tamper_scale(-1.0f), "AUD-14 negative scale rejected");
+            CHECK(!tamper_scale(0.0f), "AUD-14 zero scale rejected");
+            CHECK(!tamper_scale(1e31f), "AUD-14 huge scale rejected");
+            std::vector<float> out(data.size());
+            CHECK(codec_decode(Codec::INT8, blob.data(), blob.size(), rows, rowlen, out.data()),
+                  "AUD-14 valid scales still decode");
         }
         // Corrupt blob must not decode as valid zlib data silently:
         {
