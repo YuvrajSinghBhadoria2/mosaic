@@ -354,6 +354,26 @@ class Session:
         self.fwd.kcache_array(layer, self.cap, self.kv_dim)[ts:ts+tc] = 0.0
         self.fwd.vcache_array(layer, self.cap, self.kv_dim)[ts:ts+tc] = 0.0
 
+    def _refresh_demoted(self, seq):
+        """AUD-03: recompute the _demoted cache from manager metas for `seq`.
+
+        place_block maintains _demoted, but the switch path (place_dormant)
+        demotes blocks without updating it, so mixed switch->tiered use in
+        one Session left the cache stale and materialize_prefix could skip
+        restoring non-RAM blocks. Recomputing from _meta at decode_tiered
+        entry makes the cache a derived view, not trusted state.
+        """
+        tpb = self.tokens_per_block
+        n = max(self.seqs[seq]["len"], len(self.seqs[seq]["tokens"]))
+        nb = (n + tpb - 1) // tpb
+        for b in range(nb):
+            for l in range(self.n_layers):
+                m = self._meta(seq, l, b)
+                if m is not None and m["tier"] != TIER_RAM:
+                    self._demoted.add((l, b))
+                else:
+                    self._demoted.discard((l, b))
+
     def materialize_prefix(self, seq, upto):
         """Restore every completed block fully before `upto` from its tier into
         the ctx window. RAM-tier blocks are already valid in-window (skipped).
@@ -424,6 +444,7 @@ class Session:
         NOTE: static_recompute + tiered active decode replays the prefix on
         (nearly) every step after demotion — O(n^2); callers must bound gen_n.
         """
+        self._refresh_demoted(seq)  # AUD-03 defense-in-depth at tiered entry
         toks = self.seqs[seq]["tokens"]
         step_times = []
         token_times = []  # wall-clock (rel. t_start) at each token emission
