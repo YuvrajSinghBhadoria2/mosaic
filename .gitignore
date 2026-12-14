@@ -10,3 +10,33 @@ build/exp_ssd/
 # Downloaded dataset (re-fetched + hash-verified by benchmarks/exp_f_ppl.py)
 benchmarks/data/
 .opencode/
+
+# Editors / OS / local env (never commit)
+.vscode/
+.idea/
+*.swp
+*~
+.env
+.venv/
+venv/
+
+# Python tooling caches
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+*.egg-info/
+dist/
+
+# C++ build byproducts (any depth)
+*.o
+*.a
+compile_commands.json
+CMakeCache.txt
+cmake_install.cmake
+Testing/
+**/exp_ssd/
+
+# Root-level stray logs only (tracked experiment evidence under
+# benchmarks/results/ stays tracked; force-add intentionally if needed)
+/*.log
+/benchmarks/*.log
