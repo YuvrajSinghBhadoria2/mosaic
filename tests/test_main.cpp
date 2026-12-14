@@ -467,6 +467,9 @@ int main() {
         auto cst = mgr.stats();
         CHECK(cst.decision_calls >= 1 && cst.decision_compute_seconds > 0, "C4 decision compute recorded");
         CHECK(!cst.decision_durations_s.empty(), "C4 decision durations recorded for p95");
+        // AUD-16: controller samples OS pressure at decision time
+        double pr = ctrl.last_os_pressure_ratio();
+        CHECK(pr >= 0.0 && pr <= 1.0, "AUD-16 os_pressure_ratio sampled in [0,1] at enforce_budget");
     }
     // --- Concurrency hammer: distinct blocks from 4 threads ---
     {

@@ -1,5 +1,6 @@
 #pragma once
 #include "block_manager.hpp"
+#include "pressure.hpp"
 #include <string>
 #include <vector>
 
@@ -66,6 +67,10 @@ public:
     std::string log_csv() const;
     // Per-sequence reuse EMA (ticks between switch-ins), used for ranking.
     void note_sequence_access(uint64_t seq, uint64_t now_tick);
+    // AUD-16: OS pressure sampled at each enforce_budget() decision point
+    // (-1 until first sampled). Observation only: demotion is driven by the
+    // exact accounted RAM budget, never by this heuristic signal.
+    double last_os_pressure_ratio() const { return last_os_pressure_ratio_; }
 
 private:
     BlockManager& mgr_;
@@ -73,6 +78,7 @@ private:
     uint64_t min_residency_ = 4;
     bool allow_lossy_ = false;
     std::vector<DecisionRecord> log_;
+    double last_os_pressure_ratio_ = -1.0;
 };
 
 } // namespace mosaic

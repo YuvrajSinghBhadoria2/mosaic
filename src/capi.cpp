@@ -252,7 +252,7 @@ int mosaic_stats_json(MosaicHandle* h, char* buf, int cap) {
             "\"cost_decompress_s_per_byte\":%.3e,\"cost_recompute_s_per_token\":%.3e,"
             "\"calibrated_ssd_read\":%d,\"calibrated_recompute\":%d,\" decisions\":%llu,\"decisions\":%llu,"
             "\"ram_utilization\":%.6f,\"tier_ram_bytes\":%llu,\"tier_comp_bytes\":%llu,\"tier_ssd_bytes\":%llu,\"tier_drop_bytes\":%llu,"
-            "\"decision_compute_seconds\":%.6f,\"decision_calls\":%llu,\"decision_compute_max_s\":%.6f,\"decision_p50_s\":%.6f,\"decision_p95_s\":%.6f,\"decision_mean_s\":%.6f}",
+            "\"decision_compute_seconds\":%.6f,\"decision_calls\":%llu,\"decision_compute_max_s\":%.6f,\"decision_p50_s\":%.6f,\"decision_p95_s\":%.6f,\"decision_mean_s\":%.6f,\"os_pressure_ratio\":%.6f}",
             (unsigned long long)h->mgr->ram_used(), (unsigned long long)h->mgr->ram_budget(),
             (unsigned long long)h->mgr->ssd_used(), (unsigned long long)metas.size(),
             (unsigned long long)cnt_tier[0], (unsigned long long)cnt_tier[1],
@@ -270,7 +270,7 @@ int mosaic_stats_json(MosaicHandle* h, char* buf, int cap) {
             ram_util, (unsigned long long)by_tier[0], (unsigned long long)by_tier[1],
             (unsigned long long)by_tier[2], (unsigned long long)by_tier[3],
             st.decision_compute_seconds, (unsigned long long)st.decision_calls,
-            st.decision_compute_max_s, dec_p50, dec_p95, dec_mean);
+            st.decision_compute_max_s, dec_p50, dec_p95, dec_mean, h->ctrl->last_os_pressure_ratio());
         int n = (int)std::min<size_t>(std::strlen(tmp), (size_t)cap - 1);
         std::memcpy(buf, tmp, n); buf[n] = '\0';
         return n;

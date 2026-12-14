@@ -44,6 +44,9 @@ void AdaptiveController::note_sequence_access(uint64_t, uint64_t) {
 }
 
 int AdaptiveController::enforce_budget() {
+    // AUD-16: sample OS pressure at decision time (logged via stats_json
+    // os_pressure_ratio; does not alter demotion choices).
+    last_os_pressure_ratio_ = PressureMonitor().pressure_ratio();
     // v2 (post-pilot fix): single-pass ranking. v1 rescanned + re-sorted all
     // candidates after EVERY demotion (O(n^2) with allocations), which
     // dominated place time in workload_shift v1 (see BENCHMARK_RESULTS.md).
