@@ -169,6 +169,41 @@ int main() {
         CHECK(mgr.block_count() == 0 && mgr.ssd_used() == 0, "erase_sequence cleans SSD accounting");
         CHECK(!fs::exists(path), "erase_sequence removes SSD file");
     }
+    // --- AUD-01: corrupt header payload_bytes must fail cleanly (no OOM/crash) ---
+    {
+        BlockManager mgr(test_cfg(base + "/ssd_aud01"));
+        int tok = 16, kd = 192;
+        auto K = randvec((size_t)tok*kd, 2.0f, 33), V = randvec((size_t)tok*kd, 2.0f, 44);
+        BlockId id{21, 1, 0};
+        CHECK(mgr.put_block(id, 0, K.data(), V.data(), tok), "aud01 put");
+        CHECK(mgr.demote_to_ssd(id, Codec::RAW), "aud01 demote to SSD");
+        std::string path = base + "/ssd_aud01/blk_21_1_0.bin";
+        // overwrite payload_bytes (u64 at offset 40) with absurd value
+        {
+            FILE* f = std::fopen(path.c_str(), "r+b");
+            CHECK(f != nullptr, "aud01 open file for corruption");
+            if (f) {
+                uint64_t huge = (uint64_t)1 << 40; // 1 TiB
+                std::fseek(f, 40, SEEK_SET);
+                std::fwrite(&huge, sizeof(huge), 1, f);
+                std::fclose(f);
+            }
+        }
+        std::vector<float> ko((size_t)tok*kd), vo((size_t)tok*kd);
+        CHECK(!mgr.get_block(id, ko.data(), vo.data()), "AUD-01 huge payload_bytes rejected cleanly");
+        // also reject truncated/lying header (payload larger than file)
+        {
+            FILE* f = std::fopen(path.c_str(), "r+b");
+            if (f) {
+                uint64_t lying = 1024 * 1024; // 1MB but file is tiny
+                std::fseek(f, 40, SEEK_SET);
+                std::fwrite(&lying, sizeof(lying), 1, f);
+                std::fclose(f);
+            }
+        }
+        CHECK(!mgr.get_block(id, ko.data(), vo.data()), "AUD-01 truncated payload_bytes rejected cleanly");
+        mgr.erase_sequence(21);
+    }
     // --- SSD write-failure injection: block stays put, error reported ---
     {
         auto cfg = test_cfg(base + "/ssdfail");

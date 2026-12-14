@@ -504,15 +504,27 @@ bool BlockManager::ssd_read(const std::string& path, std::vector<uint8_t>& out) 
     }
     if (ok && std::memcmp(h.magic, "MOSAIC1", 8) != 0) ok = false;
     if (ok) {
-        out.resize((size_t)h.payload_bytes);
-        size_t poff = 0;
-        while (poff < (size_t)h.payload_bytes) {
-            ssize_t r = ::pread(fd, out.data() + poff, (size_t)h.payload_bytes - poff,
-                                (off_t)(sizeof(h) + poff));
-            if (r <= 0) { ok = false; break; }
-            poff += (size_t)r;
+        struct stat st {};
+        if (::fstat(fd, &st) != 0) { ok = false; }
+        const uint64_t payload = h.payload_bytes;
+        const uint64_t max_payload = 64ull * 1024ull * 1024ull; // sane cap; block payloads are far smaller
+        const uint64_t file_size = (st.st_size > 0) ? (uint64_t)st.st_size : 0;
+        if (ok) {
+            if (payload > max_payload) ok = false;
+            else if (payload + (uint64_t)sizeof(h) < payload) ok = false; // overflow
+            else if (payload + (uint64_t)sizeof(h) > file_size) ok = false; // truncated/lying header
         }
-        if (ok && crc32_of(out.data(), out.size()) != h.crc) ok = false; // corruption
+        if (ok) {
+            out.resize((size_t)payload);
+            size_t poff = 0;
+            while (poff < (size_t)payload) {
+                ssize_t r = ::pread(fd, out.data() + poff, (size_t)payload - poff,
+                                    (off_t)(sizeof(h) + poff));
+                if (r <= 0) { ok = false; break; }
+                poff += (size_t)r;
+            }
+            if (ok && crc32_of(out.data(), out.size()) != h.crc) ok = false; // corruption
+        }
     }
     ::close(fd);
     stats_.ssd_read_seconds += secs_since(t0);
