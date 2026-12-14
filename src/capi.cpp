@@ -15,6 +15,7 @@ struct MosaicHandle {
     std::mutex mu;
     // last synced tier-stat snapshots for delta calibration
     uint64_t last_ssd_read_bytes = 0, last_ssd_write_bytes = 0;
+    uint64_t last_ssd_read_ops = 0;
     double last_ssd_read_s = 0, last_ssd_write_s = 0;
     uint64_t last_decomp_ops = 0;
     double last_decomp_s = 0;
@@ -225,7 +226,8 @@ void mosaic_sync_costs(MosaicHandle* h) {
         // (mosaic_stats_json recomputes them for output). Removed dead work.
         if (st.ssd_bytes_read > h->last_ssd_read_bytes)
             h->costs.observe_ssd_read(st.ssd_bytes_read - h->last_ssd_read_bytes,
-                                      st.ssd_read_seconds - h->last_ssd_read_s);
+                                      st.ssd_read_seconds - h->last_ssd_read_s,
+                                      (double)(st.ssd_reads - h->last_ssd_read_ops) * h->costs.ssd_read_overhead_s);
         if (st.ssd_bytes_written > h->last_ssd_write_bytes)
             h->costs.observe_ssd_write(st.ssd_bytes_written - h->last_ssd_write_bytes,
                                        st.ssd_write_seconds - h->last_ssd_write_s);
@@ -235,13 +237,17 @@ void mosaic_sync_costs(MosaicHandle* h) {
         // RES-01: feed compress/decompress EMA rates from measured deltas
         // (previously never observed: decompress rate stayed at prior 5e-9
         // forever, biasing controller choices against compressed tiers).
-        if (st.decompress_bytes > h->last_decomp_bytes)
+        if (st.decompress_bytes > h->last_decomp_bytes) {
+            double ops = (double)(st.decompress_ops - h->last_decomp_ops);
             h->costs.observe_decompress(st.decompress_bytes - h->last_decomp_bytes,
-                                        st.decompress_ram_seconds - h->last_decomp_ram_s);
+                                        st.decompress_ram_seconds - h->last_decomp_ram_s,
+                                        ops * h->costs.decompress_overhead_s);
+        }
         if (st.compress_bytes > h->last_comp_bytes)
             h->costs.observe_compress(st.compress_bytes - h->last_comp_bytes,
                                       st.compress_seconds - h->last_comp_s);
         h->last_ssd_read_bytes = st.ssd_bytes_read; h->last_ssd_read_s = st.ssd_read_seconds;
+        h->last_ssd_read_ops = st.ssd_reads;
         h->last_ssd_write_bytes = st.ssd_bytes_written; h->last_ssd_write_s = st.ssd_write_seconds;
         h->last_recomp_tokens = st.recompute_tokens; h->last_recomp_s = st.recompute_seconds;
         h->last_decomp_ops = st.decompress_ops; h->last_decomp_s = st.decompress_seconds;

@@ -25,10 +25,13 @@ struct CostModel {
     double last_rel_err_ssd_read = 0, last_rel_err_recompute = 0;
     uint64_t obs_ssd_read = 0, obs_decompress = 0, obs_recompute = 0;
 
-    void observe_ssd_read(uint64_t bytes, double seconds);
-    void observe_ssd_write(uint64_t bytes, double seconds);
-    void observe_compress(uint64_t bytes, double seconds);
-    void observe_decompress(uint64_t bytes, double seconds);
+    // overhead_s: expected fixed per-call overhead already included in
+    // `seconds` (subtracted before EMA so predict's overhead term is not
+    // double-counted; RES-01 follow-up from independent review).
+    void observe_ssd_read(uint64_t bytes, double seconds, double overhead_s = 0.0);
+    void observe_ssd_write(uint64_t bytes, double seconds, double overhead_s = 0.0);
+    void observe_compress(uint64_t bytes, double seconds, double overhead_s = 0.0);
+    void observe_decompress(uint64_t bytes, double seconds, double overhead_s = 0.0);
     void observe_recompute(uint64_t tokens, double seconds);
 
     // RES-01 per-call overhead terms, calibrated on Exp J v4 fresh grid

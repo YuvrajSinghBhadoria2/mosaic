@@ -15,27 +15,35 @@ double ema_observe(double cur, uint64_t bytes, double seconds, bool& calibrated)
 }
 }
 
-void CostModel::observe_ssd_read(uint64_t bytes, double seconds) {
+static double effective_seconds(double seconds, double overhead_s) {
+    double eff = seconds - overhead_s;
+    double floor_s = seconds * 0.05;  // never let subtraction erase the signal
+    return eff > floor_s ? eff : floor_s;
+}
+
+void CostModel::observe_ssd_read(uint64_t bytes, double seconds, double overhead_s) {
     double pred = predict_ssd_read((size_t)bytes);
     if (pred > 0 && seconds > 0) last_rel_err_ssd_read = std::fabs(seconds - pred) / seconds;
     obs_ssd_read++;
-    ssd_read_s_per_byte = ema_observe(ssd_read_s_per_byte, bytes, seconds, calibrated_ssd_read);
+    ssd_read_s_per_byte = ema_observe(ssd_read_s_per_byte, bytes, effective_seconds(seconds, overhead_s), calibrated_ssd_read);
 }
-void CostModel::observe_ssd_write(uint64_t bytes, double seconds) {
-    ssd_write_s_per_byte = ema_observe(ssd_write_s_per_byte, bytes, seconds, calibrated_ssd_write);
+void CostModel::observe_ssd_write(uint64_t bytes, double seconds, double overhead_s) {
+    ssd_write_s_per_byte = ema_observe(ssd_write_s_per_byte, bytes, effective_seconds(seconds, overhead_s), calibrated_ssd_write);
 }
-void CostModel::observe_compress(uint64_t bytes, double seconds) {
-    compress_s_per_byte = ema_observe(compress_s_per_byte, bytes, seconds, calibrated_compress);
+void CostModel::observe_compress(uint64_t bytes, double seconds, double overhead_s) {
+    compress_s_per_byte = ema_observe(compress_s_per_byte, bytes, effective_seconds(seconds, overhead_s), calibrated_compress);
 }
-void CostModel::observe_decompress(uint64_t bytes, double seconds) {
+void CostModel::observe_decompress(uint64_t bytes, double seconds, double overhead_s) {
     obs_decompress++;
-    decompress_s_per_byte = ema_observe(decompress_s_per_byte, bytes, seconds, calibrated_decompress);
+    decompress_s_per_byte = ema_observe(decompress_s_per_byte, bytes, effective_seconds(seconds, overhead_s), calibrated_decompress);
 }
 void CostModel::observe_recompute(uint64_t tokens, double seconds) {
     double pred = predict_recompute(tokens);
     if (pred > 0 && seconds > 0) last_rel_err_recompute = std::fabs(seconds - pred) / seconds;
     obs_recompute++;
-    recompute_s_per_token = ema_observe(recompute_s_per_token, tokens, seconds, calibrated_recompute);
+    { double tk = (double)tokens;
+      double eff = effective_seconds(seconds, recompute_quad_s_per_tok2 * tk * tk);
+      recompute_s_per_token = ema_observe(recompute_s_per_token, tokens, eff, calibrated_recompute); }
 }
 
 void AdaptiveController::note_sequence_access(uint64_t, uint64_t) {
