@@ -69,7 +69,9 @@ void BlockManager::charge_locked(Block& b) {
     b.meta.ssd_bytes = 0;
     if (b.meta.tier == Tier::RAM) b.meta.ram_bytes = raw;
     else if (b.meta.tier == Tier::COMPRESSED_RAM) b.meta.ram_bytes = b.blob.size();
-    else if (b.meta.tier == Tier::SSD) b.meta.ssd_bytes = b.meta.ssd_bytes; // set at write
+    // Tier::SSD charges 0 here by design: ssd_bytes is set explicitly by
+    // demote_to_ssd at write time (AUD-07: was a dead self-assign after the
+    // zeroing above, which also misleadingly suggested preservation).
 }
 
 bool BlockManager::has_block(const BlockId& id) const {
