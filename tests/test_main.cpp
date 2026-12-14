@@ -75,6 +75,22 @@ int main() {
         CHECK(hw3.memcpy_gbps > 0.0, "AUD-22 hw.memcpy sub-page buffer calibrates");
         std::printf("  hw: %s\n", hwinfo_to_json(hw).c_str());
     }
+    // --- AUD-17: SIMD gate predicate (unit-testable without non-AVX2 hw) ---
+    {
+        HwInfo hw;
+        hw.has_avx2 = true; hw.has_f16c = true; hw.has_fma = true;
+        CHECK(hw.accel_kernel_ok(), "AUD-17 accel ok when AVX2+F16C+FMA present");
+        hw.has_avx2 = false;
+        CHECK(!hw.accel_kernel_ok(), "AUD-17 accel refused without AVX2");
+        hw.has_avx2 = true; hw.has_f16c = false;
+        CHECK(!hw.accel_kernel_ok(), "AUD-17 accel refused without F16C");
+        hw.has_f16c = true; hw.has_fma = false;
+        CHECK(!hw.accel_kernel_ok(), "AUD-17 accel refused without FMA");
+        // real detection must be self-consistent on this host
+        auto real = detect_hardware();
+        CHECK(real.accel_kernel_ok() == (real.has_avx2 && real.has_f16c && real.has_fma),
+              "AUD-17 detect_hardware gate self-consistent");
+    }
     // --- Pressure ---
     {
         PressureMonitor pm;

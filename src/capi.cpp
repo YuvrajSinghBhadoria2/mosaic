@@ -1,6 +1,7 @@
 #include "mosaic/capi.h"
 #include "mosaic/block_manager.hpp"
 #include "mosaic/cost_model.hpp"
+#include "mosaic/hwinfo.hpp"
 #include <algorithm>
 #include <cstdio>
 #include <cstring>
@@ -24,6 +25,10 @@ struct MosaicHandle {
 #define HOK(h) ((h) && (h)->mgr)
 
 extern "C" {
+
+int mosaic_accel_kernel_ok(void) {
+    try { return mosaic::detect_hardware().accel_kernel_ok() ? 1 : 0; } catch (...) { return 0; }
+}
 
 MosaicHandle* mosaic_create(unsigned long long ram_budget_bytes, const char* ssd_dir,
                             int kv_dim, int n_layers, int tokens_per_block,

@@ -17,6 +17,9 @@ typedef int (*MosaicRecomputeFn)(void* user, unsigned long long seq,
 MosaicHandle* mosaic_create(unsigned long long ram_budget_bytes, const char* ssd_dir,
                             int kv_dim, int n_layers, int tokens_per_block,
                             int ssd_fsync, int ssd_nocache);
+// AUD-17: 1 if CPU has AVX2+F16C+FMA required by the Torchless kernel, else 0.
+// Unverified/unknown features count as 0 (do-not-run-accelerated-path).
+int mosaic_accel_kernel_ok(void);
 void mosaic_destroy(MosaicHandle* h);
 void mosaic_set_ram_budget(MosaicHandle* h, unsigned long long bytes);
 void mosaic_set_allow_lossy(MosaicHandle* h, int allow);
