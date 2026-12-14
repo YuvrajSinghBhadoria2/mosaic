@@ -18,6 +18,10 @@ struct MosaicHandle {
     double last_ssd_read_s = 0, last_ssd_write_s = 0;
     uint64_t last_decomp_ops = 0;
     double last_decomp_s = 0;
+    uint64_t last_decomp_bytes = 0;
+    double last_decomp_ram_s = 0;
+    uint64_t last_comp_bytes = 0;
+    double last_comp_s = 0;
     uint64_t last_recomp_tokens = 0;
     double last_recomp_s = 0;
 };
@@ -228,12 +232,21 @@ void mosaic_sync_costs(MosaicHandle* h) {
         if (st.recompute_tokens > h->last_recomp_tokens)
             h->costs.observe_recompute(st.recompute_tokens - h->last_recomp_tokens,
                                        st.recompute_seconds - h->last_recomp_s);
-        // decompress bytes ≈ ops * avg block bytes — approximate via ops delta with
-        // payload estimate left to driver observations; sync only recompute/ssd here.
+        // RES-01: feed compress/decompress EMA rates from measured deltas
+        // (previously never observed: decompress rate stayed at prior 5e-9
+        // forever, biasing controller choices against compressed tiers).
+        if (st.decompress_bytes > h->last_decomp_bytes)
+            h->costs.observe_decompress(st.decompress_bytes - h->last_decomp_bytes,
+                                        st.decompress_ram_seconds - h->last_decomp_ram_s);
+        if (st.compress_bytes > h->last_comp_bytes)
+            h->costs.observe_compress(st.compress_bytes - h->last_comp_bytes,
+                                      st.compress_seconds - h->last_comp_s);
         h->last_ssd_read_bytes = st.ssd_bytes_read; h->last_ssd_read_s = st.ssd_read_seconds;
         h->last_ssd_write_bytes = st.ssd_bytes_written; h->last_ssd_write_s = st.ssd_write_seconds;
         h->last_recomp_tokens = st.recompute_tokens; h->last_recomp_s = st.recompute_seconds;
-        (void)h->last_decomp_ops; (void)h->last_decomp_s;
+        h->last_decomp_ops = st.decompress_ops; h->last_decomp_s = st.decompress_seconds;
+        h->last_decomp_bytes = st.decompress_bytes; h->last_decomp_ram_s = st.decompress_ram_seconds;
+        h->last_comp_bytes = st.compress_bytes; h->last_comp_s = st.compress_seconds;
     } catch (...) {}
 }
 
@@ -270,7 +283,7 @@ int mosaic_stats_json(MosaicHandle* h, char* buf, int cap) {
             "\"recompute_ops\":%llu,\"recompute_tokens\":%llu,\"recompute_seconds\":%.6f,"
             "\"cost_ssd_read_s_per_byte\":%.3e,\"cost_ssd_write_s_per_byte\":%.3e,"
             "\"cost_decompress_s_per_byte\":%.3e,\"cost_recompute_s_per_token\":%.3e,"
-            "\"calibrated_ssd_read\":%d,\"calibrated_recompute\":%d,\" decisions\":%llu,\"decisions\":%llu,"
+            "\"calibrated_ssd_read\":%d,\"calibrated_recompute\":%d,\"calibrated_compress\":%d,\"calibrated_decompress\":%d,\" decisions\":%llu,\"decisions\":%llu,"
             "\"ram_utilization\":%.6f,\"tier_ram_bytes\":%llu,\"tier_comp_bytes\":%llu,\"tier_ssd_bytes\":%llu,\"tier_drop_bytes\":%llu,"
             "\"decision_compute_seconds\":%.6f,\"decision_calls\":%llu,\"decision_compute_max_s\":%.6f,\"decision_p50_s\":%.6f,\"decision_p95_s\":%.6f,\"decision_mean_s\":%.6f,\"os_pressure_ratio\":%.6f}",
             (unsigned long long)h->mgr->ram_used(), (unsigned long long)h->mgr->ram_budget(),
@@ -286,6 +299,7 @@ int mosaic_stats_json(MosaicHandle* h, char* buf, int cap) {
             h->costs.ssd_read_s_per_byte, h->costs.ssd_write_s_per_byte,
             h->costs.decompress_s_per_byte, h->costs.recompute_s_per_token,
             h->costs.calibrated_ssd_read ? 1 : 0, h->costs.calibrated_recompute ? 1 : 0,
+        h->costs.calibrated_compress ? 1 : 0, h->costs.calibrated_decompress ? 1 : 0,
             (unsigned long long)h->ctrl->log().size(), (unsigned long long)h->ctrl->log().size(),
             ram_util, (unsigned long long)by_tier[0], (unsigned long long)by_tier[1],
             (unsigned long long)by_tier[2], (unsigned long long)by_tier[3],

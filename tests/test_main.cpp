@@ -424,6 +424,11 @@ int main() {
                            "fp16 halves+ RAM charge");
         std::vector<float> ko((size_t)tok*kd), vo((size_t)tok*kd);
         CHECK(mgr.get_block(id, ko.data(), vo.data()), "get fp16 block");
+        {   // RES-01: byte counters feed cost-model sync
+            auto stx = mgr.stats();
+            CHECK(stx.compress_bytes == 2ull*tok*kd*4, "RES-01 compress_bytes counted on demote encode");
+            CHECK(stx.decompress_bytes == 2ull*tok*kd*4, "RES-01 decompress_bytes counted on compressed get");
+        }
         CHECK(max_abs_err(K, ko) < 0.01 && max_abs_err(V, vo) < 0.01, "fp16 restored within tolerance");
         CHECK(mgr.promote_to_ram(id), "promote fp16→RAM");
         CHECK(mgr.demote_drop(id), "drop for recompute (tokens retained)");

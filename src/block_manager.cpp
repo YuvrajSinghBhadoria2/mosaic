@@ -141,9 +141,10 @@ bool BlockManager::materialize_locked(Block& b, float* k_out, float* v_out) {
             std::memcpy(k_out, tmp.data(), n * 4);
             std::memcpy(v_out, tmp.data() + n, n * 4);
             ok = true;
+            stats_.decompress_bytes += 2 * (uint64_t)n * 4;  // RES-01
         }
         stats_.decompress_ops++;
-        stats_.decompress_seconds += secs_since(t0);
+        { double ds = secs_since(t0); stats_.decompress_seconds += ds; stats_.decompress_ram_seconds += ds; }
     } else if (b.meta.tier == Tier::SSD) {
         std::vector<uint8_t> blob;
         if (ssd_read(b.ssd_path, blob)) {
@@ -221,6 +222,7 @@ bool BlockManager::encode_current_locked(Block& b, Codec codec, std::vector<uint
                         reinterpret_cast<const uint8_t*>(b.ram.data()) + b.ram.size() * 4);
         stats_.compress_seconds += secs_since(t0);
         stats_.compress_ops++;
+        stats_.compress_bytes += (uint64_t)b.ram.size() * 4;  // RES-01
         return true;
     }
     std::vector<float> cur;
@@ -243,6 +245,7 @@ bool BlockManager::encode_current_locked(Block& b, Codec codec, std::vector<uint
     bool ok = codec_encode(codec, src, rows, (size_t)cfg_.kv_dim, blob_out);
     stats_.compress_seconds += secs_since(t0);
     stats_.compress_ops++;
+    if (ok) stats_.compress_bytes += (uint64_t)rows * (uint64_t)cfg_.kv_dim * 4;  // RES-01
     return ok;
 }
 

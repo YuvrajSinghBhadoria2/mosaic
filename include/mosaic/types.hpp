@@ -89,6 +89,12 @@ struct TierStats {
     uint64_t decompress_ops = 0;
     double compress_seconds = 0.0;
     double decompress_seconds = 0.0;
+    // RES-01: byte counters so sync_costs can feed compress/decompress EMA
+    // rates from measured deltas (previously decompress_bytes did not exist
+    // and the controller's decompress rate stayed at its prior forever).
+    uint64_t compress_bytes = 0;
+    uint64_t decompress_bytes = 0;          // COMPRESSED_RAM-branch decodes only
+    double decompress_ram_seconds = 0.0;    // paired seconds for decompress_bytes
     uint64_t recompute_ops = 0;
     uint64_t recompute_tokens = 0;
     double recompute_seconds = 0.0;
