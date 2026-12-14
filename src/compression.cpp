@@ -150,6 +150,11 @@ bool codec_decode(Codec c, const uint8_t* blob, size_t blob_bytes,
             for (size_t r = 0; r < n_rows; r++) {
                 float scale;
                 std::memcpy(&scale, p, 4); p += 4;
+                // AUD-14: validate per-row scale before trusting it. Encoder
+                // scales are amax/127 (or 1.0 for all-zero rows), hence finite
+                // and positive; NaN/Inf/negative/huge scales mean corruption
+                // (e.g. in-memory COMPRESSED_RAM blob, not CRC-protected).
+                if (!std::isfinite(scale) || scale <= 0.0f || scale > 1e30f) return false;
                 float* row = out + r * row_len;
                 for (size_t j = 0; j < row_len; j++) row[j] = (float)(int8_t)*p++ * scale;
             }
