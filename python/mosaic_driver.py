@@ -45,6 +45,11 @@ if not _libpath.exists():
 _lib = ctypes.CDLL(str(_libpath))
 _F32P = ctypes.POINTER(ctypes.c_float)
 _CP = ctypes.c_void_p
+try:
+    _lib.mosaic_accel_kernel_ok.restype = ctypes.c_int
+    _lib.mosaic_accel_kernel_ok.argtypes = []
+except AttributeError:
+    pass  # older libmosaic: gate falls back to unverified -> refuse accel path
 _lib.mosaic_create.restype = _CP
 _lib.mosaic_create.argtypes = [ctypes.c_ulonglong, ctypes.c_char_p, ctypes.c_int,
                                ctypes.c_int, ctypes.c_int, ctypes.c_int, ctypes.c_int]
@@ -99,6 +104,33 @@ class MosaicError(RuntimeError):
     pass
 
 
+def accel_kernel_ok() -> bool:
+    """AUD-17 gate: True only if AVX2+F16C+FMA verified via libmosaic.
+
+    Unknown/unverified counts as False (header contract in hwinfo.hpp):
+    the Torchless kernel is built -mavx2 -mf16c -mfma, so running it
+    without these features risks SIGILL instead of a clean error.
+    """
+    fn = getattr(_lib, "mosaic_accel_kernel_ok", None)
+    if fn is None:
+        return False
+    try:
+        return int(fn()) == 1
+    except Exception:
+        return False
+
+
+def require_accel_kernel(ok=None) -> None:
+    """Raise a clean MosaicError (never SIGILL) if SIMD requirements unmet."""
+    if ok is None:
+        ok = accel_kernel_ok()
+    if not ok:
+        raise MosaicError(
+            "Torchless kernel requires AVX2+F16C+FMA CPU features "
+            "(verified via mosaic_accel_kernel_ok); refusing to start "
+            "accelerated decode on this machine")
+
+
 class Session:
     """One model + one active ctx + one scratch ctx (replay) + libmosaic."""
 
@@ -106,6 +138,7 @@ class Session:
                  ram_budget_bytes=1 << 62, tokens_per_block=16,
                  ssd_dir=None, allow_lossy=False, min_residency=2,
                  ssd_nocache=False):
+        require_accel_kernel()  # AUD-17: clean error before any AVX2 kernel load
         from model import Model
         from kernels.q8lib import Fwd, set_threads
         self.model = Model(model_path, lazy=True)
