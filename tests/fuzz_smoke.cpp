@@ -77,8 +77,10 @@ int main(int argc, char** argv) {
         std::vector<float> K(16 * 8), V(16 * 8), ko(16 * 8), vo(16 * 8);
         for (auto& x : K) x = 1.0f;
         for (auto& x : V) x = 2.0f;
+        long ssd_exceptions = 0;
         try {
             for (long i = 0; i < ssd_iters; i++) {
+              try {
                 BlockManager mgr(cfg);
                 const BlockId id{0, 0, 0};
                 if (!mgr.put_block(id, 0, K.data(), V.data(), 16)) continue;
@@ -86,7 +88,7 @@ int main(int argc, char** argv) {
                 const std::string path = dir + "/blk_0_0_0.bin";
                 std::vector<uint8_t> bytes;
                 { std::ifstream f(path, std::ios::binary); bytes.assign(std::istreambuf_iterator<char>(f), {}); }
-                if (bytes.size() > 48) {
+                if (bytes.size() > 56) {
                     const size_t flips = 1 + rnd() % 24;
                     for (size_t fl = 0; fl < flips; fl++) {
                         size_t off = rnd() % bytes.size();
@@ -99,13 +101,19 @@ int main(int argc, char** argv) {
                 }
                 if (mgr.get_block(id, ko.data(), vo.data())) ssd_ok++; else ssd_rej++;
                 mgr.erase_block(id);
+              } catch (const std::exception& e) {
+                ssd_exceptions++; ssd_rej++;
+                std::printf("fuzz_smoke SSD iter exception (counted rejected): %s\n", e.what());
+              }
             }
         } catch (const std::exception& e) {
-            std::printf("fuzz_smoke SSD phase exception (counted as failure, continuing): %s\n", e.what());
+            std::printf("fuzz_smoke SSD phase fatal exception: %s\n", e.what());
+            return 1;
         }
         fs::remove_all(dir, ec);
-        std::printf("fuzz_ssd seed=%llu iterations=%ld ok=%ld rejected=%ld (no crash)\n",
-                    (unsigned long long)seed, ssd_iters, ssd_ok, ssd_rej);
+        std::printf("fuzz_ssd seed=%llu iterations=%ld ok=%ld rejected=%ld exceptions=%ld (no crash)\n",
+                    (unsigned long long)seed, ssd_iters, ssd_ok, ssd_rej, ssd_exceptions);
+        if (ssd_exceptions > 0) return 1;
     }
     return 0;
 }
