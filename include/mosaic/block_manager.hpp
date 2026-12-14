@@ -55,6 +55,10 @@ public:
     // Handles decompress / SSD read+verify / recompute transparently.
     // Returns false on any failure (missing block, corrupt SSD, no recompute).
     bool get_block(const BlockId& id, float* k_out, float* v_out);
+    // AUD-18: capacity-checked get. Capacity (floats per buffer) is verified
+    // under the SAME lock acquisition as materialization, so a concurrent
+    // erase+re-put with a larger block cannot overflow the caller buffer.
+    bool get_block_cap(const BlockId& id, float* k_out, float* v_out, size_t capacity_floats_each);
     void touch(const BlockId& id);
 
     // --- tier movement (actual data movement, timed in stats) --------------
@@ -96,6 +100,7 @@ private:
     bool ssd_peek_header(const std::string& path, BlockId& id_out, int& token_start,
                          int& token_count, Codec& codec_out, uint64_t& payload_bytes);
     bool materialize_locked(Block& b, float* k_out, float* v_out);
+    bool get_block_locked(Block& b, float* k_out, float* v_out);  // mu_ held by caller
     bool encode_current_locked(Block& b, Codec codec, std::vector<uint8_t>& blob_out);
     void charge_locked(Block& b); // recompute ram_bytes/ssd_bytes from storage
 

@@ -110,6 +110,17 @@ int mosaic_get_block(MosaicHandle* h, unsigned long long seq, int layer, int blo
     } catch (...) { return 0; }
 }
 
+int mosaic_get_block_cap(MosaicHandle* h, unsigned long long seq, int layer, int block_idx,
+                         float* k_out, float* v_out, unsigned long long capacity_floats_each) {
+    try {
+        if (!HOK(h) || !k_out || !v_out) return 0;
+        // Capacity checked inside BlockManager under the materialization lock
+        // (no meta/get TOCTOU window). See BlockManager::get_block_cap.
+        return h->mgr->get_block_cap(mosaic::BlockId{seq, layer, block_idx}, k_out, v_out,
+                                     (size_t)capacity_floats_each) ? 1 : 0;
+    } catch (...) { return 0; }
+}
+
 int mosaic_get_meta(MosaicHandle* h, unsigned long long seq, int layer, int block_idx,
                     int* token_start, int* token_count, int* tier, int* codec,
                     unsigned long long* ram_bytes, unsigned long long* ssd_bytes) {
