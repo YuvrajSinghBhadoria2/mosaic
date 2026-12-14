@@ -6,6 +6,7 @@
 #include "mosaic/cost_model.hpp"
 #include <cmath>
 #include <cstdio>
+#include <unistd.h>
 #include <atomic>
 #include <map>
 #include <random>
@@ -68,6 +69,15 @@ int main() {
         PressureMonitor pm;
         double p = pm.pressure_ratio();
         CHECK(p >= 0.0 && p <= 1.0, "pressure in [0,1]");
+        // AUD-09: page size must come from OS, not hardcoded 4096.
+        auto raw = pm.raw();
+        CHECK(raw.page_size > 0, "AUD-09 pressure page_size > 0");
+#if defined(__APPLE__) || defined(__linux__)
+        const long ps = ::sysconf(_SC_PAGESIZE);
+        if (ps > 0) {
+            CHECK(raw.page_size == static_cast<uint64_t>(ps), "AUD-09 pressure page_size matches sysconf");
+        }
+#endif
     }
     // --- Codecs ---
     {
