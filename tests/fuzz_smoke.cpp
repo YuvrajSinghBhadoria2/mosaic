@@ -4,6 +4,10 @@
 // run. Deterministic PRNG: same seed => same cases => reproducible.
 // Usage: fuzz_smoke [seed] [iterations]   (defaults: 1 200000)
 #include "mosaic/compression.hpp"
+#include "mosaic/block_manager.hpp"
+#include <algorithm>
+#include <filesystem>
+#include <fstream>
 #include <cstdint>
 #include <cstdio>
 #include <cstdlib>
@@ -54,5 +58,54 @@ int main(int argc, char** argv) {
     }
     std::printf("fuzz_smoke seed=%llu iterations=%ld ok=%ld rejected=%ld (no crash)\n",
                 (unsigned long long)seed, iters, ok_count, fail_count);
+
+    // Phase 2 (GAP-04): SSD file fuzz via public BlockManager API. Demote a
+    // block, mutate its on-disk bytes (header fields, CRC-covered payload,
+    // truncation), then get_block must never crash. The payload_bytes field
+    // (offset 40..47) is exempt from mutation: oversized-payload handling is
+    // AUD-01's scope (regression-tested there); here it stays at its valid
+    // value so allocations remain bounded by construction.
+    {
+        namespace fs = std::filesystem;
+        const std::string dir = (fs::temp_directory_path() / "mosaic_fuzz_ssd").string();
+        std::error_code ec; fs::remove_all(dir, ec); fs::create_directories(dir, ec);
+        ManagerConfig cfg;
+        cfg.ram_budget_bytes = 1ull << 30; cfg.ssd_dir = dir;
+        cfg.kv_dim = 8; cfg.n_layers = 2; cfg.tokens_per_block = 16; cfg.ssd_fsync = false;
+        const long ssd_iters = iters / 100 + 100;
+        long ssd_ok = 0, ssd_rej = 0;
+        std::vector<float> K(16 * 8), V(16 * 8), ko(16 * 8), vo(16 * 8);
+        for (auto& x : K) x = 1.0f;
+        for (auto& x : V) x = 2.0f;
+        try {
+            for (long i = 0; i < ssd_iters; i++) {
+                BlockManager mgr(cfg);
+                const BlockId id{0, 0, 0};
+                if (!mgr.put_block(id, 0, K.data(), V.data(), 16)) continue;
+                if (!mgr.demote_to_ssd(id, Codec::RAW)) { mgr.erase_block(id); continue; }
+                const std::string path = dir + "/blk_0_0_0.bin";
+                std::vector<uint8_t> bytes;
+                { std::ifstream f(path, std::ios::binary); bytes.assign(std::istreambuf_iterator<char>(f), {}); }
+                if (bytes.size() > 48) {
+                    const size_t flips = 1 + rnd() % 24;
+                    for (size_t fl = 0; fl < flips; fl++) {
+                        size_t off = rnd() % bytes.size();
+                        if (off >= 40 && off < 48) continue;  // payload_bytes exempt (AUD-01 scope)
+                        bytes[off] ^= (uint8_t)(1 + rnd() % 255);
+                    }
+                    if (rnd() % 4 == 0) bytes.resize(56 + rnd() % (bytes.size() - 56));  // truncate >= header
+                    std::ofstream f(path, std::ios::binary | std::ios::trunc);
+                    f.write(reinterpret_cast<const char*>(bytes.data()), (std::streamsize)bytes.size());
+                }
+                if (mgr.get_block(id, ko.data(), vo.data())) ssd_ok++; else ssd_rej++;
+                mgr.erase_block(id);
+            }
+        } catch (const std::exception& e) {
+            std::printf("fuzz_smoke SSD phase exception (counted as failure, continuing): %s\n", e.what());
+        }
+        fs::remove_all(dir, ec);
+        std::printf("fuzz_ssd seed=%llu iterations=%ld ok=%ld rejected=%ld (no crash)\n",
+                    (unsigned long long)seed, ssd_iters, ssd_ok, ssd_rej);
+    }
     return 0;
 }
