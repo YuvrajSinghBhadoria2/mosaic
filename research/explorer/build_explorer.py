@@ -163,7 +163,7 @@ h2{{font-size:20px;margin:6px 0 10px}} p{{max-width:72ch}} .note{{color:var(--mu
 .card{{background:#fff;border:1px solid var(--line);border-radius:8px;padding:14px}} .card b{{display:block;margin-bottom:4px}}
 </style></head><body>
 <header><h1>MOSAIC — Research Explorer</h1>
-<div class="sub">Memory-Orchestrated System for Adaptive Inference on CPUs · generated {OUT.stat().st_mtime if OUT.exists() else 'build'} from stored artifacts · every number links to its source file + sha256 prefix</div></header>
+<div class="sub">Memory-Orchestrated System for Adaptive Inference on CPUs · generated from stored artifacts · every number links to its source file + sha256 prefix</div></header>
 <nav id="tabs">
 <button data-t="overview" class="on">Overview</button><button data-t="arch">Architecture</button>
 <button data-t="bench">Benchmarks</button><button data-t="cost">Cost model</button>
