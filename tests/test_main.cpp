@@ -398,6 +398,27 @@ int main() {
         CHECK(mgr.put_block(id2, 0, K.data(), V.data(), tok), "put seq99");
         CHECK(!mgr.demote_drop(id2), "drop without tokens rejected");
     }
+    // --- AUD-08: recompute_range alignment validated before callback spend ---
+    {
+        BlockManager mgr(test_cfg(base + "/aud08"));
+        int calls = 0;
+        mgr.set_recompute_fn([&](uint64_t, int, int tc, int nl, int kdim, float* ko, float* vo) {
+            calls++;
+            std::fill(ko, ko + (size_t)nl*tc*kdim, 0.5f);
+            std::fill(vo, vo + (size_t)nl*tc*kdim, 0.25f);
+            return true;
+        });
+        // tokens_per_block=16 in test_cfg: misaligned count/start rejected pre-callback
+        CHECK(!mgr.recompute_range(7, 0, 10), "AUD-08 misaligned tok_count rejected");
+        CHECK(calls == 0, "AUD-08 no callback spend on misaligned count");
+        CHECK(!mgr.recompute_range(7, 8, 16), "AUD-08 misaligned tok_start rejected");
+        CHECK(calls == 0, "AUD-08 no callback spend on misaligned start");
+        CHECK(mgr.recompute_range(7, 0, 16), "aud08 aligned range recomputes");
+        CHECK(calls == 1, "aud08 callback spent exactly once on aligned range");
+        CHECK(mgr.has_block(BlockId{7, 0, 0}), "aud08 recomputed block stored");
+        CHECK(mgr.recompute_range(7, 16, 32), "aud08 aligned multi-block range");
+        CHECK(calls == 2, "aud08 callback spent once per aligned call");
+    }
     // --- Controller: budget enforcement demotes, respects budget ---
     {
         size_t block_bytes = 2ull*16*192*4;
