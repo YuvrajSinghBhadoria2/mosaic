@@ -66,17 +66,16 @@ int AdaptiveController::enforce_budget() {
             if (m.tier == Tier::SSD || m.tier == Tier::DROPPED) continue;
             if (now_tick_hint - m.last_access_tick < min_residency_ && metas.size() > 1) continue;
             size_t raw = 2 * (size_t)m.token_count * (size_t)mgr_.config().kv_dim * 4;
-            DecisionRecord rec;
-            rec.seq = m.id.seq; rec.layer = m.id.layer; rec.block_idx = m.id.block_idx;
-            rec.alt_ram_s = costs_.predict_ram_copy(raw);
-            rec.alt_ssd_s = costs_.predict_ssd_write(raw) + costs_.predict_ssd_read(raw);
-            rec.alt_decomp_s = costs_.predict_decompress(raw);
-            rec.alt_recompute_s = costs_.predict_recompute((uint64_t)(m.token_start + m.token_count));
+            // AUD-13: only alt_ssd/alt_recompute are consumed below; the
+            // DecisionRecord built here was discarded (the logged record is
+            // constructed fresh for the chosen candidate). Use plain locals.
+            const double alt_ssd_s = costs_.predict_ssd_write(raw) + costs_.predict_ssd_read(raw);
+            const double alt_recompute_s = costs_.predict_recompute((uint64_t)(m.token_start + m.token_count));
             // Candidate actions with predicted RESTORE cost (not demote cost):
             struct Opt { Tier to; Codec codec; std::string action; double restore; size_t freed; bool lossy; };
             std::vector<Opt> opts;
             // SSD with RAW payload (lossless, safe fallback):
-            opts.push_back({Tier::SSD, Codec::RAW, "ssd_raw", rec.alt_ssd_s, m.ram_bytes, false});
+            opts.push_back({Tier::SSD, Codec::RAW, "ssd_raw", alt_ssd_s, m.ram_bytes, false});
             // Compressed RAM (decompress to restore; stays in budget accounting at blob size)
             {
                 size_t enc = codec_encoded_size(Codec::ZLIB, 2 * (size_t)m.token_count, (size_t)mgr_.config().kv_dim);
@@ -97,7 +96,7 @@ int AdaptiveController::enforce_budget() {
             // Drop + recompute (valid only with tokens; cost amortized per prefix)
             if (mgr_.has_sequence_tokens(m.id.seq, m.token_start + m.token_count)) {
                 opts.push_back({Tier::DROPPED, Codec::RAW, "drop_recompute",
-                                rec.alt_recompute_s, m.ram_bytes, false});
+                                alt_recompute_s, m.ram_bytes, false});
             }
             for (auto& o : opts) {
                 if (o.freed == 0) continue;
@@ -105,9 +104,6 @@ int AdaptiveController::enforce_budget() {
                 // Slight preference for lossless when scores tie (safety):
                 if (!o.lossy) score *= 0.999;
                 cands.push_back({m, score, o.to, o.codec, o.action, o.restore, o.freed});
-                rec.pred_cost_s = std::min(rec.pred_cost_s == 0 ? 1e300 : rec.pred_cost_s, o.restore);
-                rec.action = o.action; rec.bytes_freed = o.freed;
-                rec.reason = "min restore-cost/byte under budget pressure";
             }
         }
         if (cands.empty()) { record_rank(); return demoted; } // cannot free more (all recent) — hard stop, no thrash
