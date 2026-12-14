@@ -154,10 +154,15 @@ bool BlockManager::materialize_locked(Block& b, float* k_out, float* v_out) {
                 std::memcpy(k_out, tmp.data(), n * 4);
                 std::memcpy(v_out, tmp.data() + n, n * 4);
                 ok = true;
+                // RES-01: count SSD-branch decodes too, else the decompress
+                // rate only calibrates when compressed tiers are restored
+                // (chicken-and-egg: controller avoids them at the prior).
+                // Blended across codecs actually restored; see commit notes.
+                stats_.decompress_bytes += 2 * (uint64_t)n * 4;
             }
         }
         stats_.decompress_ops++;
-        stats_.decompress_seconds += secs_since(t0);
+        { double ds = secs_since(t0); stats_.decompress_seconds += ds; stats_.decompress_ram_seconds += ds; }
     } else if (b.meta.tier == Tier::DROPPED) {
         // Caller (get_block) handles recompute which needs cross-block range;
         // here single-block recompute via callback for just this block's range
