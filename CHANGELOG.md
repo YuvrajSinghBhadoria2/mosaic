@@ -1,5 +1,14 @@
 # MOSAIC — Changelog
 
+## Unreleased — factory remediation program (2026-12-14, local branches only)
+- NOT a release: verified fixes live in isolated local worktrees pending
+  authorized integration (AUD-01..25, fuzz harness GAP-04). No version bump,
+  no tag move (`mosaic-v1.0` frozen). Summary: SSD header validation +
+  restart recovery, C-ABI exception/capacity/geometry hardening, driver
+  restore/logits/tiered invariants, SIMD gates, page-size portability,
+  orchestrator timeouts, explorer byte-stability, docs corrections.
+  Evidence: `factory/state.json`, `factory/evidence/`.
+
 ## Iteration 3 — Experiments + release (2026-12-12)
 - Workload-shift Exp H v1 (5×7): adaptive 4.131s vs SSD 3.738s (C1 FAIL vs
   lossless-compliant; diagnosed O(n²) controller rescan).
