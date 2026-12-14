@@ -1,3 +1,9 @@
+> **Superseded (2026-12-14):** this is the original Phase 0-8 checklist.
+> All phases were executed (see PROJECT_STATUS.md). Remaining work is tracked
+> by the Software Factory (`factory/state.json`: AUD-01..25 verified in local
+> worktrees; GAP-02/03/05 + EXP-03 blocked on external resources). Unchecked
+> boxes below are historical, not current backlog.
+
 # MOSAIC — TODO (priority order)
 
 ## Phase 0 — audit (this iteration)
