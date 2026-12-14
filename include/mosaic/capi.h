@@ -28,6 +28,11 @@ int mosaic_put_block(MosaicHandle* h, unsigned long long seq, int layer, int blo
                      int token_start, int token_count, const float* k, const float* v);
 int mosaic_get_block(MosaicHandle* h, unsigned long long seq, int layer, int block_idx,
                      float* k_out, float* v_out); // buffers sized token_count*kv_dim (queried via meta)
+// AUD-18 capacity-checked variant: capacity_floats_each is the element count
+// of EACH output buffer. Returns 0 (writing nothing) if either buffer is
+// null or capacity < token_count*kv_dim; otherwise behaves like v1.
+int mosaic_get_block_cap(MosaicHandle* h, unsigned long long seq, int layer, int block_idx,
+                         float* k_out, float* v_out, unsigned long long capacity_floats_each);
 int mosaic_get_meta(MosaicHandle* h, unsigned long long seq, int layer, int block_idx,
                     int* token_start, int* token_count, int* tier, int* codec,
                     unsigned long long* ram_bytes, unsigned long long* ssd_bytes);
