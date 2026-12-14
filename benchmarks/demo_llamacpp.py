@@ -11,7 +11,7 @@ continue greedy gen 16. Tokens compared to an unmanaged llama.cpp run.
 Reproducible: python3 benchmarks/demo_llamacpp.py [--model PATH] [--arms ...]
 """
 from __future__ import annotations
-import argparse, json, pathlib, sys, time
+import argparse, json, os, pathlib, sys, time
 sys.path.insert(0, "vendor/torchless"); sys.path.insert(0, "python"); sys.path.insert(0, "benchmarks")
 import numpy as np
 import mosaic_driver as md
@@ -145,7 +145,7 @@ def stats_of(h) -> str:
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--model", default="/Users/apple/open-discovery/torchless/models/smollm2-135m-q8_0.gguf")
+    ap.add_argument("--model", default=os.environ.get("MOSAIC_MODEL", "models/smollm2-135m-q8_0.gguf"))
     ap.add_argument("--arms", default="ssd,adaptive,int8")
     a = ap.parse_args()
     be_tmp = LlamaCppBackend(a.model, n_ctx=2048, threads=4, tokens_per_block=TPB)

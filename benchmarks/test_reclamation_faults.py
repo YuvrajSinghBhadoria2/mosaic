@@ -10,10 +10,9 @@ import mosaic_driver as md
 from mosaic_driver import _lib, _F32P, TIER_SSD, CODEC_RAW
 from llamacpp_backend import LlamaCppBackend
 
-MODEL = "/Users/apple/open-discovery/torchless/models/smollm2-135m-q8_0.gguf"
 import os as _os
-if _os.environ.get("MOSAIC_TEST_MODEL"):
-    MODEL = _os.environ["MOSAIC_TEST_MODEL"]
+MODEL = _os.environ.get("MOSAIC_TEST_MODEL",
+    _os.environ.get("MOSAIC_MODEL_135M", _os.environ.get("MOSAIC_MODEL", "models/smollm2-135m-q8_0.gguf")))
 RAW = bool(_os.environ.get("MOSAIC_RAW_IDS"))
 TEXT = "The history of the railway began in the early nineteenth century when steam locomotives first carried passengers. "
 results = {}
@@ -92,10 +91,11 @@ finally:
 
 # T4: decode with reclaimed-but-unrestored KV (subprocess; crash = misuse detected by OS)
 child = r'''
-import sys; sys.path.insert(0, "python")
+import sys, os; sys.path.insert(0, "python")
 import numpy as np
 from llamacpp_backend import LlamaCppBackend
-be = LlamaCppBackend("/Users/apple/open-discovery/torchless/models/smollm2-135m-q8_0.gguf",
+MODEL = os.environ.get("MOSAIC_TEST_MODEL", os.environ.get("MOSAIC_MODEL_135M", os.environ.get("MOSAIC_MODEL", "models/smollm2-135m-q8_0.gguf")))
+be = LlamaCppBackend(MODEL,
                      n_ctx=4096, threads=4, tokens_per_block=16, kv_mmap=True)
 ids = be.tokenize("The history of the railway began in the early nineteenth century. " * 30)[:256]
 be.prefill_batch(ids)

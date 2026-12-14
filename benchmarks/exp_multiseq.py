@@ -8,14 +8,14 @@ scheduling on one thread-pool decode path (no concurrent decode threads);
 reclaim between decode steps only.
 Reproducible: python3 benchmarks/exp_multiseq.py"""
 from __future__ import annotations
-import json, pathlib, sys, time
+import json, os, pathlib, sys, time
 sys.path.insert(0, "vendor/torchless"); sys.path.insert(0, "python"); sys.path.insert(0, "benchmarks")
 import numpy as np
 import mosaic_driver as md
 from mosaic_driver import _lib, _F32P, TIER_SSD, CODEC_RAW
 from llamacpp_backend import LlamaCppBackend
 
-MODEL = "/Users/apple/open-discovery/torchless/models/smollm2-135m-q8_0.gguf"
+MODEL = os.environ.get("MOSAIC_MODEL_135M", os.environ.get("MOSAIC_MODEL", "models/smollm2-135m-q8_0.gguf"))
 PA = "The history of the railway began in the early nineteenth century when steam locomotives first carried passengers between towns. "
 PB = "In a small kitchen garden behind the cottage, tomatoes ripened slowly through the warm August afternoons while bees moved between the rows. "
 TPB, PLEN, GEN = 16, 512, 24

@@ -15,14 +15,14 @@ Reproducible: python3 benchmarks/exp_reclamation.py [--prompt 4096] [--cycles 3]
 Requires patched libllama with MOSAIC_KV_MMAP support (see patch file).
 """
 from __future__ import annotations
-import argparse, ctypes, json, pathlib, resource, sys, time
+import argparse, ctypes, json, os, pathlib, resource, sys, time
 sys.path.insert(0, "vendor/torchless"); sys.path.insert(0, "python"); sys.path.insert(0, "benchmarks")
 import numpy as np
 import mosaic_driver as md
 from mosaic_driver import _lib, _F32P, TIER_SSD, TIER_COMP, CODEC_RAW, CODEC_ZLIB
 from llamacpp_backend import LlamaCppBackend
 
-MODEL = "/Users/apple/open-discovery/torchless/models/smollm2-135m-q8_0.gguf"  # overridable via --model
+MODEL = os.environ.get("MOSAIC_MODEL", "models/smollm2-135m-q8_0.gguf")  # overridable via --model/env
 PROMPT_TEXT = ("The history of the railway began in the early nineteenth century when steam "
                "locomotives first carried passengers between industrial towns. ")
 TPB, GEN = 16, 32
