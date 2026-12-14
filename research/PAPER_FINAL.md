@@ -71,3 +71,28 @@ prediction). The negative results are part of the contribution.
 ### References (selected, verified in research/LITERATURE_REVIEW.md)
 KVPR; MTDS; EVICPRESS; Stream2LLM; RDKV; plus 22 further verified works
 (full list + matrix in research/LITERATURE_REVIEW.md, RELATED_WORK_MATRIX.md).
+
+## Claims audit addendum (2026-12-14, DOC-02)
+
+Every quantitative claim above was traced to its artifact during the
+factory program; no number required correction:
+
+| Claim | Source artifact |
+|---|---|
+| C1 0.80×, bootstrap CI [0.646, 0.952], n=5 | benchmarks/results/bootstrap_c1.json |
+| Recompute 54–190× SSD, L≤2048, no crossover | Exp G/G2 (FINAL_BENCHMARK_REPORT; fresh EXP-02 repro 56–118×) |
+| C7 FAIL: INT8 argmax 242/256 (94.5%); selective best 249/256 < 251 | exp_f_ppl_20261212_175541.json; exp_f_selective2_20261213_122126.json |
+| C8 FAIL: INT8 MAPE 26.6% (+22.7% bias), three model forms | exp_j_20261212_180745.json + analysis_c8v2/v3 |
+| 1.7B subset 83.7s vs 114.5s (n=1, labelled) | exp_17b_subset artifacts (ultimate-completion) |
+| C2 v1.1-driver 0.999× (v1.0 1.233× FAIL preserved) | c2fix_ample_20261213_123634.json |
+| C4 p95 0.44 ms/call | probe_c4_20261213_122726.json |
+| C9 1.11× lossless-EST PASS / 2.15× any-policy FAIL | analysis_c9_c8v2.json (labelled estimates) |
+| C10 0.753× N=2 tight | exp_i corrected rerun (EXPERIMENT_COMPLETION_MATRIX) |
+| 5 named + 22 further references = 27 matrix rows | research/RELATED_WORK_MATRIX.md |
+
+Fresh reproductions (2026-12-14, factory EXP-01/02/04/07): baseline oracle
+16/16, crossover verdict reproduced, fault injection 6/6, llama.cpp demo
+24/24 all arms (adaptive demoted 623). Workload-shift fresh reproduction
+remains BLOCKED on run window (EXP-03/05); historical v2 stands.
+SSD tier note: header+CRC32 means payload CRC32 (no header checksum);
+header-field validation + restart recovery verified in AUD-01/AUD-02 fixes.
