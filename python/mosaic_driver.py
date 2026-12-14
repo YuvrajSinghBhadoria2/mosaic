@@ -483,6 +483,14 @@ class Session:
             accounted.append(int(_lib.mosaic_ram_used(self.h)))
             if pos >= len(total_feed) and gen_done >= gen_n:
                 break
+        # AUD-25: sync exit state back to the seq record so a subsequent
+        # step_generated() continues from tiered decode instead of re-feeding
+        # a stale pending token. `pending` here is the next token to feed
+        # (argmax after the last fed token), matching step_generated's contract.
+        if generated:
+            self.seqs[seq].setdefault("generated", []).extend(int(t) for t in generated)
+        if pending is not None:
+            self.seqs[seq]["pending"] = int(pending)
         return {"generated": generated, "step_times_s": step_times,
                 "token_times_s": token_times,
                 "accounted_samples": accounted,
