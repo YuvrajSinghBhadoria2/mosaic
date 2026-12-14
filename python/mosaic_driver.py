@@ -311,6 +311,17 @@ class Session:
                 self.fwd.kcache_array(l, self.cap, self.kv_dim)[ts:ts+tc] = K
                 self.fwd.vcache_array(l, self.cap, self.kv_dim)[ts:ts+tc] = V
             b += 1
+        # AUD-20: refresh logits for the restored sequence. KV writes above do
+        # not update the engine logits buffer, which still holds the previous
+        # sequence's last-step logits. Re-stepping the last fed token at its
+        # own position idempotently overwrites the identical KV slot and
+        # recomputes this sequence's logits; when pending was never primed
+        # (switch-before-first-generation), also prime it from that result.
+        if n > 0:
+            last_tok = int(self.seqs[seq]["tokens"][n - 1])
+            nxt = self.fwd.step(last_tok, n - 1)
+            if self.seqs[seq].get("pending") is None:
+                self.seqs[seq]["pending"] = int(nxt)
         return time.perf_counter() - t0
 
     def switch_to(self, seq, policy):
