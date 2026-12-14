@@ -207,6 +207,48 @@ int main() {
         std::vector<float> ko((size_t)tok*kd), vo((size_t)tok*kd);
         CHECK(!mgr2.get_block(id, ko.data(), vo.data()), "aud02bad get fails closed");
     }
+    // --- AUD-02 review regression: token_count tamper must not be adopted ---
+    for (int tamper = 0; tamper < 3; tamper++) {
+        std::string tag = tamper == 0 ? "tc8" : (tamper == 1 ? "tchuge" : "layer");
+        std::string dir = base + "/ssd_aud02_" + tag;
+        int tok = 16, kd = 192;
+        auto K = randvec((size_t)tok*kd, 2.0f, 99), V = randvec((size_t)tok*kd, 2.0f, 111);
+        BlockId id{33, 1, 0};
+        {
+            BlockManager mgr(test_cfg(dir));
+            CHECK(mgr.put_block(id, 0, K.data(), V.data(), tok), "aud02tamper put");
+            CHECK(mgr.demote_to_ssd(id, Codec::RAW), "aud02tamper demote");
+        }
+        {
+            FILE* f = std::fopen((dir + "/blk_33_1_0.bin").c_str(), "r+b");
+            CHECK(f != nullptr, "aud02tamper open file");
+            if (f) {
+                if (tamper == 0) { int32_t v = 8; std::fseek(f, 28, SEEK_SET); std::fwrite(&v, sizeof(v), 1, f); }
+                else if (tamper == 1) { int32_t v = 2000000000; std::fseek(f, 28, SEEK_SET); std::fwrite(&v, sizeof(v), 1, f); }
+                else { int32_t v = 9999; std::fseek(f, 16, SEEK_SET); std::fwrite(&v, sizeof(v), 1, f); }
+                std::fclose(f);
+            }
+        }
+        BlockManager mgr2(test_cfg(dir));
+        CHECK(mgr2.recover_ssd() == 0, "AUD-02 tampered header rejected on recover (tc/layer)");
+        CHECK(mgr2.block_count() == 0, "aud02tamper nothing adopted");
+    }
+    // --- AUD-02 review regression: filename/id mismatch rejected ---
+    {
+        std::string dir = base + "/ssd_aud02_rename";
+        int tok = 16, kd = 192;
+        auto K = randvec((size_t)tok*kd, 2.0f, 121), V = randvec((size_t)tok*kd, 2.0f, 122);
+        BlockId id{34, 0, 0};
+        {
+            BlockManager mgr(test_cfg(dir));
+            CHECK(mgr.put_block(id, 0, K.data(), V.data(), tok), "aud02rename put");
+            CHECK(mgr.demote_to_ssd(id, Codec::RAW), "aud02rename demote");
+        }
+        std::error_code rec;
+        fs::rename(dir + "/blk_34_0_0.bin", dir + "/blk_999_9_9.bin", rec);
+        BlockManager mgr2(test_cfg(dir));
+        CHECK(mgr2.recover_ssd() == 0, "AUD-02 filename/id mismatch rejected on recover");
+    }
     // --- SSD write-failure injection: block stays put, error reported ---
     {
         auto cfg = test_cfg(base + "/ssdfail");
