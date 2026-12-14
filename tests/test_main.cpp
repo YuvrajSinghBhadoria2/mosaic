@@ -470,6 +470,12 @@ int main() {
         // AUD-16: controller samples OS pressure at decision time
         double pr = ctrl.last_os_pressure_ratio();
         CHECK(pr >= 0.0 && pr <= 1.0, "AUD-16 os_pressure_ratio sampled in [0,1] at enforce_budget");
+        // AUD-15: deprecated hook is a harmless no-op (documented, no callers/ranking effect)
+        {
+            size_t decisions_before = ctrl.log().size();
+            ctrl.note_sequence_access(5, 12345);
+            CHECK(ctrl.log().size() == decisions_before, "AUD-15 note_sequence_access deprecated no-op");
+        }
     }
     // --- Concurrency hammer: distinct blocks from 4 threads ---
     {

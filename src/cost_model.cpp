@@ -39,8 +39,8 @@ void CostModel::observe_recompute(uint64_t tokens, double seconds) {
 }
 
 void AdaptiveController::note_sequence_access(uint64_t, uint64_t) {
-    // Reuse prediction v1: block last-access ticks already encode recency;
-    // sequence-level EMA is a refinement point (documented in ARCHITECTURE).
+    // AUD-15: deprecated no-op (see header). Intentionally does nothing:
+    // block last-access ticks encode recency; no sequence-level EMA exists.
 }
 
 int AdaptiveController::enforce_budget() {
