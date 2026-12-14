@@ -1,4 +1,11 @@
 # MOSAIC — Final Research Audit (independent verification)
+> **Addendum 2026-12-14 (superseding evidence, original snapshot preserved below):**
+> C1 bootstrap was subsequently computed (BENCHMARK_RESULTS.md: 95% CI [0.6457, 0.9518],
+> formal legs PASS at n=5 cap). C7 Exp F run: ΔPPL +0.171% (pass leg) but argmax-vs-RAM
+> 242/256 = 94.5% < 98% → **C7 FAIL**. C8 Exp J run (frozen params): int8 MAPE 26.6%
+> bias +22.7%, ssd bias −18.5% → **C8 FAIL**. Lines below stating "never computed/run"
+> for C1-bootstrap/C7/C8 are superseded by those remediation results; C2/C4/C10
+> verdicts below remain as originally audited. See BENCHMARK_RESULTS.md remediation.
 
 Date: 2026-12-12. Auditor role: independent re-computation from raw files.
 **No existing benchmark result was modified.** Audit computations read

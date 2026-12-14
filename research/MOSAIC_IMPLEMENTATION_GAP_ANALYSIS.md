@@ -15,8 +15,8 @@
 | ARM64 validation | **BLOCKED BY HARDWARE** | Page-size math generic; Torchless kernel AVX2-only | For portability claims |
 | Same-block contention / mixed-mode driver invariant (AUD-03) | **IMPLEMENTED BUT INSUFFICIENTLY TESTED** | Distinct-block hammer only; _demoted cache invariant untested in mixed mode | Yes (silent-corruption risk if triggered) |
 | C ABI exception safety | **PARTIALLY IMPLEMENTED (defective)** | No try/catch anywhere in capi/manager alloc paths | Yes (AUD-05) |
-| Fuzzing harness | **NOT IMPLEMENTED** | Property test (RAW, happy-path-biased) only | For robustness claims |
-| Valgrind run | **NOT TESTED** | ASan/UBSan/TSan substituted | No |
+| Fuzzing harness (GAP-04) | **IMPLEMENTED (smoke) + VERIFIED** | Deterministic fuzz_smoke (codec_decode mutated/random + SSD file mutation) integrated; 200k+2100 cases release, 100k+1100 ASan, no crash | For robustness claims |
+| Valgrind run (GAP-05) | **BLOCKED (unavailable)** | No valgrind on macOS host (not found); ASan+UBSan+TSan substituted (TSan on aud-02 branch; integrated TSan pending AUDIT-01) | No |
 
 Defects vs future work: AUD-01..07/16 are defects in shipped code paths;
 single-file SSD, io_uring, predictive ML, ARM are future opportunities,
