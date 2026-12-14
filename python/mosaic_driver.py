@@ -570,8 +570,10 @@ class Session:
         return json.loads(buf.value.decode())
 
     def decision_log(self):
-        buf = ctypes.create_string_buffer(1 << 20)
-        _lib.mosaic_decision_log(self.h, buf, 1 << 20)
+        # RES-01 follow-up: 1MiB buffer truncated logs at ~7205 decisions,
+        # hiding later tier choices. 16MiB covers full workload runs.
+        buf = ctypes.create_string_buffer(1 << 24)
+        _lib.mosaic_decision_log(self.h, buf, 1 << 24)
         return buf.value.decode()
 
     def set_budget(self, nbytes):
