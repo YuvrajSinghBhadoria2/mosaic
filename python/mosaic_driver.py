@@ -294,6 +294,12 @@ class Session:
 
     def restore(self, seq):
         """Materialize seq blocks into a freshly reset active ctx window."""
+        # AUD-24 invariant guard: len must not exceed retained tokens.
+        if self.seqs[seq]["len"] > len(self.seqs[seq]["tokens"]):
+            raise MosaicError(
+                f"restore invariant broken seq={seq}: len={self.seqs[seq]['len']} > "
+                f"len(tokens)={len(self.seqs[seq]['tokens'])} "
+                "(decode_tiered must append generated tokens; see AUD-24)")
         t0 = time.perf_counter()
         self.fwd.reset()
         n = self.seqs[seq]["len"]
@@ -501,6 +507,7 @@ class Session:
             self.active = seq
         pos = self.seqs[seq]["len"]
         total_feed = list(toks)  # prompt tokens to feed first
+        prompt_len = len(total_feed)  # AUD-24: stable fed_gen threshold (toks grows as generated are appended)
         gen_done = 0
         pending = None
         t_start = time.perf_counter()
@@ -519,9 +526,11 @@ class Session:
             token_times.append(time.perf_counter() - t_start)
             if record_logits:
                 logits_list.append(self.fwd.logits().copy())
-            fed_gen = pos >= len(toks)
+            fed_gen = pos >= prompt_len
             if fed_gen:
                 generated.append(tok)
+                # AUD-24: maintain len == len(tokens) invariant for restore()
+                self.seqs[seq]["tokens"].append(int(tok))
                 gen_done += 1
                 pending = int(nxt)
             pos += 1
@@ -539,6 +548,14 @@ class Session:
             accounted.append(int(_lib.mosaic_ram_used(self.h)))
             if pos >= len(total_feed) and gen_done >= gen_n:
                 break
+        # AUD-25: sync exit state back to the seq record so a subsequent
+        # step_generated() continues from tiered decode instead of re-feeding
+        # a stale pending token. `pending` here is the next token to feed
+        # (argmax after the last fed token), matching step_generated's contract.
+        if generated:
+            self.seqs[seq].setdefault("generated", []).extend(int(t) for t in generated)
+        if pending is not None:
+            self.seqs[seq]["pending"] = int(pending)
         return {"generated": generated, "step_times_s": step_times,
                 "token_times_s": token_times,
                 "accounted_samples": accounted,
