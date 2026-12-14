@@ -13,7 +13,7 @@ missed cold blocks, SSD bytes (demote+restore), precision/recall.
 All policies share the same 35% RAM budget. Reproducible:
 python3 benchmarks/exp_policies.py"""
 from __future__ import annotations
-import json, pathlib, sys, time
+import json, os, pathlib, sys, time
 from collections import Counter, OrderedDict
 sys.path.insert(0, "vendor/torchless"); sys.path.insert(0, "python"); sys.path.insert(0, "benchmarks")
 import numpy as np
@@ -22,7 +22,7 @@ from mosaic_driver import _lib, _F32P, TIER_SSD, CODEC_RAW
 from llamacpp_backend import LlamaCppBackend
 from exp_multiseq import solo_tokens, PA, PB
 
-MODEL = "/Users/apple/open-discovery/torchless/models/smollm2-135m-q8_0.gguf"
+MODEL = os.environ.get("MOSAIC_MODEL_135M", os.environ.get("MOSAIC_MODEL", "models/smollm2-135m-q8_0.gguf"))
 TPB, PLEN = 16, 512
 # schedule: (steps of seq0, steps of seq1) per phase
 PHASES = [(16, 16), (24, 0), (8, 24), (24, 0), (16, 16)]

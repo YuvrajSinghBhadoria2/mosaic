@@ -4,12 +4,12 @@ ram_only (unbudgeted reference) / static_ssd / adaptive, n=1 each, labelled.
 Purpose: cross-model feasibility evidence under pressure (probe was ample).
 No C-criterion claimed from this script."""
 from __future__ import annotations
-import json, pathlib, sys, time
+import json, os, pathlib, sys, time
 sys.path.insert(0, "vendor/torchless"); sys.path.insert(0, "python"); sys.path.insert(0, "benchmarks")
 from mosaic_driver import Session, tokenize
 from exp_workload_shift import PARA_A
 
-MODEL17 = "/Users/apple/open-discovery/torchless/models/smollm2-1.7b-q8_0.gguf"
+MODEL17 = os.environ.get("MOSAIC_MODEL_17B", "models/smollm2-1.7b-q8_0.gguf")
 PROMPT, GEN, TIGHT = 512, 32, 0.35
 
 

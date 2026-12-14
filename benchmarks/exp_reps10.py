@@ -2,12 +2,12 @@
 unmanaged) — Phase F statistical-grade reps for phase-time distributions.
 Reuses demo_llamacpp unmanaged/managed; reports median/IQR per phase."""
 from __future__ import annotations
-import json, pathlib, random, statistics, sys, time
+import json, os, pathlib, random, statistics, sys, time
 sys.path.insert(0, "vendor/torchless"); sys.path.insert(0, "python"); sys.path.insert(0, "benchmarks")
 from demo_llamacpp import unmanaged, managed, PROMPT, TPB
 from llamacpp_backend import LlamaCppBackend
 
-MODEL = "/Users/apple/open-discovery/torchless/models/smollm2-135m-q8_0.gguf"
+MODEL = os.environ.get("MOSAIC_MODEL_135M", os.environ.get("MOSAIC_MODEL", "models/smollm2-135m-q8_0.gguf"))
 
 
 def main():

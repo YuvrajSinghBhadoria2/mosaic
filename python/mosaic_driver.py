@@ -36,7 +36,7 @@ sys.path.insert(0, str(VENDOR))
 
 MODEL_135M = os.environ.get(
     "MOSAIC_MODEL",
-    "/Users/apple/open-discovery/torchless/models/smollm2-135m-q8_0.gguf")
+    "models/smollm2-135m-q8_0.gguf")
 
 # ---- libmosaic ctypes -------------------------------------------------------
 _libpath = ROOT / "libmosaic.dylib"

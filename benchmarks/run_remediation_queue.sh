@@ -1,6 +1,7 @@
 #!/bin/zsh
 set -x
-cd "/Users/apple/llm inferene cpu"
+SCRIPT_DIR="$(cd -- "$(dirname -- "$0")" && pwd)"
+cd "$SCRIPT_DIR/.."
 python3 -u benchmarks/exp_j_mape.py > benchmarks/results/exp_j_run.log 2>&1
 python3 -u benchmarks/exp_e_ssd.py > benchmarks/results/exp_e_run.log 2>&1
 python3 -u benchmarks/exp_g2.py > benchmarks/results/exp_g2_run.log 2>&1
