@@ -60,6 +60,9 @@ public:
     // --- tier movement (actual data movement, timed in stats) --------------
     bool demote_to_compressed(const BlockId& id, Codec codec); // RAM→COMPRESSED_RAM
     bool demote_to_ssd(const BlockId& id, Codec codec);        // RAM/COMPRESSED→SSD (frees RAM)
+    // AUD-02: adopt validated orphan .bin blocks left by a previous manager
+    // (restart recovery). Skips invalid/corrupt files; returns adopted count.
+    size_t recover_ssd();
     bool demote_drop(const BlockId& id);                        // →DROPPED (tokens must exist)
     bool promote_to_ram(const BlockId& id);                     // any→RAM (materialized copy kept)
 
@@ -88,8 +91,10 @@ private:
         std::vector<uint8_t> blob;       // valid when tier==COMPRESSED_RAM
         std::string ssd_path;            // valid when tier==SSD
     };
-    bool ssd_write(const BlockId& id, const uint8_t* data, size_t bytes, std::string& path_out);
+    bool ssd_write(const BlockId& id, Codec codec, const uint8_t* data, size_t bytes, std::string& path_out);
     bool ssd_read(const std::string& path, std::vector<uint8_t>& out);
+    bool ssd_peek_header(const std::string& path, BlockId& id_out, int& token_start,
+                         int& token_count, Codec& codec_out, uint64_t& payload_bytes);
     bool materialize_locked(Block& b, float* k_out, float* v_out);
     bool encode_current_locked(Block& b, Codec codec, std::vector<uint8_t>& blob_out);
     void charge_locked(Block& b); // recompute ram_bytes/ssd_bytes from storage

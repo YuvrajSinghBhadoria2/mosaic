@@ -149,6 +149,64 @@ int main() {
         CHECK(mgr.block_count() == 0 && mgr.ssd_used() == 0, "erase_sequence cleans SSD accounting");
         CHECK(!fs::exists(path), "erase_sequence removes SSD file");
     }
+    // --- AUD-02: real codec in header + restart recovery via recover_ssd ---
+    {
+        std::string dir = base + "/ssd_aud02";
+        int tok = 16, kd = 192;
+        auto K = randvec((size_t)tok*kd, 2.0f, 55), V = randvec((size_t)tok*kd, 2.0f, 66);
+        BlockId id{31, 2, 0};
+        {
+            BlockManager mgr(test_cfg(dir));
+            CHECK(mgr.put_block(id, 0, K.data(), V.data(), tok), "aud02 put");
+            CHECK(mgr.demote_to_ssd(id, Codec::ZLIB), "aud02 demote zlib to SSD");
+        }  // manager destroyed; .bin file remains (restart)
+        // header codec field (offset 36) must record ZLIB=1, not hardcoded 0
+        {
+            FILE* f = std::fopen((dir + "/blk_31_2_0.bin").c_str(), "rb");
+            CHECK(f != nullptr, "aud02 open ssd file");
+            if (f) {
+                int32_t codec_field = -1;
+                std::fseek(f, 36, SEEK_SET);
+                CHECK(std::fread(&codec_field, sizeof(codec_field), 1, f) == 1, "aud02 read codec field");
+                CHECK(codec_field == 1, "AUD-02 header records real codec (ZLIB=1)");
+                std::fclose(f);
+            }
+        }
+        BlockManager mgr2(test_cfg(dir));
+        CHECK(mgr2.block_count() == 0, "aud02 fresh manager empty before recover");
+        CHECK(mgr2.recover_ssd() == 1, "AUD-02 recover_ssd adopts 1 orphan block");
+        CHECK(mgr2.block_count() == 1 && mgr2.ssd_used() > 0, "aud02 recovered accounting");
+        std::vector<float> ko((size_t)tok*kd), vo((size_t)tok*kd);
+        CHECK(mgr2.get_block(id, ko.data(), vo.data()), "AUD-02 get recovered block");
+        CHECK(exact_eq(K, ko) && exact_eq(V, vo), "AUD-02 recovered round-trip exact");
+        CHECK(mgr2.recover_ssd() == 0, "aud02 second recover adopts nothing (idempotent)");
+        mgr2.erase_sequence(31);
+    }
+    // --- AUD-02: invalid header fields are rejected on recovery/read ---
+    for (int bad_kind = 0; bad_kind < 2; bad_kind++) {
+        std::string dir = base + (bad_kind == 0 ? "/ssd_aud02_badcodec" : "/ssd_aud02_badkv");
+        int tok = 16, kd = 192;
+        auto K = randvec((size_t)tok*kd, 2.0f, 77), V = randvec((size_t)tok*kd, 2.0f, 88);
+        BlockId id{32, 0, 0};
+        {
+            BlockManager mgr(test_cfg(dir));
+            CHECK(mgr.put_block(id, 0, K.data(), V.data(), tok), "aud02bad put");
+            CHECK(mgr.demote_to_ssd(id, Codec::RAW), "aud02bad demote");
+        }
+        {
+            FILE* f = std::fopen((dir + "/blk_32_0_0.bin").c_str(), "r+b");
+            CHECK(f != nullptr, "aud02bad open file");
+            if (f) {
+                if (bad_kind == 0) { int32_t v = 99; std::fseek(f, 36, SEEK_SET); std::fwrite(&v, sizeof(v), 1, f); }
+                else { int32_t v = 999; std::fseek(f, 32, SEEK_SET); std::fwrite(&v, sizeof(v), 1, f); }
+                std::fclose(f);
+            }
+        }
+        BlockManager mgr2(test_cfg(dir));
+        CHECK(mgr2.recover_ssd() == 0, bad_kind == 0 ? "AUD-02 codec=99 rejected on recover" : "AUD-02 kv_dim mismatch rejected on recover");
+        std::vector<float> ko((size_t)tok*kd), vo((size_t)tok*kd);
+        CHECK(!mgr2.get_block(id, ko.data(), vo.data()), "aud02bad get fails closed");
+    }
     // --- SSD write-failure injection: block stays put, error reported ---
     {
         auto cfg = test_cfg(base + "/ssdfail");
