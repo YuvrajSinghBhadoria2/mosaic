@@ -1,4 +1,4 @@
-"""RES-03 diagnostic: phase timing for ONE full-size adaptive workload rep.
+"""RES-03 diagnostic (CORRECTION 2026-12-14: total wall = prefill0 128.4s + makespan 127.6s (incl. prefill1 92.8s) = 256.0s/rep, not ~350s; excl-prefill makespan ~34.8s): phase timing for ONE full-size adaptive workload rep.
 Mirrors exp_workload_shift.run_once (adaptive, budget trace ample/tight/ample)
 with per-quantum prints. Labelled diagnostic, not a protocol reproduction."""
 import os, sys, time, pathlib
