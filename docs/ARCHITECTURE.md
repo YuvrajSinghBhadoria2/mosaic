@@ -51,7 +51,7 @@ sequence quality constraint (lossy codecs allowed only where policy permits;
 default: lossy only for dormant blocks, and reported).
 
 ## Controller (v1 analytical, calibrated online)
-On switch-out / pressure event: rank blocks by (predicted restore cost
+On switch-out / over accounted budget (OS pressure sampled/logged only, see README): rank blocks by (predicted restore cost
 increase if demoted) vs bytes freed → demote cheapest-loss blocks first
 (greedy knapsack-lite). Reuse prediction: EMA of inter-access interval per
 sequence + "active this step" flag. Hysteresis: demote only if predicted
