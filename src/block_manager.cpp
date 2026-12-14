@@ -337,21 +337,32 @@ bool BlockManager::promote_to_ram(const BlockId& id) {
 
 bool BlockManager::recompute_range(uint64_t seq, int tok_start, int tok_count) {
     if (tok_count <= 0 || tok_start < 0) return false;
-    if (!recompute_fn_) return false;
+    // AUD-08: validate whole-block alignment BEFORE spending the callback
+    // (previously the replay ran first and misaligned ranges were rejected
+    // only afterwards, wasting the replay and truncating block indices).
+    const int per = cfg_.tokens_per_block;
+    if (per <= 0 || tok_count % per != 0 || tok_start % per != 0) return false;
+    // AUD-08: copy the callback under the lock, invoke it unlocked (the
+    // callback must not race set_recompute_fn, and holding mu_ across a
+    // foreign callback risks deadlock if it re-enters the manager).
+    RecomputeFn fn;
+    {
+        std::lock_guard<std::mutex> lk(mu_);
+        fn = recompute_fn_;
+    }
+    if (!fn) return false;
     std::vector<float> kb((size_t)cfg_.n_layers * tok_count * cfg_.kv_dim);
     std::vector<float> vb(kb.size());
     auto t0 = Clock::now();
-    bool ok = recompute_fn_(seq, tok_start, tok_count, cfg_.n_layers, cfg_.kv_dim,
-                            kb.data(), vb.data());
-    stats_.recompute_seconds += secs_since(t0);
-    stats_.recompute_ops++;
-    stats_.recompute_tokens += (uint64_t)tok_count;
+    bool ok = fn(seq, tok_start, tok_count, cfg_.n_layers, cfg_.kv_dim,
+                 kb.data(), vb.data());
+    {
+        std::lock_guard<std::mutex> lk(mu_);
+        stats_.recompute_seconds += secs_since(t0);
+        stats_.recompute_ops++;
+        stats_.recompute_tokens += (uint64_t)tok_count;
+    }
     if (!ok) return false;
-    // NOTE: a real block for token range [tok_start, tok_start+tok_count) with
-    // tokens_per_block alignment: caller uses recompute_range only when the
-    // range aligns to whole blocks; each layer slice is stored as its block.
-    int per = cfg_.tokens_per_block;
-    if (tok_count % per != 0) return false;
     for (int layer = 0; layer < cfg_.n_layers; layer++) {
         for (int off = 0; off < tok_count; off += per) {
             BlockId id{seq, layer, (tok_start + off) / per};
