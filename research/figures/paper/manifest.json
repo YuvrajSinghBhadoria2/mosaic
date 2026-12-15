@@ -1,0 +1,17 @@
+{
+  "generator": "research/figures/scripts/paper_figures_neurips.py",
+  "style": "white ground, Times serif, ink/gray + #C85A32 accent, vector PDF",
+  "sources": {
+    "benchmarks/results/workload_exp03b_20261215_075426.csv": "dd627626869f7e65",
+    "benchmarks/results/workload_shift_20261215_045733.csv": "d26503f1e711debf",
+    "benchmarks/results/workload_linux_exp03bn_20261215_041820.csv": "3e6f98105c56b2f5",
+    "benchmarks/results/workload_linux_exp03b_20261215_040805.csv": "5c6e34c637cbcc03",
+    "benchmarks/results/workload_shift_v2_20261212_170718.csv": "3707b6a1b960678d",
+    "benchmarks/results/workload_17b_full_20261215_140002.csv": "0c08c6730088ffbb",
+    "benchmarks/results/exp_g2_20261212_213540.csv": "7d96181ac8ffb26f",
+    "benchmarks/results/ablations_20261212_171733.csv": "c09331988391912e",
+    "benchmarks/results/exp_j_20261212_180745.json": "9bb812aa77ebb5cf",
+    "benchmarks/results/exp_j_v3_20261213_122347.json": "6a6784a67be8798b",
+    "benchmarks/results/live_pressure_demo_20261215_140738.json": "5941a2ed445506a4"
+  }
+}

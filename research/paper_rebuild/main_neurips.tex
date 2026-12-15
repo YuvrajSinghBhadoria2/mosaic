@@ -11,7 +11,7 @@
 \usepackage{amssymb}
 \usepackage{microtype}
 \usepackage{xcolor}
-\graphicspath{{../figures/exp03/}{../figures/final/premium/}{../../benchmarks/results/}}
+\graphicspath{{../figures/paper/}{../figures/exp03/}{../figures/final/premium/}{../../benchmarks/results/}}
 \emergencystretch=2em
 
 \title{MOSAIC: Memory-Orchestrated System for Adaptive Inference on CPUs}
@@ -195,7 +195,20 @@ dead-band around the current placement) and minimum residency (a block must
 reside for a minimum interval before re-demotion). Demotion is driven by the
 exact accounted KV budget; OS memory pressure is sampled and logged but does
 not drive placement --- a deliberate scope decision, since accounted bytes
-are the controllable quantity on a shared laptop.
+are the controllable quantity on a shared laptop. Figure~\ref{fig:system}
+summarizes the closed loop.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.98\textwidth]{fig_system.pdf}
+\caption{MOSAIC control loop. Decode produces KV blocks (sequence, layer,
+block); the BlockManager places each block in RAM, Zlib-RAM, SSD, or dropped
+(valid-prefix replay). Byte counters feed the EMA cost model, which together
+with the accounted-RAM budget drives argmin-restore-cost placement. The
+llama.cpp accessor patch provides byte-exact copy-out/copy-in between the
+engine and the BlockManager.}
+\label{fig:system}
+\end{figure}
 
 \begin{center}
 \small
@@ -303,21 +316,26 @@ Linux virtiofs 135M (1st attempt) & 12.445 & 0.571$\times$ & [0.430, 0.708] & 7.
 
 \begin{figure}[t]
 \centering
-\includegraphics[width=0.88\textwidth]{cross_platform.png}
-\caption{C1 lossless leg across runs and operating systems. Whiskers are
-paired-bootstrap 95\% CIs; the dotted line is the 0.90$\times$ PASS
-criterion. The 1.7B scale check (Section~6.2) dilutes the advantage.}
+\includegraphics[width=0.98\textwidth]{fig_c1_forest.pdf}
+\caption{C1 lossless leg (adaptive/static-SSD median-of-medians ratio) by run.
+Whiskers are paired-bootstrap 95\% CIs ($B{=}10000$); dashed line is the
+$0.90\times$ C1 point criterion, dotted line parity. Gray rows are the
+pre-fix historical run and the superseded virtiofs attempt; the accent
+diamond is the SmolLM2-1.7B scale check, whose point estimate misses the
+$0.90\times$ criterion (Section~6.2).}
 \label{fig:cross}
 \end{figure}
 
 \begin{figure}[t]
 \centering
-\includegraphics[width=0.92\textwidth]{makespans.png}\\[4pt]
-\includegraphics[width=0.92\textwidth]{switch_phases.png}
-\caption{EXP-03 workload-shift detail (large prompts, macOS). Top: makespan
-medians with fresh min--max whiskers vs historical v2. Bottom: switch time
-decomposition (snapshot/place/restore means); restore dominates only for
-recomputation. All policies token-exact.}
+\includegraphics[width=0.95\textwidth]{fig_exp03_detail.pdf}
+\caption{EXP-03b reproduction (historical prompt scale, 278/242 tokens,
+macOS). A: median makespan excl.\ prefill (log scale), fresh EXP-03b
+(filled) vs historical v2 (open); whiskers are fresh min--max over $n{=}5$
+repeats. B: switch-time composition (snapshot/place/restore means) with
+totals at right; restore dominates only for recomputation. $^\dagger$RAM-only
+exceeds the tight-phase budget; FP16/INT8 are lossy (C7 FAIL). All policies
+token-exact (320/320).}
 \label{fig:makespans}
 \end{figure}
 
@@ -340,21 +358,22 @@ is correctness insurance (valid-prefix replay), not speed, at these scales.
 
 \begin{figure}[t]
 \centering
-\includegraphics[width=0.95\textwidth]{fig05_recompute_vs_ssd.png}
-\caption{Retrieval vs recomputation (Exp G2): restore times by method
-(left), replay time (center), and replay/SSD-restore ratio (right) for
-$L=64\\ldots2048$. No crossover in range; replay is 54--190$\\times$ SSD
-restore throughout.}
+\includegraphics[width=0.98\textwidth]{fig_crossover.pdf}
+\caption{Restore and replay (Exp G2). A: median restore time by method and
+valid-prefix replay time vs prefix length $L$ (log--log). B: replay /
+SSD-restore ratio; dashed line is parity ($1\times$). No crossover for
+$L\le2048$; replay is 54--190$\times$ SSD restore throughout.}
 \label{fig:crossover}
 \end{figure}
 
 \begin{figure}[t]
 \centering
-\includegraphics[width=0.9\textwidth]{fig10_pareto.png}
-\caption{Pareto view (Exp H v2): median makespan vs median SSD bytes
-written. Open markers are lossy policies, reference-only (C7 FAIL); the
-valid Pareto reading is over the lossless set. Right: adaptive budget sweep
-(ablations, $n{=}2$/cell).}
+\includegraphics[width=0.98\textwidth]{fig_pareto.pdf}
+\caption{Pareto view (Exp H v2, $n{=}5$/policy). A: median makespan excl.\
+prefill (log axis) vs median SSD bytes written; open markers are lossy
+policies, reference-only (C7 FAIL), and the valid Pareto reading is over
+the lossless set. $^\dagger$RAM-only is tight-budget-infeasible. B:
+adaptive budget sweep (ablations, $n{=}2$/cell).}
 \label{fig:pareto}
 \end{figure}
 
@@ -376,11 +395,12 @@ shows the held-out parity failure that motivated the overhead terms.
 
 \begin{figure}[t]
 \centering
-\includegraphics[width=0.88\textwidth]{fig11_residuals.png}
-\caption{Held-out cost-model residuals (Exp J, 19 cells). Left: predicted vs
-actual restore time (log--log); INT8 (orange) sits systematically off-parity.
-Right: per-operation MAPE for the frozen v1 model (circles) and a v3 refit
-(crosses) against the 20\% threshold --- C8 FAIL stands.}
+\includegraphics[width=0.95\textwidth]{fig_residuals.pdf}
+\caption{Held-out cost-model residuals (Exp J, 19 cells). A: predicted vs
+actual restore time (log--log) with parity and $\pm20\%$ band; INT8 (accent)
+sits systematically off-parity. B: per-operation MAPE for the frozen v1
+model (dots) and a v3 refit ($\times$, where fitted) against the 20\% C8
+limit --- C8 FAIL stands (INT8 26.6\%).}
 \label{fig:resid}
 \end{figure}
 
@@ -409,7 +429,7 @@ blocks at 0/35/70\% pressure with token-exactness at every level
 
 \begin{figure}[t]
 \centering
-\includegraphics[width=0.85\textwidth]{live_pressure_response.png}
+\includegraphics[width=0.85\textwidth]{fig_pressure.pdf}
 \caption{External-pressure ramp against the Option B server: squeezer RAM
 growth drives the accounted budget down and demotions up; generated tokens
 remain identical to the unmanaged baseline at every level.}
