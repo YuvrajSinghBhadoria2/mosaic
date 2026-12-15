@@ -36,10 +36,10 @@ plt.rcParams.update({
     "figure.facecolor": BG, "axes.facecolor": BG, "savefig.facecolor": BG,
     "font.family": "sans-serif",
     "font.sans-serif": ["Helvetica Neue", "Arial", "DejaVu Sans"],
-    "font.size": 9,
-    "axes.labelsize": 9,
+    "font.size": 9.5,
+    "axes.labelsize": 9.5,
     "axes.labelcolor": SUB,
-    "xtick.labelsize": 8.5, "ytick.labelsize": 8.5,
+    "xtick.labelsize": 9, "ytick.labelsize": 9,
     "text.color": INK,
     "axes.edgecolor": AXIS, "axes.linewidth": 0.85,
     "xtick.color": SUB, "ytick.color": SUB,
@@ -47,8 +47,8 @@ plt.rcParams.update({
     "xtick.minor.size": 0, "ytick.minor.size": 0,
     "pdf.fonttype": 42,
 })
-FS_ANN = 8.5   # all direct annotations / value labels
-FS_PANEL = 9.5  # panel titles (premium_style: regular weight, header color)
+FS_ANN = 9.0   # all direct annotations / value labels
+FS_PANEL = 10  # panel titles (premium_style: regular weight, header color)
 
 def style_ax(ax, ygrid=False, xgrid=False):
     for side in ("top", "right", "left"):
@@ -69,7 +69,7 @@ def panel(ax, letter, title):
 
 def headline(fig, text):
     fig.text(0.075, 0.95, text, fontfamily=["Arial", "Helvetica Neue", "DejaVu Sans"],
-             fontsize=13, fontweight="bold", color=INK, va="center", ha="left")
+             fontsize=14, fontweight="bold", color=INK, va="center", ha="left")
     return fig
 
 def save(fig, stem):
@@ -102,11 +102,11 @@ def boot_ci(rows, B=10000, seed=20261212):
 
 # ------------------------------------------------------------------ C1 forest
 RUNS = [
-    ("EXP-03b macOS, 278/242", "workload_exp03b_20261215_075426.csv", 0.599, (0.589, 0.674), "fresh"),
-    ("EXP-03 macOS, 3336/2904", "workload_shift_20261215_045733.csv", 0.592, (0.473, 0.644), "fresh"),
+    ("EXP-03b macOS · 278/242", "workload_exp03b_20261215_075426.csv", 0.599, (0.589, 0.674), "fresh"),
+    ("EXP-03 macOS · 3336/2904", "workload_shift_20261215_045733.csv", 0.592, (0.473, 0.644), "fresh"),
     ("Linux native-fs", "workload_linux_exp03bn_20261215_041820.csv", 0.557, (0.543, 0.604), "fresh"),
     ("Historical v2 (pre-fix)", "workload_shift_v2_20261212_170718.csv", 0.804, (0.646, 0.952), "hist"),
-    ("Linux virtiofs (superseded)", "workload_linux_exp03b_20261215_040805.csv", 0.571, (0.430, 0.708), "hist"),
+    ("Virtiofs (superseded)", "workload_linux_exp03b_20261215_040805.csv", 0.571, (0.430, 0.708), "hist"),
     ("1.7B scale check", "workload_17b_full_20261215_140002.csv", 0.931, (0.895, 0.949), "scale"),
 ]
 forest = []
@@ -118,8 +118,8 @@ for lab, fn, er, eci, sty in RUNS:
     forest.append((lab, r, lo, hi, sty))
     print(f"C1 {lab:30s} {r:.3f} [{lo:.3f}, {hi:.3f}]")
 
-fig, ax = plt.subplots(figsize=(5.5, 2.6))
-fig.subplots_adjust(left=0.335, right=0.985, top=0.84, bottom=0.19)
+fig, ax = plt.subplots(figsize=(5.5, 2.35))
+fig.subplots_adjust(left=0.325, right=0.985, top=0.82, bottom=0.18)
 headline(fig, "Adaptive beats static SSD at 135M on both OSes")
 ys = list(range(len(forest)))[::-1]
 for yi, (lab, r, lo, hi, sty) in zip(ys, forest):
@@ -135,7 +135,7 @@ ax.axvline(0.90, color=INK, ls=(0, (4, 2)), lw=1.0, zorder=1)
 ax.axvline(1.0, color=FAINT, ls=(0, (1.5, 2)), lw=1.0, zorder=1)
 ax.text(0.892, 5.48, r"C1 PASS $\leq$0.90$\times$ ", ha="right", va="center", fontsize=FS_ANN, color=INK)
 ax.text(1.008, 5.48, " parity", ha="left", va="center", fontsize=FS_ANN, color=FAINT)
-ax.set_yticks(ys); ax.set_yticklabels([f[0] for f in forest], fontsize=9)
+ax.set_yticks(ys); ax.set_yticklabels([f[0] for f in forest], fontsize=9.5)
 for t, (_, _, _, _, sty) in zip(ax.get_yticklabels(), forest):
     if sty == "hist": t.set_color(FAINT)
 ax.tick_params(axis="y", length=0)
@@ -153,7 +153,7 @@ fj = json.loads((RES / "workload_exp03b_20261215_075426.json").read_text())
 assert fj["prompt_tokens"] == [278, 242]
 POLS = ["ram_only", "static_fp16", "static_int8", "adaptive", "static_zlib", "static_ssd", "static_recompute"]
 PLAB = {"ram_only": r"RAM-only$^\dagger$", "static_fp16": "FP16 (lossy)", "static_int8": "INT8 (lossy)",
-        "adaptive": "Adaptive (MOSAIC)", "static_zlib": "Zlib", "static_ssd": "Static SSD",
+        "adaptive": "Adaptive", "static_zlib": "Zlib", "static_ssd": "Static SSD",
         "static_recompute": "Recompute"}
 fm_ = {p: med(fr, p) for p in POLS}; hm_ = {p: med(hr, p)[0] for p in POLS}
 sw = {}
@@ -162,8 +162,8 @@ for p in POLS:
     sw[p] = [statistics.mean(float(r[k]) for r in rr) for k in
              ("switch_snapshot_s", "switch_place_s", "switch_restore_s")]
 
-fig, (a1, a2) = plt.subplots(2, 1, figsize=(5.5, 3.55))
-fig.subplots_adjust(left=0.215, right=0.985, top=0.82, bottom=0.11, hspace=0.55)
+fig, (a1, a2) = plt.subplots(2, 1, figsize=(5.5, 3.3))
+fig.subplots_adjust(left=0.165, right=0.985, top=0.83, bottom=0.10, hspace=0.68)
 headline(fig, "Adaptive leads the lossless policies")
 yy = list(range(len(POLS)))
 for yi, p in zip(yy, POLS):
@@ -175,7 +175,7 @@ for yi, p in zip(yy, POLS):
     if p in ("adaptive", "static_ssd"):
         a1.text(f0, yi - 0.52, f"{f0:.2f} s", ha="center", va="center", fontsize=FS_ANN, color=INK,
                 bbox=dict(facecolor=BG, edgecolor="none", pad=1.0), zorder=7)
-a1.set_yticks(yy); a1.set_yticklabels([PLAB[p] for p in POLS], fontsize=9)
+a1.set_yticks(yy); a1.set_yticklabels([PLAB[p] for p in POLS], fontsize=9.5)
 a1.tick_params(axis="y", length=0)
 a1.set_xscale("log"); a1.set_xlim(0.75, 95); a1.set_ylim(-0.62, len(POLS) - 0.38)
 a1.set_xticks([1, 2, 5, 10, 20, 50]); a1.xaxis.set_major_formatter(mticker.ScalarFormatter())
@@ -196,7 +196,7 @@ for yi, p in zip(yy, POLS):
             a2.text(left + sh / 2, yi, lab, ha="center", va="center", fontsize=FS_ANN, color=tc)
         left += sh
     a2.text(102, yi, f"{tot:.2f} s", va="center", fontsize=FS_ANN, color=SUB)
-a2.set_yticks(yy); a2.set_yticklabels([PLAB[p] for p in POLS], fontsize=9)
+a2.set_yticks(yy); a2.set_yticklabels([PLAB[p] for p in POLS], fontsize=9.5)
 a2.tick_params(axis="y", length=0)
 a2.set_xlim(0, 120); a2.set_ylim(-0.62, len(POLS) - 0.38)
 a2.set_xticks([0, 25, 50, 75, 100])
@@ -216,8 +216,8 @@ for m, s in g2.items(): assert [x[0] for x in s] == Ls, m
 ratio = [r[1] / s[1] for r, s in zip(g2["recompute"], g2["ssd_warm"])]
 assert abs(min(ratio) - 54.2) < 0.6 and abs(max(ratio) - 190.0) < 0.6, ratio
 
-fig, (b1, b2) = plt.subplots(1, 2, figsize=(5.5, 2.65), gridspec_kw={"width_ratios": [1.35, 1]})
-fig.subplots_adjust(left=0.115, right=0.985, top=0.79, bottom=0.17, wspace=0.30)
+fig, (b1, b2) = plt.subplots(1, 2, figsize=(5.5, 2.45), gridspec_kw={"width_ratios": [1.35, 1]})
+fig.subplots_adjust(left=0.115, right=0.985, top=0.77, bottom=0.16, wspace=0.30)
 headline(fig, "Replay never beats SSD restore")
 SER = [("ssd_warm", ACCENT, "-", "o", "SSD restore", 0.30),
        ("ssd_direct", MID, "--", "s", "SSD direct", 1.0),
@@ -267,8 +267,8 @@ for tf in (0.15, 0.3, 0.6, 1.0):
     assert len(v) == 2, (tf, v)
     sweep.append((tf, statistics.median(v)))
 
-fig, (c1, c2) = plt.subplots(1, 2, figsize=(5.5, 2.75))
-fig.subplots_adjust(left=0.125, right=0.985, top=0.79, bottom=0.17, wspace=0.32)
+fig, (c1, c2) = plt.subplots(1, 2, figsize=(5.5, 2.55))
+fig.subplots_adjust(left=0.17, right=0.985, top=0.75, bottom=0.16, wspace=0.32)
 headline(fig, "Adaptive cuts SSD writes and makespan")
 PSTY = {
     "ram_only": (r"RAM-only$^\dagger$", FAINT, "o", True),
@@ -299,7 +299,7 @@ c1.set_yticks([1.5, 2, 3, 5, 10, 20, 40])
 c1.set_yticklabels(["1.5", "2", "3", "5", "10", "20", "40"])
 c1.yaxis.set_minor_formatter(mticker.NullFormatter())
 c1.set_xlabel("Median SSD bytes written (MB)")
-c1.set_ylabel("Median makespan excl. prefill (s, log scale)")
+c1.set_ylabel("Median makespan\nexcl. prefill (s, log scale)", labelpad=4)
 style_ax(c1, ygrid=True)
 panel(c1, "A", "Makespan vs SSD writes (H v2)")
 
@@ -312,7 +312,7 @@ c2.set_xlim(0.08, 1.08); c2.set_ylim(0.68, 1.72)
 c2.set_xticks([0.15, 0.3, 0.6, 1.0]); c2.xaxis.set_major_formatter(mticker.FormatStrFormatter("%.2f"))
 c2.set_yticks([0.8, 1.0, 1.2, 1.4, 1.6]); c2.yaxis.set_major_formatter(mticker.FormatStrFormatter("%.1f"))
 c2.set_xlabel("Tight-budget fraction")
-c2.set_ylabel("Median makespan excl. prefill (s)")
+c2.set_ylabel("Median makespan\nexcl. prefill (s)", labelpad=4)
 style_ax(c2)
 panel(c2, "B", "Adaptive budget sweep")
 save(fig, "fig_pareto")
@@ -324,8 +324,8 @@ cells = J["heldout_cells"]; assert len(cells) == 19
 OPS = {"ssd": (INK, "s"), "int8": (ACCENT, "P"), "fp16": (MID, "o"),
        "zlib": (MID, "^"), "recompute": (INK, "x")}
 ANCH = {"ssd": (14, 12), "int8": (-24, 16), "fp16": (11, -13), "zlib": (11, 2), "recompute": (9, -3)}
-fig, (d1, d2) = plt.subplots(1, 2, figsize=(5.5, 2.75))
-fig.subplots_adjust(left=0.125, right=0.985, top=0.79, bottom=0.17, wspace=0.34)
+fig, (d1, d2) = plt.subplots(1, 2, figsize=(5.5, 2.55))
+fig.subplots_adjust(left=0.145, right=0.985, top=0.77, bottom=0.16, wspace=0.34)
 headline(fig, "Cost model fails held-out prediction")
 allv = [c["actual_s"] for c in cells] + [c["pred_s"] for c in cells]
 mn, mx = min(allv) * 0.55, max(allv) * 1.45
@@ -362,7 +362,7 @@ d2.text(20.9, 1.0, "C8 limit 20%", ha="center", va="center", fontsize=FS_ANN, co
         bbox=dict(facecolor=BG, edgecolor="none", pad=1.2), zorder=6)
 d2.text(0.98, 0.97, r"$\bullet$ v1 frozen   $\times$ v3 refit", transform=d2.transAxes,
         fontsize=FS_ANN, color=SUB, ha="right", va="top")
-d2.set_yticks(range(len(order))); d2.set_yticklabels(order, fontsize=9)
+d2.set_yticks(range(len(order))); d2.set_yticklabels(order, fontsize=9.5)
 d2.tick_params(axis="y", length=0)
 d2.set_xlim(0, 31); d2.set_ylim(-0.55, len(order) - 0.30)
 d2.set_xticks([0, 10, 20, 30]); d2.xaxis.set_major_formatter(mticker.FormatStrFormatter("%.0f"))
@@ -376,8 +376,8 @@ dp = json.loads((RES / "live_pressure_demo_20261215_140738.json").read_text())
 steps = dp["steps"]
 assert [(s["pressure_level"], s["demoted"], s["token_exact"]) for s in steps] == \
        [(0.0, 0, True), (0.35, 728, True), (0.7, 1542, True)]
-fig, e1 = plt.subplots(figsize=(4.4, 2.25))
-fig.subplots_adjust(left=0.135, right=0.87, top=0.80, bottom=0.19)
+fig, e1 = plt.subplots(figsize=(4.4, 2.1))
+fig.subplots_adjust(left=0.135, right=0.87, top=0.81, bottom=0.18)
 headline(fig, "Demotions track external pressure")
 xs = [0, 1, 2]
 e1.bar(xs, [s["demoted"] for s in steps], color=ACCENT, width=0.52, zorder=3)
@@ -424,8 +424,8 @@ gw_vals = [v["argmax_vs_ram"] for v in GW["arms"].values()]
 assert sorted(gw_vals) == [246, 247, 247, 248, 248]
 GATE = 251
 
-fig, (s1, s2) = plt.subplots(1, 2, figsize=(5.5, 2.6), gridspec_kw={"width_ratios": [1.25, 1]})
-fig.subplots_adjust(left=0.095, right=0.985, top=0.79, bottom=0.17, wspace=0.52)
+fig, (s1, s2) = plt.subplots(1, 2, figsize=(5.5, 2.4), gridspec_kw={"width_ratios": [1.25, 1]})
+fig.subplots_adjust(left=0.095, right=0.985, top=0.77, bottom=0.16, wspace=0.52)
 headline(fig, "No granularity makes lossy compression safe")
 safe = [v >= GATE for v in per_layer]
 s1.scatter([i for i in range(30) if not safe[i]], [v for v in per_layer if v < GATE],
@@ -458,7 +458,7 @@ for yi, (lab, v) in zip(yy2, cats):
     s2.text(v + 0.35, yi, f"{v}", va="center", fontsize=FS_ANN, color=INK)
 s2.axvline(GATE, color=INK, ls=(0, (4, 2)), lw=1.0, zorder=1)
 s2.text(GATE, len(cats) - 0.15, " gate", fontsize=FS_ANN, color=INK, va="center")
-s2.set_yticks(yy2); s2.set_yticklabels([c[0] for c in cats], fontsize=9)
+s2.set_yticks(yy2); s2.set_yticklabels([c[0] for c in cats], fontsize=9.5)
 s2.tick_params(axis="y", length=0)
 s2.set_xlim(240, 256.5); s2.set_ylim(-0.55, len(cats) - 0.30)
 s2.set_xticks([242, 246, 250, 254])
