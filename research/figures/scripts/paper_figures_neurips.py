@@ -162,16 +162,16 @@ for p in POLS:
     sw[p] = [statistics.mean(float(r[k]) for r in rr) for k in
              ("switch_snapshot_s", "switch_place_s", "switch_restore_s")]
 
-fig, (a1, a2) = plt.subplots(2, 1, figsize=(5.5, 3.3))
-fig.subplots_adjust(left=0.165, right=0.985, top=0.83, bottom=0.10, hspace=0.68)
+fig, (a1, a2) = plt.subplots(2, 1, figsize=(5.5, 3.45))
+fig.subplots_adjust(left=0.165, right=0.985, top=0.83, bottom=0.10, hspace=0.60)
 headline(fig, "Adaptive leads the lossless policies")
 yy = list(range(len(POLS)))
 for yi, p in zip(yy, POLS):
     f0, f1, f2 = fm_[p]
     c = ACCENT if p == "adaptive" else INK
     a1.plot([f1, f2], [yi, yi], color=c, lw=1.3, solid_capstyle="round", zorder=3)
-    a1.scatter([hm_[p]], [yi], s=58, marker="o", facecolor=BG, edgecolor=FAINT, linewidths=1.1, zorder=4)
-    a1.scatter([f0], [yi], s=58, marker="o", facecolor=c, edgecolor="none", zorder=5)
+    a1.scatter([hm_[p]], [yi], s=85, marker="o", facecolor=BG, edgecolor=FAINT, linewidths=1.1, zorder=4)
+    a1.scatter([f0], [yi], s=85, marker="o", facecolor=c, edgecolor="none", zorder=5)
     if p in ("adaptive", "static_ssd"):
         a1.text(f0, yi - 0.52, f"{f0:.2f} s", ha="center", va="center", fontsize=FS_ANN, color=INK,
                 bbox=dict(facecolor=BG, edgecolor="none", pad=1.0), zorder=7)
@@ -191,9 +191,7 @@ for yi, p in zip(yy, POLS):
     vals = sw[p]; tot = sum(vals); left = 0.0
     for v, (c, lab, tc) in zip(vals, SEG):
         sh = v / tot * 100
-        a2.barh(yi, sh, left=left, height=0.6, color=c, edgecolor="white", linewidth=0.8)
-        if sh >= 14:
-            a2.text(left + sh / 2, yi, lab, ha="center", va="center", fontsize=FS_ANN, color=tc)
+        a2.barh(yi, sh, left=left, height=0.68, color=c, edgecolor=BG, linewidth=1.0)
         left += sh
     a2.text(102, yi, f"{tot:.2f} s", va="center", fontsize=FS_ANN, color=SUB)
 a2.set_yticks(yy); a2.set_yticklabels([PLAB[p] for p in POLS], fontsize=9.5)
@@ -202,7 +200,7 @@ a2.set_xlim(0, 120); a2.set_ylim(-0.62, len(POLS) - 0.38)
 a2.set_xticks([0, 25, 50, 75, 100])
 a2.set_xlabel(r"Share of switch time (%; total at right)")
 style_ax(a2)
-panel(a2, "B", "Switch-time composition")
+panel(a2, "B", "Switch-time composition: snapshot, place, restore")
 save(fig, "fig_exp03_detail")
 
 # ------------------------------------------------------------------ crossover
@@ -243,8 +241,6 @@ b2.bar(range(len(Ls)), ratio, color=ACCENT, width=0.6, zorder=3)
 for i, r in enumerate(ratio):
     b2.text(i, r + 6, f"{r:.0f}$\\times$", ha="center", fontsize=FS_ANN, color=INK)
 b2.axhline(1.0, color=INK, ls=(0, (4, 2)), lw=1.0)
-b2.text(5.42, 11, r"parity ($1\times$)", fontsize=FS_ANN, color=SUB, ha="right",
-        bbox=dict(facecolor=BG, edgecolor="none", pad=1.2))
 b2.set_xticks(range(len(Ls))); b2.set_xticklabels([str(x) for x in Ls])
 b2.set_yticks([0, 50, 100, 150, 200]); b2.yaxis.set_major_formatter(mticker.FormatStrFormatter("%.0f"))
 b2.set_ylim(0, 218)
@@ -281,7 +277,7 @@ PSTY = {
 }
 for p, (lab, c, mk, filled) in PSTY.items():
     yv, x = rows_h[p]
-    c1.scatter([x], [yv], s=240 if mk == "*" else 82, marker=mk,
+    c1.scatter([x], [yv], s=240 if mk == "*" else 95, marker=mk,
                facecolor=c if filled else "white", edgecolor=INK if not filled else c,
                linewidths=1.2, zorder=5)
 for p, (tx, ty) in {"static_zlib": (3.5, 6.25), "static_recompute": (3.5, 37.86),
@@ -289,7 +285,7 @@ for p, (tx, ty) in {"static_zlib": (3.5, 6.25), "static_recompute": (3.5, 37.86)
     c1.text(tx, ty, PSTY[p][0], fontsize=FS_ANN, va="center",
             color=INK if p == "adaptive" else SUB)
 c1.text(90.8, 6.4, "Static SSD", fontsize=FS_ANN, va="center", ha="center", color=INK)
-for p, (tx, ty) in {"static_int8": (7.0, 3.6), "ram_only": (7.0, 2.1), "static_fp16": (7.0, 1.18)}.items():
+for p, (tx, ty) in {"static_int8": (8.0, 4.2), "ram_only": (8.0, 2.3), "static_fp16": (8.0, 1.35)}.items():
     yv, x = rows_h[p]
     c1.plot([x + 0.8, tx - 0.8], [yv, ty], color=FAINT, lw=0.9, zorder=2)
     c1.text(tx, ty, PSTY[p][0], fontsize=FS_ANN, va="center", color=SUB,
