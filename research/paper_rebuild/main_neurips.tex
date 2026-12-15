@@ -1,6 +1,7 @@
 \documentclass{article}
 \usepackage[utf8]{inputenc}
 \usepackage[T1]{fontenc}
+\PassOptionsToPackage{hidelinks}{hyperref}
 \usepackage[preprint]{neurips_2026}
 \usepackage{hyperref}
 \usepackage{url}
@@ -302,11 +303,22 @@ Linux virtiofs 135M (1st attempt) & 12.445 & 0.571$\times$ & [0.430, 0.708] & 7.
 
 \begin{figure}[t]
 \centering
-\includegraphics[width=0.92\textwidth]{cross_platform.png}
+\includegraphics[width=0.88\textwidth]{cross_platform.png}
 \caption{C1 lossless leg across runs and operating systems. Whiskers are
 paired-bootstrap 95\% CIs; the dotted line is the 0.90$\times$ PASS
 criterion. The 1.7B scale check (Section~6.2) dilutes the advantage.}
 \label{fig:cross}
+\end{figure}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.92\textwidth]{makespans.png}\\[4pt]
+\includegraphics[width=0.92\textwidth]{switch_phases.png}
+\caption{EXP-03 workload-shift detail (large prompts, macOS). Top: makespan
+medians with fresh min--max whiskers vs historical v2. Bottom: switch time
+decomposition (snapshot/place/restore means); restore dominates only for
+recomputation. All policies token-exact.}
+\label{fig:makespans}
 \end{figure}
 
 \subsection{RQ2: Does the advantage survive model scale? (1.7B)}
@@ -328,7 +340,17 @@ is correctness insurance (valid-prefix replay), not speed, at these scales.
 
 \begin{figure}[t]
 \centering
-\includegraphics[width=0.95\textwidth]{fig10_pareto.png}
+\includegraphics[width=0.95\textwidth]{fig05_recompute_vs_ssd.png}
+\caption{Retrieval vs recomputation (Exp G2): restore times by method
+(left), replay time (center), and replay/SSD-restore ratio (right) for
+$L=64\\ldots2048$. No crossover in range; replay is 54--190$\\times$ SSD
+restore throughout.}
+\label{fig:crossover}
+\end{figure}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.9\textwidth]{fig10_pareto.png}
 \caption{Pareto view (Exp H v2): median makespan vs median SSD bytes
 written. Open markers are lossy policies, reference-only (C7 FAIL); the
 valid Pareto reading is over the lossless set. Right: adaptive budget sweep
@@ -354,7 +376,7 @@ shows the held-out parity failure that motivated the overhead terms.
 
 \begin{figure}[t]
 \centering
-\includegraphics[width=0.92\textwidth]{fig11_residuals.png}
+\includegraphics[width=0.88\textwidth]{fig11_residuals.png}
 \caption{Held-out cost-model residuals (Exp J, 19 cells). Left: predicted vs
 actual restore time (log--log); INT8 (orange) sits systematically off-parity.
 Right: per-operation MAPE for the frozen v1 model (circles) and a v3 refit
@@ -545,6 +567,7 @@ accessed 2025. KV-cache patch source: this artifact corpus.
 
 \appendix
 \section{Artifacts and Reproducibility}
+\sloppy
 Frozen baseline: tag \texttt{mosaic-v1.0} (commit \texttt{144094b}), never
 moved; all result files are add-only since freeze. Validation:
 \texttt{python3 benchmarks/orchestrator.py validate} checks tag integrity
