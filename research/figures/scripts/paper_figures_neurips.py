@@ -119,10 +119,10 @@ LABELS = {"ram_only": "RAM only", "static_int8": "INT8", "static_fp16": "FP16", 
 fm_ = {p: med(fr, p) for p in ORDER}
 assert abs(fm_["adaptive"][0] - 3.572) < 0.01 and abs(fm_["static_ssd"][0] - 5.962) < 0.01
 
-fig, axes = plt.subplots(2, 2, figsize=(5.5, 3.6))
-fig.subplots_adjust(left=0.09, right=0.98, top=0.96, bottom=0.10, wspace=0.28, hspace=0.85)
+fig, axes = plt.subplots(1, 4, figsize=(7.0, 1.75))
+fig.subplots_adjust(left=0.055, right=0.98, top=0.92, bottom=0.38, wspace=0.38)
 
-ax = axes[0, 0]
+ax = axes[0]
 style_ax(ax, ygrid=True)
 for i, pol in enumerate(ORDER):
     vals = np.sort([float(r["makespan_excl_prefill_s"]) for r in fr if r["policy"] == pol])
@@ -136,11 +136,11 @@ for i, pol in enumerate(ORDER):
 ax.set_yscale("log"); ax.set_ylim(0.85, 130)
 ax.set_yticks([1, 10, 100]); ax.yaxis.set_major_formatter(mticker.FuncFormatter(lambda v, _: "%g" % v))
 ax.set_xticks(range(len(ORDER)))
-ax.set_xticklabels(["RAM", "INT8", "FP16", "Adapt", "SSD", "Zlib", "Recomp"])
-ax.set_ylabel("Makespan excl. prefill (s)")
-panel_label(ax, "(a) Makespan by policy (EXP-03b, per-rep)")
+ax.set_xticklabels(["RAM", "INT8", "FP16", "Adapt", "SSD", "Zlib", "Recomp"], rotation=90, ha="right")
+ax.set_ylabel("Makespan (s, log)")
+panel_label(ax, "(a) Makespan by policy", y=-0.62)
 
-ax = axes[0, 1]
+ax = axes[1]
 style_ax(ax, ygrid=True)
 pols = ["adaptive", "static_ssd"]; x = np.arange(len(pols)); w = 0.34
 BARCOL = {"adaptive": ("#CBD5E1", TEAL), "static_ssd": ("#CBD5E1", SLATE)}
@@ -154,12 +154,12 @@ for j, (ver, meds) in enumerate((("v1", v1med), ("v2", v2med))):
         m = meds[p]
         ax.bar([xi], [m], width=w, color=BARCOL[p][j], zorder=3)
         ax.text(xi, m + 0.14, ver, ha="center", fontsize=7.5, color=SUB, zorder=4)
-ax.set_xticks(x); ax.set_xticklabels(["adaptive", "static SSD"])
+ax.set_xticks(x); ax.set_xticklabels(["adaptive", "static SSD"], rotation=22, ha="right")
 ax.set_ylim(0, 5.6)
-ax.set_ylabel("Median makespan\nexcl. prefill (s)")
-panel_label(ax, "(b) Controller fix, v1 to v2")
+ax.set_ylabel("Median (s)")
+panel_label(ax, "(b) Controller fix, v1 to v2", y=-0.62)
 
-ax = axes[1, 0]
+ax = axes[2]
 style_ax(ax, ygrid=True)
 CORDER = ORDER[:-1]  # excl. recompute (switch restore dominates; see caption)
 comps = [("switch_snapshot_s", PHASE_COLORS["snapshot"], "snapshot"),
@@ -186,12 +186,12 @@ for lab, (b0, vals) in seg.items():
     ax.plot([last + 0.29, last + 0.55], [my, my], color="#94A3B8", lw=0.9, zorder=2)
     ax.text(last + 0.62, my, lab, va="center", fontsize=7.5, color=INK, zorder=4)
 ax.set_xticks(range(len(CORDER)))
-ax.set_xticklabels(["RAM", "INT8", "FP16", "Adapt", "SSD", "Zlib"])
+ax.set_xticklabels(["RAM", "INT8", "FP16", "Adapt", "SSD", "Zlib"], rotation=90, ha="right")
 ax.set_xlim(-0.6, last + 2.1); ax.set_ylim(0, 6.9)
 ax.set_ylabel("Seconds (median)")
-panel_label(ax, "(c) Switch-cost breakdown")
+panel_label(ax, "(c) Switch-cost breakdown", y=-0.62)
 
-ax = axes[1, 1]
+ax = axes[3]
 style_ax(ax, ygrid=True)
 tight_mb = 26910720 * 0.3 / 1e6
 fvals = [statistics.median(float(r["ram_used"]) for r in hv2 if r["policy"] == p) / 1e6 for p in ORDER]
@@ -204,12 +204,12 @@ for i, (p, v) in enumerate(zip(ORDER, fvals)):
     else:  # lossy: hatched
         ax.bar([i], [v], width=0.58, facecolor="white", edgecolor=st["color"], hatch="///", linewidth=0.8, zorder=3)
 ax.axhline(tight_mb, color=CRIMSON, linestyle=(0, (4, 2)), linewidth=1.1, zorder=4)
-ax.text(6.45, 28.2, "tight budget 8.1 MB", fontsize=6.8, color=SUB, ha="right", va="center")
+ax.text(6.45, 28.2, "tight 8.1 MB", fontsize=6.8, color=SUB, ha="right", va="center")
 ax.set_xticks(range(len(ORDER)))
-ax.set_xticklabels(["RAM", "INT8", "FP16", "Adapt", "SSD", "Zlib", "Recomp"])
+ax.set_xticklabels(["RAM", "INT8", "FP16", "Adapt", "SSD", "Zlib", "Recomp"], rotation=90, ha="right")
 ax.set_ylim(0, 30)
-ax.set_ylabel("Accounted RAM (MB)")
-panel_label(ax, "(d) Footprint vs tight budget")
+ax.set_ylabel("RAM (MB)")
+panel_label(ax, "(d) Footprint vs budget", y=-0.62)
 save(fig, "fig_exp03_detail")
 
 # ------------------------------------------------------------------ crossover
@@ -251,10 +251,11 @@ panel_label(b1, "(a) Restore and replay vs $L$ (log-log)")
 x = np.arange(len(Ls))
 b2.bar(x, ratio, width=0.62, color=CRIMSON, zorder=3)
 for i, r in enumerate(ratio):
-    dy = 14 if (i > 0 and abs(r - ratio[i - 1]) < 15) else 5  # stagger close pairs
-    b2.text(i, r + dy, f"{r:.0f}$\\times$", ha="center", fontsize=6.8, color=INK)
+    off_pt = 8 if i == 3 else (3 if i == 4 else 5)  # stagger 110x (+8pt) vs 106x (+3pt)
+    b2.annotate(f"{r:.0f}$\\times$", xy=(i, r), xytext=(0, off_pt), textcoords="offset points",
+                ha="center", va="bottom", fontsize=6.8, color=INK)
 b2.axhline(1.0, color=INK, ls=(0, (4, 2)), lw=1.0)
-b2.set_xticks(x); b2.set_xticklabels(["64", "128", "256", "512", "1k", "2k"], rotation=28, ha="right")
+b2.set_xticks(x); b2.set_xticklabels(["64", "128", "256", "512", "1k", "2k"], rotation=22, ha="right")
 b2.set_yticks([0, 50, 100, 150, 200]); b2.yaxis.set_major_formatter(mticker.FormatStrFormatter("%.0f"))
 b2.set_ylim(0, max(ratio) * 1.18)
 b2.set_xlabel(r"Prefix length $L$ (tokens)")
@@ -296,9 +297,9 @@ for p in PSTY_ORDER:
                           markerfacecolor=ss["facecolor"], markeredgecolor=ss["edgecolor"],
                           markeredgewidth=ss["linewidth"], markersize=7,
                           label=LEG_LAB[p]))
-c1.legend(handles=handles, loc="lower center", bbox_to_anchor=(0.5, 1.02), ncol=4,
-          frameon=False, handletextpad=0.2, columnspacing=0.9, borderaxespad=0.0)
-c1.set_yscale("log"); c1.set_ylim(1.05, 60); c1.set_xlim(-4, 106)
+fig.legend(handles=handles, loc="upper center", bbox_to_anchor=(0.5, 0.99), ncol=4,
+           frameon=False, handletextpad=0.2, columnspacing=0.9, borderaxespad=0.0)
+c1.set_yscale("log"); c1.set_ylim(1.05, 60); c1.set_xlim(-8, 108)
 c1.set_yticks([1.5, 2, 3, 5, 10, 20, 40])
 c1.set_yticklabels(["1.5", "2", "3", "5", "10", "20", "40"])
 c1.yaxis.set_minor_formatter(mticker.NullFormatter())
