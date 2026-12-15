@@ -13,8 +13,10 @@
 \usepackage{xcolor}
 \usepackage{tikz}
 \usetikzlibrary{arrows.meta}
-\usepackage[htt]{hyphenat}
-\usepackage{xurl}
+\usepackage{hyphenat}
+\usepackage[scaled=0.86]{inconsolata}
+\urlstyle{tt}
+\def\UrlBreaks{\do\/\do\_\do\-}
 \usepackage{placeins}
 \definecolor{accentc}{HTML}{0F766E}
 \definecolor{inkc}{HTML}{1A1A18}
@@ -638,7 +640,7 @@ accessed 2026.
 
 \appendix
 \section{Artifacts and Reproducibility}
-\sloppy
+\begin{sloppypar}
 Frozen baseline: tag \texttt{mosaic-v1.0} (commit \texttt{144094b}), never
 moved; all result files are add-only since freeze. Validation:
 \texttt{python3 benchmarks/orchestrator.py validate} checks tag integrity
@@ -660,8 +662,10 @@ to \path{tools/server/server-context.cpp} atop the accessor patch at
 clang with \texttt{-O3 -mavx2 -mf16c -mfma -shared -fPIC} for
 \texttt{libq8.so} (CMake builds the macOS dylib only); \texttt{python3-regex}
 required by the vendored tokenizer.
+\end{sloppypar}
 
 \section{Supplementary Demo Artifact}
+\begin{sloppypar}
 The Option-B live pressure console (slider-driven external RAM squeezer
 coupled to the accounted budget, live counters/tier shares/request ledger)
 is a demonstration artifact of the released code
@@ -671,6 +675,7 @@ screenshot is stored with the artifacts
 embedded here: quantitative claims in the body rest on the tabulated server
 measurements (Section~6.6) and the pressure-response chart
 (Figure~\ref{fig:pressure}), not on UI imagery.
+\end{sloppypar}
 
 \clearpage
 \section{Selectivity Maps}
