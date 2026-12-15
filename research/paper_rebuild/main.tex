@@ -1,0 +1,610 @@
+\documentclass[10pt]{article}
+\usepackage{mathptmx}
+\usepackage[letterpaper,left=1.35in,right=1.35in,top=1in,bottom=1in]{geometry}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{xcolor}
+\usepackage{microtype}
+\usepackage{titlesec}
+\usepackage[hidelinks]{hyperref}
+
+\definecolor{accent}{HTML}{C85A32}
+\definecolor{inkc}{HTML}{191918}
+\definecolor{subc}{HTML}{5E5D59}
+
+\titleformat{\section}{\normalfont\large\bfseries}{\thesection}{0.7em}{}
+\titleformat{\subsection}{\normalfont\normalsize\bfseries}{\thesubsection}{0.7em}{}
+\titlespacing*{\section}{0pt}{14pt}{6pt}
+\titlespacing*{\subsection}{0pt}{10pt}{4pt}
+\setlength{\parskip}{4pt}
+\setlength{\parindent}{0pt}
+
+\graphicspath{{../figures/exp03/}{../figures/final/premium/}{../../benchmarks/results/}}
+
+\begin{document}
+
+\begin{center}
+{\LARGE\bfseries MOSAIC: Memory-Orchestrated System for\\
+Adaptive Inference on CPUs\par}
+\vspace{10pt}
+{\large Anonymous Authors\par}
+\vspace{4pt}
+{\small Code and measurement artifacts accompany this report.}\par
+\end{center}
+\vspace{6pt}
+\hrule
+\vspace{8pt}
+
+\begin{center}
+{\bfseries Abstract}
+\end{center}
+\vspace{-4pt}
+We study CPU-only large language model inference under shifting memory
+pressure, where the KV cache must be retained, compressed, offloaded, or
+recomputed under a hard accounted-RAM budget. MOSAIC is a C++17 KV-cache block
+manager with an online, EMA-calibrated cost-model controller that chooses
+per block among RAM retention, lossless/lossy compression, NVMe SSD offload,
+and valid prefix recomputation. On SmolLM2-135M, adaptive placement beats the
+best \emph{lossless} static policy under workload shift: paired median
+makespan ratios of 0.599$\times$ (95\% CI [0.589, 0.674]) on macOS and
+0.557$\times$ (CI [0.543, 0.604]) on Linux x86\_64, and 0.592$\times$ at
+10$\times$ prompt scale, with every repetition token-exact. The advantage
+shrinks with model scale (0.931$\times$, CI [0.895, 0.949] on SmolLM2-1.7B).
+Lossy INT8 remains 1.2--4.6$\times$ faster on makespan but fails the
+preregistered transparency criterion (94.5\% argmax agreement $<$ 98\%), and
+we show by direct mapping that no tested selectivity granularity (layer,
+token range, FP16, groupwise scales) yields usable transparency-safe lossy
+headroom. Recomputation never wins at $\leq$2048 tokens (54--190$\times$ SSD
+restore cost). We additionally integrate the lossless controller into the
+real llama.cpp server binary (env-gated slot hooks over a byte-exact KV
+accessor patch) and verify token-exact sequential and concurrent serving.
+Negative results are reported as findings, not hidden.
+
+\vspace{4pt}
+\hrule
+\vspace{10pt}
+
+\section{Introduction}
+
+CPU-only inference makes KV-cache memory a first-order constraint: a modest
+1.7B model at 2048 tokens of context holds hundreds of megabytes of FP32 KV,
+and on a 16\,GB laptop that KV competes with weights, activations, and the
+operating system. The placement question is per block: keep it in RAM,
+compress it, spill it to SSD, or drop it and recompute the prefix later. The
+right answer changes mid-generation as memory pressure and workload mix
+change, so static placement policies leave performance on the table --- but
+only if the controller's cost estimates match measured reality.
+
+Prior systems combine retention, compression, offload, and recomputation in
+GPU serving stacks or offline throughput optimizers (Section~2). The broad
+combination is prior art. Our falsifiable claim is narrower, and it is the
+claim this paper tests:
+
+\begin{quote}
+\emph{On CPU-only hardware with measured costs, an online controller beats
+the best lossless static policy under shifting accounted-RAM pressure,
+without violating preregistered quality gates.}
+\end{quote}
+
+We preregistered criteria C1--C10 (thresholds fixed before the runs reported
+here, never relaxed). C1 is the headline criterion: adaptive makespan
+$\leq 0.90\times$ the best compliant static policy under workload shift, with
+the paired-bootstrap CI below 1.0. Two criteria fail and are reported as
+negative results: C7 (INT8 transparency) and C8 (held-out cost prediction).
+
+Our contributions are:
+\begin{enumerate}
+\item \textbf{Measured-cost adaptive control for CPU KV placement.}
+BlockManager tiers (RAM / compressed RAM / SSD / dropped-recomputable),
+codecs (Raw, Zlib, FP16, INT8), and an EMA cost model calibrated from
+\emph{measured} deltas including per-call overheads --- deployed after we
+found and fixed a defect in which compress/decompress rates were never fed
+to the model at all.
+\item \textbf{Preregistered, replicated evaluation.} The full workload-shift
+protocol reproduced on the audited code at two prompt scales and two
+operating systems (35/35 reps token-exact each), plus a 1.7B scale check
+that honestly weakens the headline ratio (0.93$\times$).
+\item \textbf{A complete map of where lossy compression is safe --- nowhere
+usable.} Per-layer, token-range, FP16, and groupwise-scale selectivity maps
+show argmax damage is broad-based and additive: no tested granularity yields
+more than $\sim$3\% of KV compressible within the transparency gate.
+\item \textbf{In-server integration.} A byte-exact KV accessor patch for
+llama.cpp plus env-gated slot hooks inside the upstream \texttt{llama-server}
+binary: snapshot, demote, reclaim/restore, with token-exact output verified
+sequentially and under genuine two-slot concurrency.
+\end{enumerate}
+
+\section{Background and Related Work}
+
+\textbf{Offloading and placement.} FlexGen~\cite{flexgen} maximizes offline
+batch throughput on a single small GPU by solving a linear program over
+tensor placement across GPU/CPU/disk with an analytical cost model; latency
+is seconds per token and the schedule is solved, not continuously measured.
+LLM in a Flash~\cite{llminflash} keeps sparse attention weights resident and
+streams the rest from flash on Apple hardware --- weight residency, not KV
+placement. KVPR~\cite{kvpr} profiles inputs once at inference start and
+solves the recompute-vs-transfer split for PCIe-bound GPU decode; MOSAIC's
+distinction is online measured costs on CPU-only hardware under an accounted
+budget.
+
+\textbf{KV compression and eviction.} CacheGen~\cite{cachegen} compresses KV
+for network transmission (SIGCOMM serving), optimizing transfer, not local
+residency. KIVI~\cite{kivi}, SnapKV~\cite{snapkv}, and H2O~\cite{h2o} quantize
+or evict KV globally for GPU serving. Our C7 measurements quantify what such
+compression costs in argmax fidelity on CPU decode: whole-model INT8 agrees
+with RAM on only 94.5\% of scored tokens.
+
+\textbf{Serving systems.} PagedAttention/vLLM~\cite{pagedattention} manages
+KV in paged blocks for GPU throughput; ShadowKV~\cite{shadowkv} shadows KV
+in CPU memory for long-context GPU serving. llama.cpp~\cite{llamacpp} is the
+CPU-native baseline whose unified KV cache our accessor patch extends with
+byte-exact copy-out/copy-in and page reclaim.
+
+\textbf{Closest neighbours.} Multi-tier dynamic KV storage
+system~\cite{mtds,evicpress,stream2llm,rdkv} combine retention, compression,
+offload, and recomputation --- largely in GPU or single-objective settings.
+MOSAIC's claimed delta is therefore \emph{not} the combination, but:
+(i) CPU-only operation with AVX2 kernels, (ii) an accounted-RAM budget as the
+control input (OS pressure is sampled and logged, documented as
+\texttt{os\_pressure\_ratio}, but demotion follows the exact accounted
+budget), (iii) measured-cost calibration including overhead terms, and
+(iv) preregistered lossless-vs-lossy quality-class separation in evaluation.
+
+\begin{table}[t]
+\centering
+\small
+\caption{Positioning against related systems. MOSAIC's delta is online
+measured-cost control on CPU-only hardware under an accounted budget, with
+quality-class-separated evaluation.}
+\begin{tabular}{@{}llll@{}}
+\toprule
+System & Target & Placement signal & Quality gate \\
+\midrule
+FlexGen~\cite{flexgen} & 1 GPU, offline & LP on assumed costs & 4-bit weights/KV \\
+KVPR~\cite{kvpr} & GPU + PCIe & one-shot profiler & latency only \\
+LLM in a Flash~\cite{llminflash} & Apple CPU/GPU & sparsity prediction & perplexity \\
+CacheGen~\cite{cachegen} & network serving & entropy coding & transmission \\
+PagedAttention~\cite{pagedattention} & GPU serving & paging/OS virtual memory & exact (lossless paging) \\
+\textbf{MOSAIC (ours)} & \textbf{CPU-only} & \textbf{online EMA measured costs} & \textbf{C7 argmax $\geq$98\%} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{System Design}
+
+\subsection{BlockManager and tiers}
+MOSAIC partitions each sequence's KV into blocks of $T$ tokens per layer
+($T{=}16$ in the Torchless backend, $T{=}8$ in the llama.cpp backend). A block
+is identified by (sequence, layer, block index) and lives in exactly one tier:
+RAM, compressed RAM, SSD, or dropped-recomputable. The SSD tier is POSIX
+file-per-block with header and payload CRC32 and \texttt{fsync}; header fields
+are validated on open and \texttt{recover\_ssd()} adopts surviving files after
+a restart. The dropped tier retains token ids only and restores by true
+prefix replay --- never by approximation. Codecs are Raw (bit-exact), Zlib
+(lossless), FP16, and INT8 with validated per-row scales (lossy). The C ABI
+is exception-safe (try/catch at every entry), validates geometry at create,
+and exposes a capacity-checked block getter. SIMD requirements
+(AVX2+F16C+FMA) are gated before any kernel loads.
+
+\subsection{Cost model}
+For each operation $op \in \{\text{compress}, \text{decompress},
+\text{SSD write}, \text{SSD read}, \text{recompute}\}$ the controller
+maintains an EMA rate estimate $\hat{c}_{op}$ updated from measured deltas:
+\begin{equation}
+\hat{c}_{op} \leftarrow (1-\alpha)\,\hat{c}_{op} + \alpha\, c_{op}^{\text{obs}},
+\end{equation}
+with per-tier predicted restore cost for a block $b$ of $n_b$ bytes
+\begin{equation}
+\hat{R}(b, \text{tier}) = a_{\text{tier}} + \hat{c}_{\text{tier}} \cdot n_b(\text{tier})
+\;+\; \mathbb{1}[\text{recompute}] \cdot q\,L_b^{2},
+\end{equation}
+where $a_{\text{tier}}$ is a measured per-call overhead and the quadratic
+term captures prefix-replay growth in prefix length $L_b$. Rates are fed by
+byte counters on every tier path. This instrumentation fixed a real defect:
+in the frozen v1.0 controller, compress/decompress observations were cast to
+void and the decompress rate stayed pinned at its prior --- the controller
+was effectively blind to compression cost. Post-fix, the controller visibly
+recalibrates (e.g., flipping SSD$\rightarrow$INT8 tier choices after rate
+convergence) and median adaptive makespan on the large-prompt workload fell
+from 16.5\,s to 13.1\,s in the cost-model study.
+
+\subsection{Adaptive controller}
+On each budget enforcement, the controller makes a single pass over blocks,
+computing predicted restore cost per byte for each eligible tier, and demotes
+the block with the highest predicted saving, subject to hysteresis (a
+dead-band around the current placement) and minimum residency (a block must
+reside for a minimum interval before re-demotion). Demotion is driven by the
+exact accounted KV budget; OS memory pressure is sampled and logged but does
+not drive placement --- a deliberate scope decision, since accounted bytes
+are the controllable quantity on a shared laptop.
+
+\begin{center}
+\small
+\begin{tabular}{@{}l@{}}
+\toprule
+\textbf{Algorithm 1: enforce\_budget(budget)} \\
+\quad for each block $b$ in descending predicted saving $\hat{R}(b,\text{cur})-\min_{\text{tier}}\hat{R}(b,\text{tier})$: \\
+\quad\quad if accounted RAM $\leq$ budget: stop \\
+\quad\quad if $b$ within min-residency or hysteresis dead-band: continue \\
+\quad\quad move $b$ to $\arg\min_{\text{tier}} \hat{R}(b,\text{tier})$; update accounted bytes \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection{Backends}
+Two backends share the same BlockManager core: (i) a vendored Torchless AVX2
+engine with an additive KV-accessor patch (used for all preregistered
+workload experiments), and (ii) llama.cpp via a minimal upstream patch adding
+\texttt{llama\_kv\_copy\_out/in} (byte-exact F32 KV per layer/sequence/position
+range) and \texttt{llama\_kv\_reclaim} (munmap of KV pages after copy-out;
+copy-in remaps). The patch supports the unified KV cache with F32 K/V only;
+other memory types report unsupported and callers must fall back --- and say
+so. Section~6.6 covers the in-server integration built on this patch.
+
+\section{Implementation}
+
+The core is C++17 (\texttt{include/mosaic}, \texttt{src/}) with a C ABI; the
+Python driver orchestrates decode, sequence switching, and benchmarks. The
+codebase was independently audited (21 findings, AUD-01--21): SSD header
+validation and restart adoption, exception-safe C ABI, geometry validation,
+capacity-checked block reads, SIMD load gating (including direct kernel-library
+users), restore-logit priming, and demoted-cache refresh semantics. Current
+state: 212/212 C++ checks pass in Release; ASan/UBSan/TSan builds are clean;
+a deterministic codec/SSD fuzz smoke (50k cases) is crash-free; fault
+injection passes 6/6. Session teardown explicitly frees both native decode
+contexts --- a measured $\sim$377\,MB/Session leak (native ctx buffers never
+released) that OOM-killed multi-repetition Linux runs; post-fix RSS is flat
+at $\sim$0.65\,GiB across repetitions.
+
+\section{Evaluation Setup}
+
+\textbf{Hardware.} Machine of record: 2017 Intel i7 MacBook (6C/12T, 16\,GB,
+AVX2, macOS) --- no GPU. Linux replication: x86\_64 container (4 vCPU,
+8--12\,GiB) with clang-built kernels. CI runs core tests on
+\texttt{ubuntu-latest}. ARM64 is unvalidated (AVX2-only kernel).
+
+\textbf{Models.} SmolLM2-135M Q8\_0 (30 layers, $d_{kv}{=}192$) for all
+preregistered primaries; SmolLM2-1.7B Q8\_0 for the scale check.
+
+\textbf{Workloads.} (i) \emph{Workload shift} (C1): two sequences,
+token-wise round-robin quantum 8, budgets ample (2$\times$) $\rightarrow$
+tight (0.3$\times$) $\rightarrow$ ample; historical scale 278/242-token
+prompts and large scale 3336/2904 tokens; 5 repeats $\times$ 7 policies
+(ram\_only, static SSD/Zlib/FP16/INT8/recompute, adaptive), randomized order.
+Compliance at the tight phase is judged by tier footprint vs the 0.3$\times$
+budget: SSD (lossless) and INT8 (lossy, $\sim$25\% footprint) comply;
+RAM-only, Zlib ($\sim$97\%), and FP16 (50\%) exceed it. (ii) \emph{Exp F}
+(C7): teacher-forced Pride-and-Prejudice scoring, 1792-token prefix
+round-trip, 256-token span, argmax-vs-RAM and $\Delta$PPL. (iii) \emph{Exp G}
+crossover: restore vs replay at $L=64\ldots2048$. (iv) \emph{Exp I}
+concurrency: $N\in\{1,2,4\}$ contexts at 100\%/50\% budgets. (v) \emph{Server
+slice}: real HTTP completions on patched libllama (Section~6.6).
+
+\textbf{Metrics and statistics.} Makespan excludes prefill of the second
+sequence. Token exactness is reported per repetition (64/64 tokens).
+Ratios are paired median-of-medians over repeat blocks with 95\% paired
+bootstrap CIs ($B{=}10000$, seed 20261212), mirroring the preregistered
+method. Raw CSV/JSON are preserved unmodified since freeze (additions only);
+the frozen v1.0 tag (\texttt{144094b}) is never moved.
+
+\section{Results}
+
+\subsection{RQ1: Does adaptive beat the best lossless static policy under shift? (C1)}
+Yes at 135M scale, on both operating systems. Table~\ref{tab:c1} summarizes
+every workload-shift run (all 35/35 reps token-exact, 320/320 tokens per
+policy). The preregistered historical result (0.804$\times$) replicates and
+strengthens on the audited code: 0.599$\times$ at historical prompt scale and
+0.592$\times$ at 10$\times$ prompts on macOS, 0.557$\times$ on Linux native
+storage, with bootstrap CIs entirely below the 0.90$\times$ PASS line
+(Figure~\ref{fig:cross}). Against lossy static INT8, adaptive loses on
+makespan at every scale (1.2--4.6$\times$) --- the quality-class boundary:
+C1's PASS is explicitly scoped to \emph{lossless} comparators, and C7 below
+explains why the INT8 comparison is not quality-equivalent.
+
+\begin{table}[t]
+\centering
+\small
+\caption{C1 workload-shift results (median makespan excl.\ prefill, s).
+Ratios are adaptive/comparator median-of-medians with paired-bootstrap
+95\% CIs. All runs 35/35 reps token-exact.}
+\label{tab:c1}
+\begin{tabular}{@{}lllll@{}}
+\toprule
+Run & Adaptive & vs SSD & 95\% CI & vs INT8 \\
+\midrule
+Historical v2 (2026-12-12) & 3.334 & 0.804$\times$ & [0.646, 0.952] & 1.961$\times$ \\
+EXP-03b macOS 135M & 3.572 & \textbf{0.599$\times$} & [0.589, 0.674] & 2.774$\times$ \\
+EXP-03 macOS 135M (10$\times$ prompts) & 35.398 & \textbf{0.592$\times$} & [0.473, 0.644] & 3.156$\times$ \\
+Linux native-fs 135M & 6.134 & \textbf{0.557$\times$} & [0.543, 0.604] & 4.597$\times$ \\
+Linux virtiofs 135M (1st attempt) & 12.445 & 0.571$\times$ & [0.430, 0.708] & 7.910$\times$ \\
+\textbf{1.7B Q8\_0 (scale check)} & 11.638 & 0.931$\times$ & [0.895, 0.949] & 1.245$\times$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.92\textwidth]{cross_platform.png}
+\caption{C1 lossless leg across runs and operating systems. Whiskers are
+paired-bootstrap 95\% CIs; the dotted line is the 0.90$\times$ PASS
+criterion. The 1.7B scale check (Section~6.2) dilutes the advantage.}
+\label{fig:cross}
+\end{figure}
+
+\subsection{RQ2: Does the advantage survive model scale? (1.7B)}
+Only marginally. At 1.7B the adaptive/SSD ratio is 0.931$\times$
+(CI [0.895, 0.949]; all five paired blocks $<$1.0), missing the $\leq$0.90$\times$
+point criterion, while the INT8 gap narrows to 1.245$\times$ (CI
+[1.175, 1.258]). Mechanism: decode compute share grows with model size, so
+fixed per-byte switch savings dilute; Zlib also collapses at this scale
+(51.9\,s median). The 0.56--0.60$\times$ ratios are therefore 135M-scale
+results --- scale sensitivity is a finding, not a footnote
+(Table~\ref{tab:c1}, last row).
+
+\subsection{RQ3: When does recomputation win? (crossover)}
+Never in range. Prefix replay costs 54--190$\times$ the SSD restore cost at
+$L\leq2048$ (fresh reproduction 56--118$\times$, same verdict, no crossover).
+Zlib barely compresses FP32 KV ($\sim$0.97$\times$), so compressed-RAM
+placement is dominated by SSD unless RAM is free. The recompute tier's value
+is correctness insurance (valid-prefix replay), not speed, at these scales.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.95\textwidth]{fig10_pareto.png}
+\caption{Pareto view (Exp H v2): median makespan vs median SSD bytes
+written. Open markers are lossy policies, reference-only (C7 FAIL); the
+valid Pareto reading is over the lossless set. Right: adaptive budget sweep
+(ablations, $n{=}2$/cell).}
+\label{fig:pareto}
+\end{figure}
+
+\subsection{RQ4: Is lossy compression quality-transparent? (C7 --- FAIL)}
+No. Whole-model INT8 reaches 94.5\% argmax agreement vs RAM (242/256) against
+the 98\% criterion, $\Delta$PPL $+0.171\%$ (passes its leg); the best
+selective hybrid reaches 249/256, still short. FP16 whole-model agreement is
+$\sim$96--97\%. The failure is preserved as a preregistered negative result.
+Section~6.7 shows this is not fixable by selectivity at tested granularities.
+
+\subsection{RQ5: Can held-out cost be predicted? (C8 --- FAIL, with nuance)}
+The frozen v1 cost model fails C8: INT8 MAPE 26.6\% with $+22.7\%$ bias across
+three fitted forms (v1 retained). A later grid with per-block overhead forms
+passes all thresholds \emph{on that run} (SSD 12.04\% MAPE, INT8 5.88\%), but
+the SSD bias sign flips across runs --- cache-state variance makes the
+prediction criterion unstable, so we report C8 as FAIL historically with a
+run-dependent pass observed under the richer form. Figure~\ref{fig:resid}
+shows the held-out parity failure that motivated the overhead terms.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.92\textwidth]{fig11_residuals.png}
+\caption{Held-out cost-model residuals (Exp J, 19 cells). Left: predicted vs
+actual restore time (log--log); INT8 (orange) sits systematically off-parity.
+Right: per-operation MAPE for the frozen v1 model (circles) and a v3 refit
+(crosses) against the 20\% threshold --- C8 FAIL stands.}
+\label{fig:resid}
+\end{figure}
+
+\subsection{RQ6: Does it work inside a real llama.cpp server?}
+Two integrations, both verified over HTTP with token-exactness asserted
+against unmanaged baselines:
+\textbf{(a) HTTP front-end (Option B).} A threaded server over patched
+libllama with a per-session backend pool. Sequential SSD/adaptive arms are
+token-exact (adaptive: 1,803 blocks demoted, 22.3\,MB offloaded/restored,
+reclaim eviction); two concurrent adaptive requests on distinct sessions are
+both token-exact with genuine wall-clock overlap (6.8\,s vs 9.2\,s sequential
+managed sum); pooled reuse is exact; graceful shutdown exits 0; peak RSS
+511\,MB. This is a custom front-end over libllama, labeled as such.
+\textbf{(b) Upstream binary hooks (Option A).} The accessor patch builds into
+upstream \texttt{llama-server} (tools/server, F32 KV forced). An env-gated
+hook at the DONE\_PROMPT$\rightarrow$GENERATING transition snapshots slot KV,
+demotes under libmosaic, evicts (zeroing fallback upstream, where the KV
+buffer is non-mmap), and restores byte-exact before sampling. Hooked output
+equals vanilla sequentially (1,814 blocks demoted) and equals
+vanilla-\emph{concurrent} under identical batching (vanilla-concurrent itself
+diverges from sequential due to batched-decode numerics --- documented in the
+test, not caused by the hook). Live external pressure (separate squeezer
+process, coupled to the accounted budget) drives demotions 0~$\rightarrow$~728~$\rightarrow$~1,542
+blocks at 0/35/70\% pressure with token-exactness at every level
+(Figure~\ref{fig:pressure}).
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.85\textwidth]{live_pressure_response.png}
+\caption{External-pressure ramp against the Option B server: squeezer RAM
+growth drives the accounted budget down and demotions up; generated tokens
+remain identical to the unmanaged baseline at every level.}
+\label{fig:pressure}
+\end{figure}
+
+\subsection{RQ7: Can selectivity make lossy compression safe? (negative result)}
+We mapped the obvious corrections directly. \emph{Per-layer INT8}: every layer
+alone costs 4--12 argmax disagreements (best 252/256, worst 244/256); only
+5/30 layers pass alone and combinations fail additively (safest five
+together: 245/256). \emph{Token-range INT8} (oldest blocks only, all layers):
+cutoffs 256/512/1024/1536 give 246/247/247/244 --- all fail; even the oldest
+256 tokens across all layers is too much damage. \emph{FP16 per-layer}: 8/30
+pass alone, combined 248/256 fail. \emph{Groupwise INT8} ($g{=}192\ldots8$
+along $d_{kv}$): 246--248/256 at every group size --- finer scales gain
+$\leq$2 tokens. Only trivial combinations pass ($\leq$3\% of KV). Conclusion:
+argmax damage from lossy KV rounding is broad-based and additive; no tested
+granularity yields usable transparency-safe headroom, and we do not build on
+it. ($\Delta$PPL passes throughout; argmax agreement is the binding leg.)
+
+\subsection{Other criteria}
+C2: v1.0 driver 1.233$\times$ (FAIL preserved); v1.1+ demoted-set-cache
+driver 0.999$\times$ after removing the profiled cause. C4: controller
+overhead p95 0.44\,ms/call (PASS). C9: 1.11$\times$ vs lossless-oracle
+\emph{estimate} (PASS) and 2.15$\times$ vs any-policy estimate (FAIL) --- both
+reported; oracle values are labelled estimates reconstructed from switch
+logs, never presented as runs. C10: 0.753$\times$ at $N{=}2$ tight (PASS).
+
+\section{Discussion and Limitations}
+
+\textbf{When MOSAIC wins.} Under shifting accounted pressure with lossless
+tiers, measured-cost placement beats the best compliant static policy by
+$\sim$40\% at 135M scale on two operating systems, with exactness preserved
+by construction (lossless codecs + byte-exact restore). The win comes from
+avoiding SSD writes for hot blocks and from calibrated rates --- the
+pre-fix controller, blind to compression/decompression costs, left most of
+this on the table.
+
+\textbf{When it doesn't.} (i) Lossy static INT8 is faster on makespan
+because it moves fewer bytes --- and breaks argmax fidelity in ways no
+tested selectivity repairs. Any future lossy claim must first beat
+251/256 whole-model; groupwise scales do not. (ii) At 1.7B the advantage
+dilutes to $\sim$7\% as decode compute dominates. (iii) Recompute is a
+correctness fallback, not a speed tier, at $\leq$2048 tokens.
+(iv) Cost prediction (C8) remains run-sensitive: richer forms pass on some
+runs and flip bias sign on others.
+
+\textbf{Threats to validity.} One machine per OS (2017 Intel laptop;
+Linux via local VM container), one model family for primaries ($n{=}5$
+repeats), repetitive greedy workloads from a single prompt family, and
+F32-only KV in the llama.cpp patch (a slower baseline than production F16
+KV, honestly noted). ARM64 is unvalidated. SSD results are storage-sensitive
+(a virtiofs first attempt inflated SSD-bound times $\sim$2$\times$; preserved
+on record and superseded by a native-filesystem rerun). These bound external
+validity; the preregistered thresholds were never relaxed to compensate.
+
+\textbf{What we did not do.} No upstream llama-server prompt-cache empties or
+multi-turn session persistence (request-scoped contexts in Option B;
+prompt-transition round-trip in Option A); no learned cost model beyond EMA
+calibration (the richer Exp-J forms are reported, not deployed); no
+multi-device placement.
+
+\section{Conclusion}
+Measured-cost adaptive placement is a real, replicable win in the lossless
+regime on CPU hardware --- 0.56--0.60$\times$ vs the best compliant static
+policy at 135M scale across macOS and Linux, token-exact throughout --- and
+its limits are equally well measured: it dilutes with model scale, it does
+not beat unsafe lossy compression on speed, and lossy compression itself
+cannot be made transparency-safe by any selectivity we tested. We report
+both halves as the contribution, with the full artifact corpus released
+under a frozen baseline so every number here can be re-derived.
+
+\begin{thebibliography}{99}
+\bibitem[Alizadeh et~al.(2024)]{llminflash}
+Alizadeh, K., Mirzadeh, I., Belenko, D., Khatamifard, S.~K., Cho, M.,
+Del~Mundo, C.~C., Rastegari, M., and Farajtabar, M.
+LLM in a Flash: Efficient Large Language Model Inference with Limited Memory.
+\textit{ACL 2024 (Long Papers)}; arXiv:2312.11514.
+
+\bibitem[Jiang et~al.(2025)]{kvpr}
+Jiang, C., Gao, L., Zarch, H.~E., and Annavaram, M.
+KVPR: Efficient LLM Inference with I/O-Aware KV Cache Partial Recomputation.
+\textit{ACL 2025 Findings}; arXiv:2411.17089.
+
+\bibitem[Liu et~al.(2024)]{cachegen}
+Liu, Y., Li, H., Cheng, Y., Ray, S., Huang, Y., Zhang, Q., Du, K., Yao, J.,
+Lu, S., Ananthanarayanan, G., Maire, M., Hoffmann, H., Holtzman, A., and
+Jiang, J.
+CacheGen: KV Cache Compression and Streaming for Fast Large Language Model
+Serving. \textit{ACM SIGCOMM 2024}; arXiv:2310.07240.
+
+\bibitem[Sun et~al.(2025)]{shadowkv}
+Sun, H., Chang, L.-W., Bao, W., Zheng, S., Zheng, N., Liu, X., Dong, H.,
+Chi, Y., and Chen, B.
+ShadowKV: KV Cache in Shadows for High-Throughput Long-Context LLM
+Inference. \textit{ICML 2025}; arXiv:2410.21465.
+
+\bibitem[Kwon et~al.(2023)]{pagedattention}
+Kwon, W., Li, Z., Zhuang, S., Sheng, Y., Zheng, L., Yu, C.~H., Gonzalez, J.~E.,
+Zhang, H., and Stoica, I.
+Efficient Memory Management for Large Language Model Serving with
+PagedAttention. \textit{ACM SOSP 2023}, pp.~611--626; arXiv:2309.06180.
+
+\bibitem[Sheng et~al.(2023)]{flexgen}
+Sheng, Y., Zheng, L., Yuan, B., Li, Z., Ryabinin, M., Fu, D.~Y., Xie, Z.,
+Chen, B., Barrett, C., Gonzalez, J.~E., Liang, P., R\'e, C., Stoica, I.,
+and Zhang, C.
+FlexGen: High-Throughput Generative Inference of Large Language Models with
+a Single GPU. arXiv:2303.06865.
+
+\bibitem[Liu et~al.(2024b)]{kivi}
+Liu, Z., Yuan, J., Jin, H., Zhou, S., Xu, M., and Cui, T.
+KIVI: A Tuning-Free Asymmetric 2bit KV Cache Quantization for Large Language
+Model Inference. \textit{ICML 2024}; arXiv:2402.02750.
+
+\bibitem[Li et~al.(2024)]{snapkv}
+Li, Y., Huang, Y., Yang, B., Venkitesh, B., Locascio, A., Abbott, T., and
+Fletcher, T.
+SnapKV: LLM Knows What You are Looking for Before Generation.
+\textit{NeurIPS 2024}; arXiv:2404.14469.
+
+\bibitem[Zhang et~al.(2023)]{h2o}
+Zhang, Z., Sheng, Y., Zhou, T., Chen, T., Zhang, L., Cai, R., Huang, Z.,
+and Zhang, C.
+H$_2$O: Heavy-Hitter Oracle for Efficient Generative Inference of Large
+Language Models. \textit{NeurIPS 2023}; arXiv:2306.14048.
+
+\bibitem[Zhang et~al.(2026)]{rdkv}
+Zhang, R. et~al.
+RDKV. arXiv:2605.08317, 2026.
+
+\bibitem[Jeong et~al.(2025)]{hifc}
+Jeong, Y. et~al.
+HiFC: High-Efficiency Flash-Based KV Cache Swapping for Scaling LLM
+Inference. \textit{NeurIPS 2025}.
+
+\bibitem[Wang et~al.(2026)]{mtds}
+Wang, X. et~al.
+MTDS: Multi-Tier Dynamic KV Storage. \textit{Complex \& Intelligent
+Systems}, 2026.
+
+\bibitem[Feng et~al.(2025)]{evicpress}
+Feng, Y. et~al.
+EVICPRESS. arXiv:2512.14946, 2025.
+
+\bibitem[Bachkaniwala et~al.(2026)]{stream2llm}
+Bachkaniwala, A. et~al.
+Stream2LLM. \textit{MLSys 2026}; arXiv:2604.16395.
+
+\bibitem[ggml-org(2025)]{llamacpp}
+ggml-org.
+llama.cpp: LLM inference in C/C++. \url{https://github.com/ggml-org/llama.cpp},
+accessed 2025. KV-cache patch source: this artifact corpus.
+\end{thebibliography}
+
+\appendix
+\section{Artifacts and Reproducibility}
+Frozen baseline: tag \texttt{mosaic-v1.0} (commit \texttt{144094b}), never
+moved; all result files are add-only since freeze. Validation:
+\texttt{python3 benchmarks/orchestrator.py validate} checks tag integrity
+and add-only results. Key entry points: workload reproduction
+(\path{benchmarks/exp_workload_shift.py}), Exp~F protocol
+(\path{benchmarks/exp_f_ppl.py}), sensitivity maps
+(\path{benchmarks/exp_layer_sensitivity.py},
+\path{benchmarks/exp_correction_maps.py},
+\path{benchmarks/exp_groupwise_int8.py}), Option-B server
+(\path{python/mosaic_server.py}, test
+\path{benchmarks/test_llama_server.py}), live-pressure demo
+(\path{benchmarks/pressure_squeezer.py},
+\path{benchmarks/demo_live_pressure.py}), Option-A test
+(\path{benchmarks/test_llama_server_upstream.py}). Patches:
+\path{research/llamacpp_kv_accessor.patch} (copy-out/in/reclaim API) and
+\path{research/llamacpp_server_mosaic_hook.patch} (server slot hook, applies
+to \texttt{tools/server/server-context.cpp} atop the accessor patch at
+\texttt{76f186d}; requires \texttt{LLAMA\_BUILD\_TOOLS=ON}). Linux build:
+clang with \texttt{-O3 -mavx2 -mf16c -mfma -shared -fPIC} for
+\texttt{libq8.so} (CMake builds the macOS dylib only); \texttt{python3-regex}
+required by the vendored tokenizer.
+
+\section{Supplementary: Live Console}
+Figure~\ref{fig:dash} shows the Option-B live pressure console during
+verification (external squeezer at 50\%, reclaim eviction, token-exact
+adaptive completion). The console is a demonstration artifact; quantitative
+claims in the body rest on the tabulated server measurements, not on the
+screenshot.
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.98\textwidth]{live_dashboard_console_20261215.png}
+\caption{Live pressure console (supplementary). Slider drives genuine
+external RAM allocation and couples to MOSAIC's accounted budget; counters,
+tier shares, and the request ledger update from live server metrics.}
+\label{fig:dash}
+\end{figure}
+
+\end{document}
