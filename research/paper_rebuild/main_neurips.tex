@@ -15,7 +15,10 @@
 \usetikzlibrary{arrows.meta}
 \usepackage{hyphenat}
 \usepackage[scaled=0.86]{inconsolata}
-\urlstyle{tt}
+\urlstyle{same}
+\def\UrlFont{\rmfamily}
+\DeclareUrlCommand\path{\urlstyle{same}}
+\renewcommand{\texttt}[1]{{\normalfont #1}}
 \def\UrlBreaks{\do\/\do\_\do\-}
 \usepackage{placeins}
 \definecolor{accentc}{HTML}{0F766E}
