@@ -190,3 +190,27 @@ scale — decode compute share grows with model size and dilutes switch
 savings. Vs static INT8 the gap narrows to 1.245x (CI [1.175, 1.258]).
 Scale sensitivity is a finding, not a footnote: the 0.56-0.60x ratios are
 135M-scale results. Artifact: workload_17b_full_20261215_140002.*.
+
+**Groupwise INT8 kill-test (negative result).** Finer quantization groups along
+kv_dim (g=192/64/32/16/8, whole-model, Exp F protocol) give argmax_vs_RAM
+246/247/248/248/247 per 256 — all fail the 251 leg (ΔPPL ≤2% passes throughout;
+argmax binds). Finer scales gain ≤2 tokens, so a groupwise codec change is not
+justified; combined with per-layer, token-range, and FP16 maps, the lossy
+path is closed at all tested granularities. Artifact:
+benchmarks/exp_groupwise_int8_20261215_151214.*.
+
+**Upstream llama-server integration (Option A).** The MOSAIC KV-accessor patch
+now also builds into the upstream `llama-server` binary (tools/server,
+LLAMA_BUILD_TOOLS=ON at 76f186d). An env-gated hook at the
+DONE_PROMPT→GENERATING transition (decode-loop serialized) snapshots slot KV
+via copy_out, demotes under libmosaic at a tight budget, evicts (reclaim with
+zeroing fallback), and restores byte-exact via copy_in — fail-open on any
+error. Verified over HTTP: hooked == vanilla sequential token-exact (1,814
+blocks demoted); two concurrent hooked requests == vanilla-concurrent
+token-exact under identical batching (vanilla-concurrent itself diverges from
+sequential due to batched-decode numerics — documented, not hook-caused).
+Upstream server reclaim reports 0 bytes (non-mmap KV buffer), so zeroing
+fallback carries eviction there; F32 unified KV remains required. Patch:
+research/llamacpp_server_mosaic_hook.patch; test:
+benchmarks/test_llama_server_upstream.py; result:
+benchmarks/results/llama_server_upstream_test_20261215_153835.json.
