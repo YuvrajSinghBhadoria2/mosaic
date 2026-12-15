@@ -1,6 +1,6 @@
 \documentclass[10pt]{article}
 \usepackage{mathptmx}
-\usepackage[letterpaper,left=1.35in,right=1.35in,top=1in,bottom=1in]{geometry}
+\usepackage[letterpaper,left=1.5in,right=1.5in,top=1in,bottom=1in]{geometry}
 \usepackage{graphicx}
 \usepackage{booktabs}
 \usepackage{amsmath}
@@ -20,6 +20,7 @@
 \titlespacing*{\subsection}{0pt}{10pt}{4pt}
 \setlength{\parskip}{4pt}
 \setlength{\parindent}{0pt}
+\emergencystretch=2em
 
 \graphicspath{{../figures/exp03/}{../figures/final/premium/}{../../benchmarks/results/}}
 
@@ -591,20 +592,15 @@ clang with \texttt{-O3 -mavx2 -mf16c -mfma -shared -fPIC} for
 \texttt{libq8.so} (CMake builds the macOS dylib only); \texttt{python3-regex}
 required by the vendored tokenizer.
 
-\section{Supplementary: Live Console}
-Figure~\ref{fig:dash} shows the Option-B live pressure console during
-verification (external squeezer at 50\%, reclaim eviction, token-exact
-adaptive completion). The console is a demonstration artifact; quantitative
-claims in the body rest on the tabulated server measurements, not on the
-screenshot.
-
-\begin{figure}[h]
-\centering
-\includegraphics[width=0.98\textwidth]{live_dashboard_console_20261215.png}
-\caption{Live pressure console (supplementary). Slider drives genuine
-external RAM allocation and couples to MOSAIC's accounted budget; counters,
-tier shares, and the request ledger update from live server metrics.}
-\label{fig:dash}
-\end{figure}
+\section{Supplementary Demo Artifact}
+The Option-B live pressure console (slider-driven external RAM squeezer
+coupled to the accounted budget, live counters/tier shares/request ledger)
+is a demonstration artifact of the released code
+(\path{python/dashboard.html}, served at \texttt{/dashboard}); a captured
+screenshot is stored with the artifacts
+(\path{benchmarks/results/live_dashboard_console_20261215.png}) but is not
+embedded here: quantitative claims in the body rest on the tabulated server
+measurements (Section~6.6) and the pressure-response chart
+(Figure~\ref{fig:pressure}), not on UI imagery.
 
 \end{document}
