@@ -50,7 +50,7 @@ for i, pol in enumerate(ORDER):
     ax.plot([i - 0.3, i + 0.3], [med, med], color=COLORS[pol], linewidth=3.2, zorder=3)
 ax.set_yscale("log"); ax.set_ylim(0.9, 120)
 ax.set_xticks(range(len(ORDER)))
-ax.set_xticklabels([LABELS[p] for p in ORDER], fontsize=10.5)
+ax.set_xticklabels([LABELS[p] for p in ORDER], fontsize=9.2)
 
 # B: controller fix v1 vs v2 (hero v2 = accent)
 ax = axes[0, 1]
@@ -94,7 +94,7 @@ for lab, (b0, vals) in seg.items():
         continue
     leader(ax, (last + 0.29, b0[last] + vals[last] / 2), lab,
            (last + 0.55, b0[last] + vals[last] / 2), color=INK, fontsize=11)
-ax.set_xticks(range(len(CORDER))); ax.set_xticklabels([LABELS[p] for p in CORDER], fontsize=10.5)
+ax.set_xticks(range(len(CORDER))); ax.set_xticklabels([LABELS[p] for p in CORDER], fontsize=9.2)
 ax.set_xlim(-0.6, last + 1.9)
 
 # D: footprint vs tight budget — dashed reference line
@@ -104,7 +104,7 @@ tight = 8073216
 vals = [float(v2[v2.policy == p]["ram_used"].iloc[0]) / 1e6 for p in ORDER]
 ax.bar(range(len(ORDER)), vals, width=0.58, color=[COLORS[p] for p in ORDER], zorder=3)
 ax.axhline(tight / 1e6, color=GRAY_DARK, linestyle="--", linewidth=1.4, zorder=4)
-ax.set_xticks(range(len(ORDER))); ax.set_xticklabels([LABELS[p] for p in ORDER], fontsize=10.5)
+ax.set_xticks(range(len(ORDER))); ax.set_xticklabels([LABELS[p] for p in ORDER], fontsize=9.2)
 ax.set_ylim(0, 30)
 
 fig.savefig("research/figures/final/premium/fig02_h_workload_shift.png")

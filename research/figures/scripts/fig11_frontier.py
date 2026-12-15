@@ -77,9 +77,9 @@ ax.axvline(th, color=GRAY_DARK, linestyle="--", linewidth=1.4, zorder=2)
 ax.text(th + 0.5, -0.48, "threshold", fontsize=11.5, color=GRAY_DARK, va="center", zorder=4,
         bbox=dict(facecolor=BG, edgecolor="none", pad=1.2))
 # series identification (name-only, no legend box): glyph + name at top-right inside
-ax.text(0.98, 0.97, "\u25cf v1", transform=ax.transAxes, fontsize=12, color=CHARCOAL, ha="right", va="top", zorder=4,
+ax.text(0.98, 0.97, "\u25cf v1", transform=ax.transAxes, fontsize=12, fontfamily="DejaVu Sans", color=CHARCOAL, ha="right", va="top", zorder=4,
         bbox=dict(facecolor=BG, edgecolor="none", pad=1.2))
-ax.text(0.98, 0.88, "\u00d7 v3", transform=ax.transAxes, fontsize=12, color=GRAY_MID, ha="right", va="top", zorder=4,
+ax.text(0.98, 0.88, "\u00d7 v3", transform=ax.transAxes, fontsize=12, fontfamily="DejaVu Sans", color=GRAY_MID, ha="right", va="top", zorder=4,
         bbox=dict(facecolor=BG, edgecolor="none", pad=1.2))
 
 fig.savefig("research/figures/final/premium/fig11_residuals.png")
