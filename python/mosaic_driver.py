@@ -580,8 +580,32 @@ class Session:
         _lib.mosaic_set_ram_budget(self.h, ctypes.c_ulonglong(int(nbytes)))
 
     def close(self):
-        _lib.mosaic_destroy(self.h)
-        self.h = None
+        if self.h is not None:
+            _lib.mosaic_destroy(self.h)
+            self.h = None
+        # Free native decode contexts. Each Session holds two Fwd ctxs
+        # (fwd + scratch; ~188MB each at cap=4096 for KV caches) and nothing
+        # ever called q8_ctx_free (bound in q8lib, but Fwd has no __del__/
+        # teardown), leaking ~377MB per Session: 7 sessions/rep gave a
+        # measured +2.6GB RSS/rep on Linux, OOM-killing multi-rep runs at
+        # rep 3-4 (8-12GiB VMs). Release explicitly; semantics unchanged.
+        from kernels.q8lib import lib as _q8
+        for f in (getattr(self, "fwd", None), getattr(self, "scratch", None)):
+            if f is None:
+                continue
+            ctx = getattr(f, "ctx", None)
+            if ctx:
+                _q8.q8_ctx_free(ctx)
+                f.ctx = None
+            f._keep = []
+        self.fwd = None
+        self.scratch = None
+        g = getattr(getattr(self, "model", None), "g", None)
+        if g is not None:
+            try:
+                g.close()
+            except Exception:
+                pass
 
 
 def tokenize(model_path, text):
