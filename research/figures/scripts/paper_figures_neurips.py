@@ -122,8 +122,7 @@ for lab, fn, er, eci, sty in RUNS:
     print(f"C1 {lab:30s} {r:.3f} [{lo:.3f}, {hi:.3f}]")
 
 fig, ax = plt.subplots(figsize=(11.0, 4.7))
-fig.subplots_adjust(left=0.30, right=0.97, top=0.82, bottom=0.17)
-headline(fig, "Adaptive beats static SSD at 135M on both OSes")
+fig.subplots_adjust(left=0.30, right=0.97, top=0.90, bottom=0.17)
 ys = list(range(len(forest)))[::-1]
 for yi, (lab, r, lo, hi, sty) in zip(ys, forest):
     c = INK if sty == "fresh" else (GRAY_MID if sty == "hist" else ACCENT)
@@ -165,9 +164,8 @@ MARKERS = {"ram_only": "o", "static_int8": "P", "static_fp16": "v", "adaptive": 
 fm_ = {p: med(fr, p) for p in ORDER}
 assert abs(fm_["adaptive"][0] - 3.572) < 0.01 and abs(fm_["static_ssd"][0] - 5.962) < 0.01
 
-fig, axes = plt.subplots(2, 2, figsize=(11.0, 7.0))
-fig.subplots_adjust(left=0.085, right=0.97, top=0.84, bottom=0.10, wspace=0.30, hspace=0.48)
-headline(fig, "Adaptive wins under workload shift")
+fig, axes = plt.subplots(2, 2, figsize=(11.0, 7.6))
+fig.subplots_adjust(left=0.085, right=0.97, top=0.92, bottom=0.13, wspace=0.30, hspace=0.55)
 
 ax = axes[0, 0]
 style_ax(ax, ygrid=True)
@@ -179,7 +177,7 @@ for i, pol in enumerate(ORDER):
     ax.plot([i - 0.26, i + 0.26], [fm_[pol][0], fm_[pol][0]], color=COLORS[pol], linewidth=5.0, zorder=3)
 ax.set_yscale("log"); ax.set_ylim(0.85, 130)
 ax.set_yticks([1, 10, 100]); ax.yaxis.set_major_formatter(mticker.FuncFormatter(lambda v, _: "%g" % v))
-ax.set_xticks(range(len(ORDER))); ax.set_xticklabels(["RAM", "INT8", "FP16", "Adapt", "SSD", "Zlib", "Recomp"], fontsize=15)
+ax.set_xticks(range(len(ORDER))); ax.set_xticklabels([LABELS[p] for p in ORDER], fontsize=15, rotation=32, ha="right")
 ax.set_ylabel("Makespan excl. prefill (s)")
 panel(ax, "A", "Makespan by policy (EXP-03b, per-rep)")
 
@@ -228,7 +226,7 @@ for lab, (b0, vals) in seg.items():
     if vals[last] <= 0: continue
     leader(ax, (last + 0.29, b0[last] + vals[last] / 2), lab,
            (last + 0.62, b0[last] + vals[last] / 2), color=INK, fontsize=18)
-ax.set_xticks(range(len(CORDER))); ax.set_xticklabels(["RAM", "INT8", "FP16", "Adapt", "SSD", "Zlib"], fontsize=15)
+ax.set_xticks(range(len(CORDER))); ax.set_xticklabels([LABELS[p] for p in CORDER], fontsize=15, rotation=32, ha="right")
 ax.set_xlim(-0.6, last + 2.1); ax.set_ylim(0, 6.9)
 ax.set_ylabel("Seconds (median)")
 panel(ax, "C", "Switch-cost breakdown")
@@ -242,7 +240,7 @@ assert abs(fvals[0] - 26.5) < 0.3 and abs(fvals[1] - 6.8) < 0.3 and abs(fvals[3]
 ax.bar(range(len(ORDER)), fvals, width=0.58, color=[COLORS[p] for p in ORDER], zorder=3)
 ax.axhline(tight_mb, color=GRAY_DARK, linestyle=(0, (5, 3)), linewidth=2.4, zorder=4)
 ax.text(6.45, 28.2, "tight budget 8.1 MB", fontsize=FS_ANN, color=SUB, ha="right", va="center")
-ax.set_xticks(range(len(ORDER))); ax.set_xticklabels(["RAM", "INT8", "FP16", "Adapt", "SSD", "Zlib", "Recomp"], fontsize=15)
+ax.set_xticks(range(len(ORDER))); ax.set_xticklabels([LABELS[p] for p in ORDER], fontsize=15, rotation=32, ha="right")
 ax.set_ylim(0, 30)
 ax.set_ylabel("Accounted RAM (MB)")
 panel(ax, "D", "Footprint vs tight budget")
@@ -261,8 +259,7 @@ assert abs(min(ratio) - 54.2) < 0.6 and abs(max(ratio) - 190.0) < 0.6, ratio
 rec_v = [x[1] for x in g2["recompute"]]
 
 fig, (b1, b2, b3) = plt.subplots(1, 3, figsize=(11.0, 5.2), gridspec_kw={"width_ratios": [1.25, 0.9, 0.9]})
-fig.subplots_adjust(left=0.13, right=0.97, top=0.82, bottom=0.16, wspace=0.34)
-headline(fig, "Replay never beats SSD restore")
+fig.subplots_adjust(left=0.13, right=0.97, top=0.90, bottom=0.16, wspace=0.34)
 for m, c, ls, mk, lab, ly in [("ssd_warm", ACCENT, "-", "o", "SSD restore", 0.30),
                               ("ssd_direct", GRAY_DARK, "--", "s", "SSD direct", 1.0),
                               ("fp16_ram", GRAY_LIGHT, "--", "v", "FP16", 0.088),
@@ -283,7 +280,7 @@ panel(b1, "A", "Retrieval restore")
 
 b2.plot(Ls, rec_v, ":", color=GRAY_DARK, marker="x", markersize=13, linewidth=3.4, zorder=3)
 leader(b2, (256, rec_v[2]), "replay", (760, rec_v[2] * 0.55), color=GRAY_DARK, fontsize=FS_ANN)
-b2.set_xticks([64, 512, 2048]); b2.xaxis.set_major_formatter(mticker.FuncFormatter(lambda v, _: "%g" % v))
+b2.set_xticks([0, 500, 1000, 1500, 2000]); b2.xaxis.set_major_formatter(mticker.FormatStrFormatter("%.0f"))
 b2.tick_params(axis="x", labelsize=15)
 b2.set_xlim(0, 2200); b2.set_ylim(0, 76)
 b2.set_xlabel(r"Prefix length $L$ (tokens)")
@@ -293,9 +290,10 @@ panel(b2, "B", "Recompute replay")
 
 b3.bar(range(len(Ls)), ratio, color=ACCENT, width=0.6, zorder=3)
 for i, r in enumerate(ratio):
-    b3.text(i, r + 7, f"{r:.0f}$\\times$", ha="center", fontsize=FS_ANN, color=INK)
+    dy = 20 if (i > 0 and abs(r - ratio[i - 1]) < 15) else 7  # stagger close pairs (110x vs 106x)
+    b3.text(i, r + dy, f"{r:.0f}$\\times$", ha="center", fontsize=FS_ANN, color=INK)
 b3.axhline(1.0, color=INK, ls=(0, (5, 3)), lw=2.0)
-b3.set_xticks(range(len(Ls))); b3.set_xticklabels(["64", "128", "256", "512", "1k", "2k"], fontsize=15)
+b3.set_xticks(range(len(Ls))); b3.set_xticklabels(["64", "128", "256", "512", "1k", "2k"], fontsize=13, rotation=28, ha="right")
 b3.set_yticks([0, 50, 100, 150, 200]); b3.yaxis.set_major_formatter(mticker.FormatStrFormatter("%.0f"))
 b3.set_ylim(0, 222)
 b3.set_xlabel(r"Prefix length $L$ (tokens)")
@@ -319,8 +317,7 @@ for tf in (0.15, 0.3, 0.6, 1.0):
     sweep.append((tf, statistics.median(v)))
 
 fig, (c1, c2) = plt.subplots(1, 2, figsize=(11.0, 5.1))
-fig.subplots_adjust(left=0.13, right=0.97, top=0.82, bottom=0.16, wspace=0.30)
-headline(fig, "Adaptive cuts SSD writes and makespan")
+fig.subplots_adjust(left=0.11, right=0.97, top=0.90, bottom=0.16, wspace=0.30)
 PSTY = {
     "ram_only": (r"RAM-only$^\dagger$", GRAY_MID, "o", True),
     "static_fp16": ("FP16 (lossy)", GRAY_MID, "o", False),
@@ -340,7 +337,7 @@ for p, (tx, ty) in {"static_zlib": (3.5, 6.25), "static_recompute": (3.5, 37.86)
     c1.text(tx, ty, PSTY[p][0], fontsize=FS_ANN, va="center",
             color=INK if p == "adaptive" else SUB)
 c1.text(90.8, 6.4, "Static SSD", fontsize=FS_ANN, va="center", ha="center", color=INK)
-for p, (tx, ty) in {"static_int8": (8.0, 4.2), "ram_only": (8.0, 2.3), "static_fp16": (8.0, 1.35)}.items():
+for p, (tx, ty) in {"static_int8": (10.0, 4.6), "ram_only": (10.0, 2.6), "static_fp16": (10.0, 1.30)}.items():
     yv, x = rows_h[p]
     c1.plot([x + 0.8, tx - 0.8], [yv, ty], color=GRAY_MID, lw=1.8, zorder=2)
     c1.text(tx, ty, PSTY[p][0], fontsize=FS_ANN, va="center", color=SUB,
@@ -376,8 +373,7 @@ OPS = {"ssd": (CHARCOAL, "s"), "int8": (ACCENT, "P"), "fp16": (GRAY_DARK, "o"),
        "zlib": (GRAY_MID, "^"), "recompute": (GRAY_DARK, "x")}
 ANCH = {"ssd": (22, 16), "int8": (-48, 28), "fp16": (22, -26), "zlib": (22, 4), "recompute": (18, -6)}
 fig, (d1, d2) = plt.subplots(1, 2, figsize=(11.0, 5.1))
-fig.subplots_adjust(left=0.085, right=0.97, top=0.82, bottom=0.16, wspace=0.32)
-headline(fig, "Cost model fails held-out prediction")
+fig.subplots_adjust(left=0.085, right=0.97, top=0.90, bottom=0.16, wspace=0.32)
 allv = [c["actual_s"] for c in cells] + [c["pred_s"] for c in cells]
 mn, mx = min(allv) * 0.55, max(allv) * 1.45
 for f, ls, lw, cc in [(1.0, "--", 2.2, GRAY_MID), (0.8, ":", 1.8, GRAY_LIGHT), (1.25, ":", 1.8, GRAY_LIGHT)]:
@@ -428,8 +424,7 @@ steps = dp["steps"]
 assert [(s["pressure_level"], s["demoted"], s["token_exact"]) for s in steps] == \
        [(0.0, 0, True), (0.35, 728, True), (0.7, 1542, True)]
 fig, e1 = plt.subplots(figsize=(8.8, 4.2))
-fig.subplots_adjust(left=0.13, right=0.87, top=0.80, bottom=0.18)
-headline(fig, "Demotions track external pressure")
+fig.subplots_adjust(left=0.13, right=0.87, top=0.92, bottom=0.18)
 xs = [0, 1, 2]
 e1.bar(xs, [s["demoted"] for s in steps], color=ACCENT, width=0.52, zorder=3)
 for x, s in zip(xs, steps):
@@ -476,8 +471,7 @@ assert sorted(gw_vals) == [246, 247, 247, 248, 248]
 GATE = 251
 
 fig, (s1, s2) = plt.subplots(1, 2, figsize=(11.0, 4.8), gridspec_kw={"width_ratios": [1.25, 1]})
-fig.subplots_adjust(left=0.10, right=0.97, top=0.82, bottom=0.16, wspace=0.42)
-headline(fig, "No granularity makes lossy compression safe")
+fig.subplots_adjust(left=0.10, right=0.97, top=0.90, bottom=0.16, wspace=0.42)
 safe = [v >= GATE for v in per_layer]
 s1.scatter([i for i in range(30) if not safe[i]], [v for v in per_layer if v < GATE],
            s=170, marker="o", facecolor=BG, edgecolor=GRAY_MID, linewidths=2.2, zorder=4)
