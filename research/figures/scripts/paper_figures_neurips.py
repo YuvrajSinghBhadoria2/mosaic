@@ -119,8 +119,8 @@ LABELS = {"ram_only": "RAM only", "static_int8": "INT8", "static_fp16": "FP16", 
 fm_ = {p: med(fr, p) for p in ORDER}
 assert abs(fm_["adaptive"][0] - 3.572) < 0.01 and abs(fm_["static_ssd"][0] - 5.962) < 0.01
 
-fig, axes = plt.subplots(1, 4, figsize=(7.0, 1.75))
-fig.subplots_adjust(left=0.055, right=0.98, top=0.92, bottom=0.38, wspace=0.38)
+fig, axes = plt.subplots(1, 4, figsize=(5.5, 1.375))
+fig.subplots_adjust(left=0.09, right=0.98, top=0.92, bottom=0.38, wspace=0.38)
 
 ax = axes[0]
 style_ax(ax, ygrid=True)
@@ -346,6 +346,8 @@ for op, (c, mk, filled) in OPS.items():
     d1.annotate(op, (mxm, mym), textcoords="offset points", xytext=(dx, dy),
                 fontsize=FS_ANN, color=c if op == "int8" else INK, va="center", zorder=6)
 d1.set_xscale("log"); d1.set_yscale("log"); d1.set_xlim(mn, mx); d1.set_ylim(mn * 0.8, mx)
+d1.set_xticks([1e-2, 1e-1, 1, 10])
+d1.set_xticklabels([r"$10^{-2}$", r"$10^{-1}$", r"$10^{0}$", r"$10^{1}$"], fontsize=6.8)
 d1.xaxis.set_minor_formatter(mticker.NullFormatter()); d1.yaxis.set_minor_formatter(mticker.NullFormatter())
 d1.set_xlabel("Actual restore time (s, log scale)")
 d1.set_ylabel("Predicted restore time (s, log scale)")
@@ -363,13 +365,17 @@ for i, op in enumerate(order):
     d2.scatter([v1], [i], s=70, marker="o", facecolor=c, edgecolor="white", linewidths=0.7, zorder=5)
     d2.text(v1, i + 0.30, f"{v1:.1f}", ha="center", va="bottom", fontsize=FS_ANN, color=INK)
 d2.axvline(20, color=CRIMSON, ls=(0, (4, 2)), lw=1.0, zorder=1)
-d2.text(20.9, 1.0, "C8 limit 20%", ha="center", va="center", fontsize=6.8, color=CRIMSON, rotation=90,
+d2.text(20.6, 1.0, "C8 limit 20%", ha="left", va="center", fontsize=6.8, color=CRIMSON, rotation=90,
         bbox=dict(facecolor="white", edgecolor="none", pad=1.0), zorder=6)
-d2.text(0.98, 0.97, r"$\bullet$ v1 frozen   $\times$ v3 refit", transform=d2.transAxes,
-        fontsize=6.8, color=SUB, ha="right", va="top")
+_leg = [Line2D([0], [0], marker="o", color="none", markerfacecolor=SLATE, markeredgecolor=SLATE,
+               markersize=6, label="v1 frozen"),
+        Line2D([0], [0], marker="x", color="none", markeredgecolor=MUTED, markeredgewidth=1.3,
+               markersize=7, label="v3 refit")]
+d2.legend(handles=_leg, loc="upper left", frameon=False, fontsize=6.5,
+          handletextpad=0.3, borderaxespad=0.0, labelspacing=0.3)
 d2.set_yticks(range(len(order))); d2.set_yticklabels(order)
 d2.tick_params(axis="y", length=0)
-d2.set_xlim(0, 31); d2.set_ylim(-0.55, len(order) - 0.30)
+d2.set_xlim(0, 31); d2.set_ylim(-0.55, len(order) + 0.55)
 d2.set_xticks([0, 10, 20, 30]); d2.xaxis.set_major_formatter(mticker.FormatStrFormatter("%.0f"))
 d2.set_xlabel("Held-out MAPE (%)")
 style_ax(d2, xgrid=True)
