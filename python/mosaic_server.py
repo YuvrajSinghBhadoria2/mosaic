@@ -256,6 +256,7 @@ async function poll(){try{const m=await(await fetch('/metrics')).json();
 $('req').textContent=m.requests_total; $('dem').textContent=m.demoted_total.toLocaleString();
 $('wr').textContent=(m.ssd_written_total/1e6).toFixed(1); $('rss').textContent=m.server_rss_peak_mb;
 $('pinfo').textContent=`level ${Math.round(m.pressure_level*100)}% \\u00b7 squeezer ${m.squeezer.alloc_mb||0} MB (target ${m.squeezer.target_mb||0}) \\u00b7 budget ${Math.round(m.budget_frac*100)}%`;
+if(document.activeElement!==$('pressure')) $('pressure').value=Math.round(m.pressure_level*100);
 $('hist').innerHTML=m.history.slice(-8).reverse().map(h=>`<tr><td>${h.arm}</td><td>${h.budget_frac}</td><td>${h.latency_s}</td><td>${h.demoted}</td><td>${h.eviction}</td><td>${((h.ssd_bytes_written||0)/1e6).toFixed(1)}</td></tr>`).join('');
 }catch(e){}}
 $('pressure').addEventListener('change',e=>{fetch('/pressure',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({level:e.target.value/100})}).then(poll);});
