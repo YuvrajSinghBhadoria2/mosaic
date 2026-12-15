@@ -1,0 +1,149 @@
+{
+  "config": {
+    "repeats": 5,
+    "gen_per_seq": 32,
+    "quantum": 8,
+    "prompt_repeat": 2,
+    "policies": "ram_only,static_ssd,static_zlib,static_fp16,static_int8,static_recompute,adaptive",
+    "tokens_per_block": 16,
+    "prefix": "workload_exp03b",
+    "allow_lossy": false
+  },
+  "prompt_tokens": [
+    278,
+    242
+  ],
+  "total_kv_bytes": 26910720,
+  "budget_trace": [
+    2.0,
+    2.0,
+    0.3,
+    0.3,
+    0.3,
+    0.3,
+    2.0,
+    2.0
+  ],
+  "model_sha256": "5a1395716f7913741cc51d98581b9b1228d80987a9f7d3664106742eb06bba83",
+  "refs": {
+    "0": [
+      68,
+      88,
+      6643,
+      216,
+      88,
+      301,
+      216,
+      542,
+      216,
+      33,
+      216,
+      33,
+      216,
+      33,
+      216,
+      33,
+      216,
+      33,
+      216,
+      33,
+      216,
+      33,
+      216,
+      33,
+      216,
+      33,
+      216,
+      33,
+      216,
+      33,
+      216,
+      33
+    ],
+    "1": [
+      64,
+      88,
+      95,
+      320,
+      95,
+      216,
+      542,
+      216,
+      542,
+      216,
+      542,
+      216,
+      542,
+      216,
+      542,
+      216,
+      542,
+      216,
+      542,
+      216,
+      542,
+      216,
+      542,
+      216,
+      542,
+      216,
+      542,
+      216,
+      542,
+      216,
+      542,
+      216
+    ]
+  },
+  "per_policy": {
+    "ram_only": {
+      "n": 5,
+      "median_makespan_s": 1.0693906501401216,
+      "min_makespan_s": 1.0037568442057818,
+      "max_makespan_s": 1.1996850869618356,
+      "all_match_full": true
+    },
+    "static_ssd": {
+      "n": 5,
+      "median_makespan_s": 5.961853178916499,
+      "min_makespan_s": 5.651711369166151,
+      "max_makespan_s": 6.071116876788437,
+      "all_match_full": true
+    },
+    "static_zlib": {
+      "n": 5,
+      "median_makespan_s": 4.887438463047147,
+      "min_makespan_s": 4.720665660686791,
+      "max_makespan_s": 5.0330962438602,
+      "all_match_full": true
+    },
+    "static_fp16": {
+      "n": 5,
+      "median_makespan_s": 1.1472569170873612,
+      "min_makespan_s": 1.1251178020611405,
+      "max_makespan_s": 1.516683213179931,
+      "all_match_full": true
+    },
+    "static_int8": {
+      "n": 5,
+      "median_makespan_s": 1.2875924981199205,
+      "min_makespan_s": 1.1953245610930026,
+      "max_makespan_s": 1.7298578680492938,
+      "all_match_full": true
+    },
+    "static_recompute": {
+      "n": 5,
+      "median_makespan_s": 29.80321184010245,
+      "min_makespan_s": 29.02738720807247,
+      "max_makespan_s": 35.62305496819317,
+      "all_match_full": true
+    },
+    "adaptive": {
+      "n": 5,
+      "median_makespan_s": 3.5719411720056087,
+      "min_makespan_s": 3.512036372208968,
+      "max_makespan_s": 4.090676927939057,
+      "all_match_full": true
+    }
+  }
+}
