@@ -13,6 +13,9 @@
 \usepackage{xcolor}
 \usepackage{tikz}
 \usetikzlibrary{arrows.meta}
+\usepackage[htt]{hyphenat}
+\usepackage{xurl}
+\usepackage{placeins}
 \definecolor{accentc}{HTML}{0F766E}
 \definecolor{inkc}{HTML}{1A1A18}
 \definecolor{subc}{HTML}{55534E}
@@ -630,7 +633,7 @@ Stream2LLM. \textit{MLSys 2026}; arXiv:2604.16395.
 \bibitem[ggml-org(2025)]{llamacpp}
 ggml-org.
 llama.cpp: LLM inference in C/C++. \url{https://github.com/ggml-org/llama.cpp},
-accessed 2025. KV-cache patch source: this artifact corpus.
+accessed 2026.
 \end{thebibliography}
 
 \appendix
@@ -650,9 +653,9 @@ and add-only results. Key entry points: workload reproduction
 (\path{benchmarks/pressure_squeezer.py},
 \path{benchmarks/demo_live_pressure.py}), Option-A test
 (\path{benchmarks/test_llama_server_upstream.py}). Patches:
-\path{research/llamacpp_kv_accessor.patch} (copy-out/in/reclaim API) and
+\path{research/llamacpp_kv_accessor.patch} (copy-out/in/reclaim API; KV-cache patch source for the backend in Section~3.4) and
 \path{research/llamacpp_server_mosaic_hook.patch} (server slot hook, applies
-to \texttt{tools/server/server-context.cpp} atop the accessor patch at
+to \path{tools/server/server-context.cpp} atop the accessor patch at
 \texttt{76f186d}; requires \texttt{LLAMA\_BUILD\_TOOLS=ON}). Linux build:
 clang with \texttt{-O3 -mavx2 -mf16c -mfma -shared -fPIC} for
 \texttt{libq8.so} (CMake builds the macOS dylib only); \texttt{python3-regex}
@@ -662,22 +665,23 @@ required by the vendored tokenizer.
 The Option-B live pressure console (slider-driven external RAM squeezer
 coupled to the accounted budget, live counters/tier shares/request ledger)
 is a demonstration artifact of the released code
-(\path{python/dashboard.html}, served at \texttt{/dashboard}); a captured
+(\path{python/dashboard.html}, served at \path{/dashboard}); a captured
 screenshot is stored with the artifacts
 (\path{benchmarks/results/live_dashboard_console_20261215.png}) but is not
 embedded here: quantitative claims in the body rest on the tabulated server
 measurements (Section~6.6) and the pressure-response chart
 (Figure~\ref{fig:pressure}), not on UI imagery.
 
+\clearpage
 \section{Selectivity Maps}
 Figure~\ref{fig:selectivity} plots the RQ7 maps from the sensitivity-run
 artifacts (Exp~F protocol; whole-model controls in these runs: INT8 244/256,
-FP16 249/256). A: per-layer INT8 agreement (teal $=$ passes the 251/256
-gate alone). B: whole-model results at every tested granularity, including
+FP16 249/256). (a): per-layer INT8 agreement (teal $=$ passes the 251/256
+gate alone). (b): whole-model results at every tested granularity, including
 the groupwise whisker over $g\in\{192,64,32,16,8\}$. No configuration reaches
 the gate; the binding leg is argmax agreement ($\Delta$PPL passes throughout).
 
-\begin{figure}[h]
+\begin{figure}[!htb]
 \centering
 \includegraphics[width=\textwidth]{fig_selectivity.pdf}
 \caption{\textbf{Selectivity maps.} Lossy-compression safety by granularity
@@ -687,8 +691,7 @@ granularity with the C7 gate at 251/256 — most configurations fall 3--7
 tokens short, and only trivial combinations pass (Section~6.7).}
 \label{fig:selectivity}
 \end{figure}
-
-
+\FloatBarrier
 
 \clearpage
 \input{checklist.tex}
