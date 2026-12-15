@@ -289,7 +289,8 @@ def make_handler(state: ServerState):
             elif self.path == "/metrics":
                 self._send(200, state.metrics())
             elif self.path == "/dashboard":
-                body = DASHBOARD_HTML.encode()
+                _dash_file = Path(__file__).resolve().parent / "dashboard.html"
+                body = _dash_file.read_bytes() if _dash_file.exists() else DASHBOARD_HTML.encode()
                 self.send_response(200)
                 self.send_header("Content-Type", "text/html; charset=utf-8")
                 self.send_header("Content-Length", str(len(body)))
