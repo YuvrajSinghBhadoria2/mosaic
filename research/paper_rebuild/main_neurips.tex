@@ -2,7 +2,7 @@
 \usepackage[utf8]{inputenc}
 \usepackage[T1]{fontenc}
 \PassOptionsToPackage{hidelinks}{hyperref}
-\usepackage[preprint]{neurips_2026}
+\usepackage{neurips_2026}
 \usepackage{hyperref}
 \usepackage{url}
 \usepackage{graphicx}
@@ -102,7 +102,7 @@ binary: snapshot, demote, reclaim/restore, with token-exact output verified
 sequentially and under genuine two-slot concurrency.
 \end{enumerate}
 
-\section{Background and Related Work}
+\section{Background and related work}
 
 \textbf{Offloading and placement.} FlexGen~\cite{flexgen} maximizes offline
 batch throughput on a single small GPU by solving a linear program over
@@ -158,7 +158,7 @@ PagedAttention~\cite{pagedattention} & GPU serving & paging/OS virtual memory & 
 \end{tabular}
 \end{table}
 
-\section{System Design}
+\section{System design}
 
 \subsection{BlockManager and tiers}
 MOSAIC partitions each sequence's KV into blocks of $T$ tokens per layer
@@ -291,7 +291,7 @@ contexts --- a measured $\sim$377\,MB/Session leak (native ctx buffers never
 released) that OOM-killed multi-repetition Linux runs; post-fix RSS is flat
 at $\sim$0.65\,GiB across repetitions.
 
-\section{Evaluation Setup}
+\section{Evaluation setup}
 
 \textbf{Hardware.} Machine of record: 2017 Intel i7 MacBook (6C/12T, 16\,GB,
 AVX2, macOS) --- no GPU. Linux replication: x86\_64 container (4 vCPU,
@@ -501,7 +501,7 @@ overhead p95 0.44\,ms/call (PASS). C9: 1.11$\times$ vs lossless-oracle
 reported; oracle values are labelled estimates reconstructed from switch
 logs, never presented as runs. C10: 0.753$\times$ at $N{=}2$ tight (PASS).
 
-\section{Discussion and Limitations}
+\section{Discussion and limitations}
 
 \textbf{When MOSAIC wins.} Under shifting accounted pressure with lossless
 tiers, measured-cost placement beats the best compliant static policy by
@@ -684,5 +684,8 @@ tokens short, and only trivial combinations pass (Section~6.7).}
 \end{figure}
 
 
+
+\clearpage
+\input{checklist.tex}
 
 \end{document}
