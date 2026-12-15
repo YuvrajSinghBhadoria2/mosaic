@@ -1,0 +1,18 @@
+{
+  "checks": {
+    "hooked_exact_promptA": true,
+    "concurrent": {
+      "A_exact_vs_vanilla_concurrent": true,
+      "B_exact_vs_vanilla_concurrent": true,
+      "vanilla_concurrent_diverges_from_sequential": true,
+      "wall_s": 3.1,
+      "vanilla_wall_s": 0.81
+    },
+    "hook_exercised": true
+  },
+  "hook_log_lines": [
+    "0.08.451.540 I srv  demote_resto: MOSAIC hook slot 0: snapshotted 2790 blocks, demoted 1814, reclaimed 0 bytes, ok=1",
+    "0.11.773.736 I srv  demote_resto: MOSAIC hook slot 0: snapshotted 2790 blocks, demoted 1814, reclaimed 0 bytes, ok=1",
+    "0.12.187.698 I srv  demote_resto: MOSAIC hook slot 1: snapshotted 570 blocks, demoted 371, reclaimed 0 bytes, ok=1"
+  ]
+}
