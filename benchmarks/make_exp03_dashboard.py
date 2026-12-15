@@ -56,9 +56,12 @@ def main():
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
 
-    fresh_files = sorted(glob.glob(str(RES / "workload_shift_2026*.csv")))
+    # Prefer EXP-03b (historical-config, prompt-repeat=2) for like-for-like
+    # comparison vs historical v2; fall back to EXP-03 default-config run.
+    fresh_files = sorted(glob.glob(str(RES / "workload_exp03b_2026*.csv"))) or \
+        sorted(glob.glob(str(RES / "workload_shift_2026*.csv")))
     if not fresh_files:
-        raise SystemExit("no fresh EXP-03 CSV found (workload_shift_2026*.csv) — run EXP-03 first")
+        raise SystemExit("no fresh EXP-03 CSV found — run EXP-03 first")
     fresh_path = fresh_files[-1]
     fresh = load_csv(fresh_path)
     hist = load_csv(HIST) if HIST.exists() else []
