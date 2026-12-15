@@ -159,6 +159,9 @@ class Session:
         _lib.mosaic_set_allow_lossy(self.h, 1 if allow_lossy else 0)
         _lib.mosaic_set_min_residency(self.h, int(min_residency))
         self.seqs = {}          # seq -> {"tokens": [...], "len": int, "generated": [...]}
+        self.int8_layers = set()  # layer-selective INT8 experiment hook ("int8_layers" policy)
+        self.fp16_layers = set()  # layer-selective FP16 experiment hook ("fp16_layers" policy)
+        self.tok_cutoff = None    # if set, selective codecs apply only to blocks with token_start < cutoff
         self.active = None
         self.replay_passes = 0
         self.replay_tokens = 0
@@ -283,6 +286,17 @@ class Session:
         elif policy == "static_int8":
             for (l, b) in blocks:
                 demoted += _lib.mosaic_move_block(self.h, int(seq), int(l), int(b), TIER_COMP, CODEC_INT8)
+        elif policy == "int8_layers":
+            # Layer-selective INT8: only blocks in self.int8_layers are compressed
+            # (sensitivity mapping / quality-gated placement experiments).
+            # tok_cutoff (if set) additionally restricts to old blocks (ts < cutoff).
+            for (l, b) in blocks:
+                if l in self.int8_layers and (self.tok_cutoff is None or b * self.tokens_per_block < self.tok_cutoff):
+                    demoted += _lib.mosaic_move_block(self.h, int(seq), int(l), int(b), TIER_COMP, CODEC_INT8)
+        elif policy == "fp16_layers":
+            for (l, b) in blocks:
+                if l in self.fp16_layers and (self.tok_cutoff is None or b * self.tokens_per_block < self.tok_cutoff):
+                    demoted += _lib.mosaic_move_block(self.h, int(seq), int(l), int(b), TIER_COMP, CODEC_FP16)
         elif policy == "static_recompute":
             for (l, b) in blocks:
                 demoted += _lib.mosaic_move_block(self.h, int(seq), int(l), int(b), TIER_DROP, CODEC_RAW)

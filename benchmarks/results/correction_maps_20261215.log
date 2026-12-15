@@ -1,0 +1,56 @@
+Correction maps full run (token-range INT8 cutoffs + FP16 per-layer)
+tokenized 2271 ids (skipped 15 out-of-vocab paragraphs)
+eval sha=7399bf8fdc77ceb3...
+control ram: rerun-identical
+control int8_all: rerun-identical
+control fp16_all: rerun-identical
+ram                          argmax_vs_RAM=256/256 (100.0%) dPPL=+0.000% rt=0.00s C7-PASS
+int8_all                     argmax_vs_RAM=244/256 (95.3%) dPPL=-0.275% rt=0.43s fail
+fp16_all                     argmax_vs_RAM=249/256 (97.3%) dPPL=+0.014% rt=0.29s fail
+int8_tok<256                 argmax_vs_RAM=246/256 (96.1%) dPPL=-0.053% rt=0.17s fail
+int8_tok<512                 argmax_vs_RAM=247/256 (96.5%) dPPL=-0.131% rt=0.20s fail
+int8_tok<1024                argmax_vs_RAM=247/256 (96.5%) dPPL=+0.415% rt=0.24s fail
+int8_tok<1536                argmax_vs_RAM=244/256 (95.3%) dPPL=+0.639% rt=0.29s fail
+fp16_layer_0                 argmax_vs_RAM=246/256 (96.1%) dPPL=+0.870% rt=0.18s fail
+fp16_layer_1                 argmax_vs_RAM=248/256 (96.9%) dPPL=+0.854% rt=0.16s fail
+fp16_layer_2                 argmax_vs_RAM=248/256 (96.9%) dPPL=+0.549% rt=0.15s fail
+fp16_layer_3                 argmax_vs_RAM=249/256 (97.3%) dPPL=+0.171% rt=0.15s fail
+fp16_layer_4                 argmax_vs_RAM=251/256 (98.0%) dPPL=+0.152% rt=0.15s C7-PASS
+fp16_layer_5                 argmax_vs_RAM=245/256 (95.7%) dPPL=+0.341% rt=0.15s fail
+fp16_layer_6                 argmax_vs_RAM=249/256 (97.3%) dPPL=-0.150% rt=0.15s fail
+fp16_layer_7                 argmax_vs_RAM=247/256 (96.5%) dPPL=+0.298% rt=0.15s fail
+fp16_layer_8                 argmax_vs_RAM=246/256 (96.1%) dPPL=+0.212% rt=0.15s fail
+fp16_layer_9                 argmax_vs_RAM=248/256 (96.9%) dPPL=-0.457% rt=0.15s fail
+fp16_layer_10                argmax_vs_RAM=249/256 (97.3%) dPPL=+0.712% rt=0.15s fail
+fp16_layer_11                argmax_vs_RAM=255/256 (99.6%) dPPL=-0.190% rt=0.15s C7-PASS
+fp16_layer_12                argmax_vs_RAM=251/256 (98.0%) dPPL=+0.200% rt=0.15s C7-PASS
+fp16_layer_13                argmax_vs_RAM=247/256 (96.5%) dPPL=+0.039% rt=0.15s fail
+fp16_layer_14                argmax_vs_RAM=246/256 (96.1%) dPPL=+0.111% rt=0.15s fail
+fp16_layer_15                argmax_vs_RAM=246/256 (96.1%) dPPL=+0.153% rt=0.16s fail
+fp16_layer_16                argmax_vs_RAM=248/256 (96.9%) dPPL=+0.195% rt=0.15s fail
+fp16_layer_17                argmax_vs_RAM=251/256 (98.0%) dPPL=+0.071% rt=0.15s C7-PASS
+fp16_layer_18                argmax_vs_RAM=249/256 (97.3%) dPPL=+0.201% rt=0.15s fail
+fp16_layer_19                argmax_vs_RAM=250/256 (97.7%) dPPL=-0.403% rt=0.15s fail
+fp16_layer_20                argmax_vs_RAM=251/256 (98.0%) dPPL=-0.050% rt=0.15s C7-PASS
+fp16_layer_21                argmax_vs_RAM=249/256 (97.3%) dPPL=+0.096% rt=0.15s fail
+fp16_layer_22                argmax_vs_RAM=248/256 (96.9%) dPPL=-0.127% rt=0.15s fail
+fp16_layer_23                argmax_vs_RAM=250/256 (97.7%) dPPL=+0.087% rt=0.15s fail
+fp16_layer_24                argmax_vs_RAM=250/256 (97.7%) dPPL=+0.079% rt=0.15s fail
+fp16_layer_25                argmax_vs_RAM=249/256 (97.3%) dPPL=-0.285% rt=0.15s fail
+fp16_layer_26                argmax_vs_RAM=251/256 (98.0%) dPPL=+0.089% rt=0.15s C7-PASS
+fp16_layer_27                argmax_vs_RAM=252/256 (98.4%) dPPL=+0.204% rt=0.15s C7-PASS
+fp16_layer_28                argmax_vs_RAM=249/256 (97.3%) dPPL=-0.237% rt=0.15s fail
+fp16_layer_29                argmax_vs_RAM=252/256 (98.4%) dPPL=-0.182% rt=0.25s C7-PASS
+
+wrote benchmarks/results/exp_correction_maps_20261215_122244.json/.csv
+token-range passes: []
+fp16-safe layers (8/30): [4, 11, 12, 17, 20, 26, 27, 29]
+combined follow-up (same protocol):
+fp16_safe8 {4,11,12,17,20,26,27,29}: 248/256 FAIL (damages additive)
+fp16_top2 {11,27}: 252/256 PASS (saving ~3.3% of KV - negligible)
+int8 L21 + tok<256: 252/256 PASS (saving ~0.5% of KV - negligible)
+token-range INT8 (all layers): cutoff256=246, 512=247, 1024=247, 1536=244 - ALL FAIL
+conclusion: no tested granularity (layer / token-range / INT8 / FP16) yields usable
+C7-safe lossy headroom; max safe saving ~3% of KV. Quality-gated lossy path closed
+at these granularities; remaining options: per-head selectivity, groupwise-scale
+codec, or accept lossless-only scoping (C7 FAIL stands as preregistered result).

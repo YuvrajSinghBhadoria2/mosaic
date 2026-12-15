@@ -1,0 +1,56 @@
+{
+  "experiment": "per-layer INT8 KV sensitivity (Exp F \u00a74.3 protocol, one layer at a time)",
+  "dataset": {
+    "file_sha256": "81300b79e8a8d65ac530a97578417d06137e3bbc90622a10a65e5036183d2500",
+    "eval_tokens": 2048,
+    "context_scored": 1792,
+    "span": 256
+  },
+  "model": "/Users/apple/open-discovery/torchless/models/smollm2-135m-q8_0.gguf",
+  "n_layers": 30,
+  "controls": {
+    "ram": {
+      "mean_nll_span": 6.469303421676159,
+      "ppl": 645.0342535573567,
+      "roundtrip_s": 0.0,
+      "argmax_match_span_vs_ram": 256,
+      "delta_ppl_pct_vs_ram": 0.0
+    },
+    "int8_all": {
+      "mean_nll_span": 6.466552499681711,
+      "ppl": 643.2622530770996,
+      "roundtrip_s": 0.3314357679337263,
+      "argmax_match_span_vs_ram": 244,
+      "delta_ppl_pct_vs_ram": -0.2747141675786269
+    }
+  },
+  "layers": {
+    "layer_0": {
+      "mean_nll_span": 6.465864136815071,
+      "ppl": 642.8196075964048,
+      "argmax_match_span_vs_ram": 245,
+      "delta_ppl_pct_vs_ram": -0.343337729545079,
+      "roundtrip_s": 0.17132765497080982,
+      "c7_argmax_leg_pass": false
+    },
+    "layer_15": {
+      "mean_nll_span": 6.473505698144436,
+      "ppl": 647.7505691796108,
+      "argmax_match_span_vs_ram": 249,
+      "delta_ppl_pct_vs_ram": 0.42111184131286006,
+      "roundtrip_s": 0.1977355619892478,
+      "c7_argmax_leg_pass": false
+    },
+    "layer_29": {
+      "mean_nll_span": 6.466842837631702,
+      "ppl": 643.4490436358465,
+      "argmax_match_span_vs_ram": 250,
+      "delta_ppl_pct_vs_ram": -0.24575592889335418,
+      "roundtrip_s": 0.164506611879915,
+      "c7_argmax_leg_pass": false
+    }
+  },
+  "c7_safe_layers_sorted_by_dppl": [],
+  "n_c7_safe_layers": 0,
+  "criterion": "argmax_vs_RAM >= 251/256 (98%) per layer"
+}

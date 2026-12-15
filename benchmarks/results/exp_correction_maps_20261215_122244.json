@@ -1,0 +1,249 @@
+{
+  "experiment": "INT8 correction maps (token-range + FP16 per-layer), Exp F protocol",
+  "dataset": {
+    "file_sha256": "81300b79e8a8d65ac530a97578417d06137e3bbc90622a10a65e5036183d2500",
+    "eval_tokens": 2048,
+    "context_scored": 1792,
+    "span": 256
+  },
+  "model": "/Users/apple/open-discovery/torchless/models/smollm2-135m-q8_0.gguf",
+  "controls": {
+    "ram": {
+      "argmax_vs_ram": 256,
+      "delta_ppl_pct": 0.0,
+      "roundtrip_s": 0.0,
+      "c7_pass": true
+    },
+    "int8_all": {
+      "argmax_vs_ram": 244,
+      "delta_ppl_pct": -0.2747,
+      "roundtrip_s": 0.433,
+      "c7_pass": false
+    },
+    "fp16_all": {
+      "argmax_vs_ram": 249,
+      "delta_ppl_pct": 0.0141,
+      "roundtrip_s": 0.294,
+      "c7_pass": false
+    }
+  },
+  "token_range_int8": {
+    "cutoff_256": {
+      "argmax_vs_ram": 246,
+      "delta_ppl_pct": -0.053,
+      "roundtrip_s": 0.169,
+      "c7_pass": false
+    },
+    "cutoff_512": {
+      "argmax_vs_ram": 247,
+      "delta_ppl_pct": -0.1309,
+      "roundtrip_s": 0.195,
+      "c7_pass": false
+    },
+    "cutoff_1024": {
+      "argmax_vs_ram": 247,
+      "delta_ppl_pct": 0.4151,
+      "roundtrip_s": 0.241,
+      "c7_pass": false
+    },
+    "cutoff_1536": {
+      "argmax_vs_ram": 244,
+      "delta_ppl_pct": 0.6387,
+      "roundtrip_s": 0.285,
+      "c7_pass": false
+    }
+  },
+  "fp16_per_layer": {
+    "layer_0": {
+      "argmax_vs_ram": 246,
+      "delta_ppl_pct": 0.8698,
+      "roundtrip_s": 0.177,
+      "c7_pass": false
+    },
+    "layer_1": {
+      "argmax_vs_ram": 248,
+      "delta_ppl_pct": 0.8542,
+      "roundtrip_s": 0.155,
+      "c7_pass": false
+    },
+    "layer_2": {
+      "argmax_vs_ram": 248,
+      "delta_ppl_pct": 0.5495,
+      "roundtrip_s": 0.154,
+      "c7_pass": false
+    },
+    "layer_3": {
+      "argmax_vs_ram": 249,
+      "delta_ppl_pct": 0.1713,
+      "roundtrip_s": 0.147,
+      "c7_pass": false
+    },
+    "layer_4": {
+      "argmax_vs_ram": 251,
+      "delta_ppl_pct": 0.1519,
+      "roundtrip_s": 0.15,
+      "c7_pass": true
+    },
+    "layer_5": {
+      "argmax_vs_ram": 245,
+      "delta_ppl_pct": 0.3412,
+      "roundtrip_s": 0.153,
+      "c7_pass": false
+    },
+    "layer_6": {
+      "argmax_vs_ram": 249,
+      "delta_ppl_pct": -0.15,
+      "roundtrip_s": 0.151,
+      "c7_pass": false
+    },
+    "layer_7": {
+      "argmax_vs_ram": 247,
+      "delta_ppl_pct": 0.2979,
+      "roundtrip_s": 0.148,
+      "c7_pass": false
+    },
+    "layer_8": {
+      "argmax_vs_ram": 246,
+      "delta_ppl_pct": 0.2123,
+      "roundtrip_s": 0.152,
+      "c7_pass": false
+    },
+    "layer_9": {
+      "argmax_vs_ram": 248,
+      "delta_ppl_pct": -0.4568,
+      "roundtrip_s": 0.148,
+      "c7_pass": false
+    },
+    "layer_10": {
+      "argmax_vs_ram": 249,
+      "delta_ppl_pct": 0.7119,
+      "roundtrip_s": 0.154,
+      "c7_pass": false
+    },
+    "layer_11": {
+      "argmax_vs_ram": 255,
+      "delta_ppl_pct": -0.1904,
+      "roundtrip_s": 0.151,
+      "c7_pass": true
+    },
+    "layer_12": {
+      "argmax_vs_ram": 251,
+      "delta_ppl_pct": 0.2003,
+      "roundtrip_s": 0.151,
+      "c7_pass": true
+    },
+    "layer_13": {
+      "argmax_vs_ram": 247,
+      "delta_ppl_pct": 0.0388,
+      "roundtrip_s": 0.152,
+      "c7_pass": false
+    },
+    "layer_14": {
+      "argmax_vs_ram": 246,
+      "delta_ppl_pct": 0.1106,
+      "roundtrip_s": 0.15,
+      "c7_pass": false
+    },
+    "layer_15": {
+      "argmax_vs_ram": 246,
+      "delta_ppl_pct": 0.1533,
+      "roundtrip_s": 0.159,
+      "c7_pass": false
+    },
+    "layer_16": {
+      "argmax_vs_ram": 248,
+      "delta_ppl_pct": 0.1948,
+      "roundtrip_s": 0.152,
+      "c7_pass": false
+    },
+    "layer_17": {
+      "argmax_vs_ram": 251,
+      "delta_ppl_pct": 0.071,
+      "roundtrip_s": 0.15,
+      "c7_pass": true
+    },
+    "layer_18": {
+      "argmax_vs_ram": 249,
+      "delta_ppl_pct": 0.2007,
+      "roundtrip_s": 0.153,
+      "c7_pass": false
+    },
+    "layer_19": {
+      "argmax_vs_ram": 250,
+      "delta_ppl_pct": -0.4033,
+      "roundtrip_s": 0.151,
+      "c7_pass": false
+    },
+    "layer_20": {
+      "argmax_vs_ram": 251,
+      "delta_ppl_pct": -0.0497,
+      "roundtrip_s": 0.153,
+      "c7_pass": true
+    },
+    "layer_21": {
+      "argmax_vs_ram": 249,
+      "delta_ppl_pct": 0.0957,
+      "roundtrip_s": 0.151,
+      "c7_pass": false
+    },
+    "layer_22": {
+      "argmax_vs_ram": 248,
+      "delta_ppl_pct": -0.1274,
+      "roundtrip_s": 0.149,
+      "c7_pass": false
+    },
+    "layer_23": {
+      "argmax_vs_ram": 250,
+      "delta_ppl_pct": 0.0874,
+      "roundtrip_s": 0.153,
+      "c7_pass": false
+    },
+    "layer_24": {
+      "argmax_vs_ram": 250,
+      "delta_ppl_pct": 0.0787,
+      "roundtrip_s": 0.152,
+      "c7_pass": false
+    },
+    "layer_25": {
+      "argmax_vs_ram": 249,
+      "delta_ppl_pct": -0.2846,
+      "roundtrip_s": 0.149,
+      "c7_pass": false
+    },
+    "layer_26": {
+      "argmax_vs_ram": 251,
+      "delta_ppl_pct": 0.0889,
+      "roundtrip_s": 0.151,
+      "c7_pass": true
+    },
+    "layer_27": {
+      "argmax_vs_ram": 252,
+      "delta_ppl_pct": 0.2038,
+      "roundtrip_s": 0.152,
+      "c7_pass": true
+    },
+    "layer_28": {
+      "argmax_vs_ram": 249,
+      "delta_ppl_pct": -0.2367,
+      "roundtrip_s": 0.153,
+      "c7_pass": false
+    },
+    "layer_29": {
+      "argmax_vs_ram": 252,
+      "delta_ppl_pct": -0.182,
+      "roundtrip_s": 0.247,
+      "c7_pass": true
+    }
+  },
+  "fp16_c7_safe_layers": [
+    4,
+    11,
+    12,
+    17,
+    20,
+    26,
+    27,
+    29
+  ],
+  "criterion": "argmax_vs_RAM >= 251/256 (98%)"
+}

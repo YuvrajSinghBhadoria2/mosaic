@@ -1,0 +1,48 @@
+{
+  "experiment": "INT8 correction maps (token-range + FP16 per-layer), Exp F protocol",
+  "dataset": {
+    "file_sha256": "81300b79e8a8d65ac530a97578417d06137e3bbc90622a10a65e5036183d2500",
+    "eval_tokens": 2048,
+    "context_scored": 1792,
+    "span": 256
+  },
+  "model": "/Users/apple/open-discovery/torchless/models/smollm2-135m-q8_0.gguf",
+  "controls": {
+    "ram": {
+      "argmax_vs_ram": 256,
+      "delta_ppl_pct": 0.0,
+      "roundtrip_s": 0.0,
+      "c7_pass": true
+    },
+    "int8_all": {
+      "argmax_vs_ram": 244,
+      "delta_ppl_pct": -0.2747,
+      "roundtrip_s": 0.328,
+      "c7_pass": false
+    },
+    "fp16_all": {
+      "argmax_vs_ram": 249,
+      "delta_ppl_pct": 0.0141,
+      "roundtrip_s": 0.309,
+      "c7_pass": false
+    }
+  },
+  "token_range_int8": {
+    "cutoff_512": {
+      "argmax_vs_ram": 247,
+      "delta_ppl_pct": -0.1309,
+      "roundtrip_s": 0.21,
+      "c7_pass": false
+    }
+  },
+  "fp16_per_layer": {
+    "layer_15": {
+      "argmax_vs_ram": 246,
+      "delta_ppl_pct": 0.1533,
+      "roundtrip_s": 0.164,
+      "c7_pass": false
+    }
+  },
+  "fp16_c7_safe_layers": [],
+  "criterion": "argmax_vs_RAM >= 251/256 (98%)"
+}
