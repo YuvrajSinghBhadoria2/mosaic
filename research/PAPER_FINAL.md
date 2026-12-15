@@ -145,3 +145,33 @@ dedicated prefixes); Linux virtiofs run preserved and superseded by the
 native-fs rerun. C7/C8 preregistered FAILs unchanged; Linux large-prompt
 workload and ARM64 remain unvalidated. Publication readiness still not
 claimed; submission requires explicit author approval.
+
+## Addendum (2026-12-15): lossy-selectivity maps + llama.cpp server slice
+
+**Lossy selectivity investigation (negative result, Exp F protocol).** Per-layer
+INT8 sensitivity (30 layers, one at a time): every layer alone costs 4-12 argmax
+disagreements vs RAM (best 252/256, worst 244/256); only 5/30 layers pass the
+98% leg alone, and combinations fail additively (safest five together: 245/256).
+Token-range INT8 (oldest blocks only, all layers): cutoffs 256/512/1024/1536 give
+246/247/247/244 — all fail. FP16 per-layer: 8/30 pass alone, combined 248/256.
+Only trivial combinations pass (<=3% of KV). Conclusion: no tested granularity
+(layer, token-range, INT8, FP16) yields usable C7-safe lossy headroom; quality-
+gated lossy compression at these granularities is closed. C7 FAIL stands as
+preregistered; the adaptive claim remains scoped to lossless tiers. Artifacts:
+benchmarks/exp_layer_sensitivity.py, benchmarks/exp_correction_maps.py,
+benchmarks/results/exp_layer_sensitivity_20261215_113803.*, exp_correction_maps_20261215_122244.*.
+
+**llama.cpp server slice (Option B).** A threaded HTTP server over patched
+libllama (custom front-end, not the upstream llama-server binary — labeled as
+such): per-session backend/context pool, MOSAIC manages KV per request
+(snapshot copy_out -> adaptive/SSD demote -> real page reclaim -> restore
+copy_in -> continue). Verified over HTTP: sequential SSD/adaptive arms
+token-exact vs unmanaged (1,803 blocks demoted adaptive, 22.3 MB offloaded/
+restored, reclaim eviction); two concurrent adaptive requests on distinct
+sessions both token-exact with genuine wall-clock overlap (6.8s vs 9.2s
+sequential-managed sum); pooled reuse exact; graceful shutdown exits 0;
+peak RSS 511 MB; 10/10 Python regression tests pass. Constraints honored:
+F32 unified KV only (patch scope), one sequence per context, request-scoped
+sessions. Upstream llama-server C++ integration (Option A) is follow-up work.
+Artifacts: python/mosaic_server.py, benchmarks/test_llama_server.py,
+benchmarks/results/llama_server_test_20261215_124948.json.
