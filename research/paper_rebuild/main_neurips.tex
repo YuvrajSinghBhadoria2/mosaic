@@ -37,12 +37,12 @@ manager with an online, EMA-calibrated cost-model controller that chooses
 per block among RAM retention, lossless/lossy compression, NVMe SSD offload,
 and valid prefix recomputation. On SmolLM2-135M, adaptive placement beats the
 best \emph{lossless} static policy under workload shift: paired median
-makespan ratios of 0.599$\times$ (95\% CI [0.589, 0.674]) on macOS and
-0.557$\times$ (CI [0.543, 0.604]) on Linux x86\_64, and 0.592$\times$ at
+makespan ratios of \textbf{0.599$\times$} (95\% CI [0.589, 0.674]) on macOS and
+\textbf{0.557$\times$} (CI [0.543, 0.604]) on Linux x86\_64, and \textbf{0.592$\times$} at
 10$\times$ prompt scale, with every repetition token-exact. The advantage
-shrinks with model scale (0.931$\times$, CI [0.895, 0.949] on SmolLM2-1.7B).
+shrinks with model scale (\textbf{0.931$\times$}, CI [0.895, 0.949] on SmolLM2-1.7B).
 Lossy INT8 remains 1.2--4.6$\times$ faster on makespan but fails the
-preregistered transparency criterion (94.5\% argmax agreement $<$ 98\%), and
+preregistered transparency criterion (\textbf{94.5\%} argmax agreement $<$ 98\%), and
 we show by direct mapping that no tested selectivity granularity (layer,
 token range, FP16, groupwise scales) yields usable transparency-safe lossy
 headroom. Recomputation never wins at $\leq$2048 tokens (54--190$\times$ SSD
@@ -87,7 +87,7 @@ BlockManager tiers (RAM / compressed RAM / SSD / dropped-recomputable),
 codecs (Raw, Zlib, FP16, INT8), and an EMA cost model calibrated from
 \emph{measured} deltas including per-call overheads --- deployed after we
 found and fixed a defect in which compress/decompress rates were never fed
-to the model at all.
+to the model at all (Figure~1).
 \item \textbf{Preregistered, replicated evaluation.} The full workload-shift
 protocol reproduced on the audited code at two prompt scales and two
 operating systems (35/35 reps token-exact each), plus a 1.7B scale check
@@ -244,7 +244,7 @@ summarizes the closed loop.
   \draw[arr] (11.95,1.25) -- (11.95,2.87);
   \node[subc, anchor=west] at (12.08,2.05) {\footnotesize\itshape budget};
 \end{tikzpicture}
-\caption{MOSAIC control loop. Decode produces KV blocks (sequence, layer,
+\caption{\textbf{Overview.} MOSAIC control loop. Decode produces KV blocks (sequence, layer,
 block); the BlockManager places each block in RAM, Zlib-RAM, SSD, or dropped
 (valid-prefix replay). Byte counters feed the EMA cost model, which together
 with the accounted-RAM budget drives argmin-restore-cost placement. The
@@ -360,7 +360,7 @@ Linux virtiofs 135M (1st attempt) & 12.445 & 0.571$\times$ & [0.430, 0.708] & 7.
 \begin{figure}[t]
 \centering
 \includegraphics[width=\textwidth]{fig_c1_forest.pdf}
-\caption{C1 lossless leg (adaptive/static-SSD median-of-medians ratio) by run.
+\caption{\textbf{C1 by run.} C1 lossless leg (adaptive/static-SSD median-of-medians ratio) by run.
 Whiskers are paired-bootstrap 95\% CIs ($B{=}10000$); dashed line is the
 $0.90\times$ C1 point criterion, dotted line parity. Gray rows are the
 pre-fix historical run and the superseded virtiofs attempt; the accent
@@ -372,7 +372,7 @@ $0.90\times$ criterion (Section~6.2).}
 \begin{figure}[t]
 \centering
 \includegraphics[width=\textwidth]{fig_exp03_detail.pdf}
-\caption{EXP-03b reproduction (historical prompt scale, 278/242 tokens,
+\caption{\textbf{Detail.} EXP-03b reproduction (historical prompt scale, 278/242 tokens,
 macOS). A: median makespan excl.\ prefill (log scale), fresh EXP-03b
 (filled) vs historical v2 (open); whiskers are fresh min--max over $n{=}5$
 repeats. B: switch-time composition (snapshot/place/restore means) with
@@ -402,7 +402,7 @@ is correctness insurance (valid-prefix replay), not speed, at these scales.
 \begin{figure}[t]
 \centering
 \includegraphics[width=\textwidth]{fig_crossover.pdf}
-\caption{Restore and replay (Exp G2). A: median restore time by method and
+\caption{\textbf{Recompute vs restore.} Restore and replay (Exp G2). A: median restore time by method and
 valid-prefix replay time vs prefix length $L$ (log--log). B: replay /
 SSD-restore ratio; dashed line is parity ($1\times$). No crossover for
 $L\le2048$; replay is 54--190$\times$ SSD restore throughout.}
@@ -412,7 +412,7 @@ $L\le2048$; replay is 54--190$\times$ SSD restore throughout.}
 \begin{figure}[t]
 \centering
 \includegraphics[width=\textwidth]{fig_pareto.pdf}
-\caption{Pareto view (Exp H v2, $n{=}5$/policy). A: median makespan excl.\
+\caption{\textbf{Pareto view.} (Exp H v2, $n{=}5$/policy). A: median makespan excl.\
 prefill (log axis) vs median SSD bytes written; open markers are lossy
 policies, reference-only (C7 FAIL), and the valid Pareto reading is over
 the lossless set. $^\dagger$RAM-only is tight-budget-infeasible. B:
@@ -439,7 +439,7 @@ shows the held-out parity failure that motivated the overhead terms.
 \begin{figure}[t]
 \centering
 \includegraphics[width=\textwidth]{fig_residuals.pdf}
-\caption{Held-out cost-model residuals (Exp J, 19 cells). A: predicted vs
+\caption{\textbf{Residuals.} Held-out cost-model residuals (Exp J, 19 cells). A: predicted vs
 actual restore time (log--log) with parity and $\pm20\%$ band; INT8 (accent)
 sits systematically off-parity. B: per-operation MAPE for the frozen v1
 model (dots) and a v3 refit ($\times$, where fitted) against the 20\% C8
@@ -473,7 +473,7 @@ blocks at 0/35/70\% pressure with token-exactness at every level
 \begin{figure}[t]
 \centering
 \includegraphics[width=0.8\textwidth]{fig_pressure.pdf}
-\caption{External-pressure ramp against the Option B server: squeezer RAM
+\caption{\textbf{Live pressure.} External-pressure ramp against the Option B server: squeezer RAM
 growth drives the accounted budget down and demotions up; generated tokens
 remain identical to the unmanaged baseline at every level.}
 \label{fig:pressure}
@@ -486,12 +486,12 @@ alone costs 4--12 argmax disagreements (best 252/256, worst 244/256); only
 together: 245/256). \emph{Token-range INT8} (oldest blocks only, all layers):
 cutoffs 256/512/1024/1536 give 246/247/247/244 --- all fail; even the oldest
 256 tokens across all layers is too much damage. \emph{FP16 per-layer}: 8/30
-pass alone, combined 248/256 fail. \emph{Groupwise INT8} ($g{=}192\ldots8$
+pass alone, combined 249/256 fail. \emph{Groupwise INT8} ($g{=}192\ldots8$
 along $d_{kv}$): 246--248/256 at every group size --- finer scales gain
 $\leq$2 tokens. Only trivial combinations pass ($\leq$3\% of KV). Conclusion:
 argmax damage from lossy KV rounding is broad-based and additive; no tested
 granularity yields usable transparency-safe headroom, and we do not build on
-it. ($\Delta$PPL passes throughout; argmax agreement is the binding leg.)
+it. ($\Delta$PPL passes throughout; argmax agreement is the binding leg; Appendix Figure~8 plots the full maps.)
 
 \subsection{Other criteria}
 C2: v1.0 driver 1.233$\times$ (FAIL preserved); v1.1+ demoted-set-cache
@@ -663,6 +663,25 @@ screenshot is stored with the artifacts
 embedded here: quantitative claims in the body rest on the tabulated server
 measurements (Section~6.6) and the pressure-response chart
 (Figure~\ref{fig:pressure}), not on UI imagery.
+
+\section{Selectivity Maps}
+Figure~\ref{fig:selectivity} plots the RQ7 maps from the sensitivity-run
+artifacts (Exp~F protocol; whole-model controls in these runs: INT8 244/256,
+FP16 249/256). A: per-layer INT8 agreement (accent $=$ passes the 251/256
+gate alone). B: whole-model results at every tested granularity, including
+the groupwise whisker over $g\in\{192,64,32,16,8\}$. No configuration reaches
+the gate; the binding leg is argmax agreement ($\Delta$PPL passes throughout).
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=\textwidth]{fig_selectivity.pdf}
+\caption{\textbf{Selectivity maps.} Lossy-compression safety by granularity
+(sensitivity runs, Exp~F protocol). A: one-layer-at-a-time INT8 argmax
+agreement ($n{=}30$ layers; 5 pass alone). B: whole-model agreement by
+granularity with the C7 gate at 251/256 — most configurations fall 3--7
+tokens short, and only trivial combinations pass (Section~6.7).}
+\label{fig:selectivity}
+\end{figure}
 
 
 

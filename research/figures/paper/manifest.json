@@ -13,6 +13,9 @@
     "benchmarks/results/ablations_20261212_171733.csv": "c09331988391912e",
     "benchmarks/results/exp_j_20261212_180745.json": "9bb812aa77ebb5cf",
     "benchmarks/results/exp_j_v3_20261213_122347.json": "6a6784a67be8798b",
-    "benchmarks/results/live_pressure_demo_20261215_140738.json": "5941a2ed445506a4"
+    "benchmarks/results/live_pressure_demo_20261215_140738.json": "5941a2ed445506a4",
+    "benchmarks/results/exp_layer_sensitivity_20261215_113803.json": "9aefb780b2b393b2",
+    "benchmarks/results/exp_correction_maps_20261215_122244.json": "cb01746962fe7bbe",
+    "benchmarks/results/exp_groupwise_int8_20261215_151214.json": "00395b1f38ac42f5"
   }
 }

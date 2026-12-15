@@ -405,6 +405,62 @@ e2.spines["right"].set_color(AXIS)
 e2.tick_params(length=3, width=0.7, color=AXIS, labelsize=FS_ANN)
 save(fig, "fig_pressure")
 
+# ------------------------------------------------------- selectivity (App.)
+LS = json.loads((RES / "exp_layer_sensitivity_20261215_113803.json").read_text())
+CM = json.loads((RES / "exp_correction_maps_20261215_122244.json").read_text())
+GW = json.loads((RES / "exp_groupwise_int8_20261215_151214.json").read_text())
+per_layer = [LS["layers"][f"layer_{i}"]["argmax_match_span_vs_ram"] for i in range(30)]
+assert sum(v >= 251 for v in per_layer) == 5 and LS["n_c7_safe_layers"] == 5
+tr = CM["token_range_int8"]
+assert (tr["cutoff_256"]["argmax_vs_ram"], tr["cutoff_512"]["argmax_vs_ram"],
+        tr["cutoff_1024"]["argmax_vs_ram"], tr["cutoff_1536"]["argmax_vs_ram"]) == (246, 247, 247, 244)
+assert CM["controls"]["fp16_all"]["argmax_vs_ram"] == 249
+gw_vals = [v["argmax_vs_ram"] for v in GW["arms"].values()]
+assert sorted(gw_vals) == [246, 247, 247, 248, 248]
+GATE = 251
+
+fig, (s1, s2) = plt.subplots(1, 2, figsize=(5.5, 2.45), gridspec_kw={"width_ratios": [1.25, 1]})
+fig.subplots_adjust(left=0.095, right=0.985, top=0.88, bottom=0.175, wspace=0.52)
+safe = [v >= GATE for v in per_layer]
+s1.scatter([i for i in range(30) if not safe[i]], [v for v in per_layer if v < GATE],
+           s=42, marker="o", facecolor="white", edgecolor=FAINT, linewidths=1.1, zorder=4)
+s1.scatter([i for i in range(30) if safe[i]], [v for v in per_layer if v >= GATE],
+           s=42, marker="o", facecolor=ACCENT, edgecolor="none", zorder=5)
+s1.axhline(GATE, color=INK, ls=(0, (4, 2)), lw=1.0, zorder=1)
+s1.text(29.3, 253.6, "C7 gate 251/256", fontsize=FS_ANN, color=INK, ha="right", va="center",
+        bbox=dict(facecolor="white", edgecolor="none", pad=1.2), zorder=7)
+s1.text(0.02, 0.94, "5/30 layers pass alone", transform=s1.transAxes, fontsize=FS_ANN, color=SUB, va="top")
+s1.set_xlim(-1, 30); s1.set_ylim(241.5, 256.5)
+s1.set_xticks([0, 10, 20, 29]); s1.set_yticks([242, 246, 250, 254])
+s1.set_xlabel("Layer (INT8 on one layer only)")
+s1.set_ylabel("Argmax agreement with RAM (/256)")
+style_ax(s1, ygrid=True)
+panel(s1, "A", "Per-layer INT8")
+
+cats = [("Whole INT8", LS["controls"]["int8_all"]["argmax_match_span_vs_ram"]),
+        ("Tok. 256", tr["cutoff_256"]["argmax_vs_ram"]),
+        ("Tok. 512", tr["cutoff_512"]["argmax_vs_ram"]),
+        ("Tok. 1024", tr["cutoff_1024"]["argmax_vs_ram"]),
+        ("Tok. 1536", tr["cutoff_1536"]["argmax_vs_ram"]),
+        ("Whole FP16", CM["controls"]["fp16_all"]["argmax_vs_ram"]),
+        ("Groupwise g=8", GW["arms"]["g8"]["argmax_vs_ram"])]
+yy2 = list(range(len(cats)))[::-1]
+for yi, (lab, v) in zip(yy2, cats):
+    if lab.startswith("Groupwise"):
+        s2.plot([min(gw_vals), max(gw_vals)], [yi, yi], color=INK, lw=1.3, solid_capstyle="round", zorder=3)
+    s2.scatter([v], [yi], s=42, marker="o", facecolor=INK, edgecolor="none", zorder=5)
+    s2.text(v + 0.35, yi, f"{v}", va="center", fontsize=FS_ANN, color=INK)
+s2.axvline(GATE, color=INK, ls=(0, (4, 2)), lw=1.0, zorder=1)
+s2.text(GATE, len(cats) - 0.15, " gate", fontsize=FS_ANN, color=INK, va="center")
+s2.set_yticks(yy2); s2.set_yticklabels([c[0] for c in cats], fontsize=9)
+s2.tick_params(axis="y", length=0)
+s2.set_xlim(240, 256.5); s2.set_ylim(-0.55, len(cats) - 0.30)
+s2.set_xticks([242, 246, 250, 254])
+s2.set_xlabel("Argmax agreement with RAM (/256)")
+style_ax(s2)
+panel(s2, "B", "Granularity summary")
+save(fig, "fig_selectivity")
+
 # manifest (schematic is TikZ in the .tex; not generated here)
 man = {"generator": "research/figures/scripts/paper_figures_neurips.py (v2 design system)",
        "style": "usetex mathptmx (Times) matched to neurips_2026 ptm body; exact print widths; "
@@ -416,7 +472,9 @@ for fn in ["workload_exp03b_20261215_075426.csv", "workload_shift_20261215_04573
            "workload_shift_v2_20261212_170718.csv", "workload_17b_full_20261215_140002.csv",
            "workload_exp03b_20261215_075426.json", "exp_g2_20261212_213540.csv",
            "ablations_20261212_171733.csv", "exp_j_20261212_180745.json",
-           "exp_j_v3_20261213_122347.json", "live_pressure_demo_20261215_140738.json"]:
+           "exp_j_v3_20261213_122347.json", "live_pressure_demo_20261215_140738.json",
+           "exp_layer_sensitivity_20261215_113803.json", "exp_correction_maps_20261215_122244.json",
+           "exp_groupwise_int8_20261215_151214.json"]:
     p = RES / fn
     man["sources"][f"benchmarks/results/{fn}"] = hashlib.sha256(p.read_bytes()).hexdigest()[:16]
 (OUT / "manifest.json").write_text(json.dumps(man, indent=2))
