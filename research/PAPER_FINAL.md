@@ -9,7 +9,11 @@ retention, compression (Raw/Zlib/FP16/INT8), NVMe SSD offload, and valid
 prefix recomputation, under a hard accounted-KV budget. On SmolLM2-135M
 (Q8_0, Torchless AVX2 backend, i7-9750H/macOS), adaptive placement beats the
 best lossless static policy under workload shift (paired median ratio 0.80×,
-bootstrap 95% CI [0.646, 0.952], n=5). Lossless tiers are token-exact;
+bootstrap 95% CI [0.646, 0.952], n=5). Fresh preregistered reproductions on
+the independently audited code strengthen this: 0.599× (CI [0.589, 0.674])
+at historical prompt scale and 0.592× (CI [0.473, 0.644]) at 10× prompt
+scale on macOS, and 0.557× (CI [0.543, 0.604]) on Linux x86_64 — every
+repetition token-exact. Lossless tiers are token-exact;
 recomputation never wins at ≤2048 tokens (54–190× SSD restore cost). Two
 preregistered quality/prediction criteria fail and are reported as negative
 results: INT8 transparency (94.5% argmax agreement; best selective hybrid
@@ -48,20 +52,35 @@ demoted-set-cache driver 0.999× (profiled cause removed). C4 PASS
 instrumented (p95 0.44 ms/call). C7 FAIL, C8 FAIL (three model forms
 exhausted; v1 retained). C9 PASS vs lossless oracle EST (1.11×), FAIL vs
 any-policy EST (2.15×) — both reported. C10 PASS (0.753×, N=2 tight).
+Fresh C1 reproductions (2026-12-15; protocol unchanged, 35 reps each,
+all token-exact 320/320 per policy; see addendum below): macOS historical
+scale 0.599× vs static-SSD (CI entirely <0.90×), macOS 10× prompts 0.592×,
+Linux x86_64 0.557× — while lossy static INT8 remains faster than adaptive
+(2.8–4.6×) at every scale, so the quality-class boundary of C1 stands.
 Figures fig10–fig12 (Pareto, residuals, oracle+overhead) generated from
-stored artifacts with provenance manifests.
+stored artifacts with provenance manifests; EXP-03 dashboard charts in
+research/figures/exp03/ (makespans, ratios, switch phases, cross-platform).
 
 ### 5. Failure analysis & limitations
 INT8 degrades argmax agreement below transparency threshold for every
 selective scheme tried; cost prediction for INT8 restore is systematically
-biased (+22.7%) under all fitted forms. Single machine/model class,
-n=5, macOS-only, repetitive greedy workloads. SSD file-per-block+fsync
-dominates place cost. These bound external validity.
+biased (+22.7%) under all fitted forms. One machine per OS (macOS hardware;
+Linux x86_64 container), single model class, n=5, ARM64 unvalidated
+(AVX2-only kernel), repetitive greedy workloads. On Linux the adaptive
+controller is slower than static-Zlib (1.246×) though faster than compliant
+static-SSD — cross-tier absolute ratios are storage-sensitive (a virtiofs
+first attempt inflated all SSD-bound times ~2×; preserved on record).
+SSD file-per-block+fsync dominates place cost. These bound external validity.
 
 ### 6. Reproducibility
 research/FINAL_REPRODUCTION_GUIDE.md; `benchmarks/orchestrator.py validate`
 checks frozen-tag integrity + add-only results; explorer regenerates from
-artifacts. Frozen v1.0: commit 144094b, tag mosaic-v1.0.
+artifacts. Frozen v1.0: commit 144094b, tag mosaic-v1.0. Linux notes:
+CMake builds libq8.dylib (macOS) only — build libq8.so manually with
+clang -O3 -mavx2 -mf16c -mfma -shared -fPIC (python3-regex required);
+Session.close() — previously leaking ~377MB/Session of native ctx buffers
+and OOM-killing multi-rep Linux runs — now frees both ctxs explicitly
+(flat ~0.65GiB RSS post-fix; semantics unchanged).
 
 ### 7. Conclusion
 Adaptive measured control wins where it should (shift, tight budgets,
@@ -96,3 +115,33 @@ Fresh reproductions (2026-12-14, factory EXP-01/02/04/07): baseline oracle
 remains BLOCKED on run window (EXP-03/05); historical v2 stands.
 SSD tier note: header+CRC32 means payload CRC32 (no header checksum);
 header-field validation + restart recovery verified in AUD-01/AUD-02 fixes.
+
+## Fresh-reproduction addendum (2026-12-15, EXP-03/03b + Linux — supersedes the EXP-03 BLOCKED line above)
+
+Full preregistered workload-shift reproduction executed (5 repeats × 7
+policies = 35 reps; gen 32/seq, quantum 8, budget ample 2× → tight 0.3× →
+ample; thresholds unchanged). Code delta vs historical v2 = AUD fix series +
+RES-01 cost-model calibration (documented; protocol/metrics identical).
+All runs token-exact (320/320 per policy):
+
+| Run | Adaptive median | vs static-SSD | Bootstrap 95% CI | vs INT8 (lossy) |
+|---|---|---|---|---|
+| Historical v2 (2026-12-12) | 3.334s | 0.804× | [0.646, 0.952] | 1.961× |
+| EXP-03b macOS (278/242 tok) | 3.572s | 0.599× | [0.589, 0.674] | 2.774× |
+| EXP-03 macOS (3336/2904 tok) | 35.398s | 0.592× | [0.473, 0.644] | 3.156× |
+| EXP-03bn Linux native-fs | 6.134s | 0.557× | [0.543, 0.604] | 4.597× |
+| EXP-03b Linux virtiofs (1st) | 12.445s | 0.571× | [0.430, 0.708] | 7.910× |
+
+Artifacts: benchmarks/results/workload_shift_20261215_045733.* (EXP-03),
+workload_exp03b_20261215_075426.* (macOS 03b), workload_linux_exp03bn_* /
+workload_linux_exp03b_* (Linux, + run logs); figures
+research/figures/exp03/{makespans,ratios,switch_phases,cross_platform}.png;
+dashboard benchmarks/results/exp03_dashboard.html. Disclosures: EXP-03
+first ran script-default prompt-repeat=24 (EXP-03b supplies the historical
+prompt-repeat=2 like-for-like); first EXP-03 run overwrote 5 tracked
+adaptive decision CSVs via shared default filenames — fresh copies kept as
+*_exp03.csv, historicals restored pristine from git (EXP-03b/Linux used
+dedicated prefixes); Linux virtiofs run preserved and superseded by the
+native-fs rerun. C7/C8 preregistered FAILs unchanged; Linux large-prompt
+workload and ARM64 remain unvalidated. Publication readiness still not
+claimed; submission requires explicit author approval.
