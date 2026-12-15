@@ -373,12 +373,14 @@ $0.90\times$ criterion (Section~6.2).}
 \centering
 \includegraphics[width=\textwidth]{fig_exp03_detail.pdf}
 \caption{\textbf{Detail.} EXP-03b reproduction (historical prompt scale, 278/242 tokens,
-macOS). A: median makespan excl.\ prefill (log scale), fresh EXP-03b
-(filled) vs historical v2 (open); whiskers are fresh min--max over $n{=}5$
-repeats. B: switch-time composition (snapshot/place/restore means) with
-totals at right; restore dominates only for recomputation. $^\dagger$RAM-only
-exceeds the tight-phase budget; FP16/INT8 are lossy (C7 FAIL). All policies
-token-exact (320/320).}
+macOS) and the v1$\rightarrow$v2 controller fix. A: per-repetition makespan
+excl.\ prefill (log scale; one marker per repetition, tick = median, fresh
+EXP-03b). B: median makespan of adaptive and static SSD before/after the
+cost-model fix (H v1 vs H v2): adaptive improves, SSD is unchanged.
+C: median switch-time decomposition excl.\ recompute (decode = residual);
+restore dominates only for recomputation (excluded bar). D: median accounted
+RAM (H v2) vs the tight-phase budget (dashed, 8.1\,MB); SSD/recompute
+report 0\,MB (offloaded/dropped). All policies token-exact (320/320).}
 \label{fig:makespans}
 \end{figure}
 
@@ -402,10 +404,11 @@ is correctness insurance (valid-prefix replay), not speed, at these scales.
 \begin{figure}[t]
 \centering
 \includegraphics[width=\textwidth]{fig_crossover.pdf}
-\caption{\textbf{Recompute vs restore.} Restore and replay (Exp G2). A: median restore time by method and
-valid-prefix replay time vs prefix length $L$ (log--log). B: replay /
-SSD-restore ratio; dashed line is parity ($1\times$). No crossover for
-$L\le2048$; replay is 54--190$\times$ SSD restore throughout.}
+\caption{\textbf{Recompute vs restore.} Restore and replay (Exp G2). A: retrieval
+restore times by method vs prefix length $L$ (log--log). B: valid-prefix
+replay time (linear). C: replay / SSD-restore ratio; dashed line is the
+parity ($1\times$) baseline. No crossover for $L\le2048$; replay is
+54--190$\times$ SSD restore throughout.}
 \label{fig:crossover}
 \end{figure}
 

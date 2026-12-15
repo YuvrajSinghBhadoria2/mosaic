@@ -1,6 +1,6 @@
 {
-  "generator": "research/figures/scripts/paper_figures_neurips.py (v3 premium-reference system)",
-  "style": "reference research/figures/final/premium_style.py executed at exact print width: #FAF9F6 canvas, Arial/Helvetica stack, 13pt bold claim headline, 9.5pt panel titles, 9pt labels, 8.5pt ticks+annotations, grayscale + #C85A32 accent, vector PDF; schematic Fig.1 is TikZ in main_neurips.tex",
+  "generator": "research/figures/scripts/paper_figures_neurips.py (v4 premium-folder layouts, 2x canvas)",
+  "style": "research/figures/final/premium_style.py constants; 11in canvas included at textwidth (scale 0.5); 28pt Arial-bold headlines, 19pt panel titles, 18pt labels, 17pt ticks (all halved in print); grayscale + #C85A32 accent; vector PDF; schematic Fig.1 is TikZ in main_neurips.tex",
   "sources": {
     "benchmarks/results/workload_exp03b_20261215_075426.csv": "dd627626869f7e65",
     "benchmarks/results/workload_shift_20261215_045733.csv": "d26503f1e711debf",
@@ -8,6 +8,7 @@
     "benchmarks/results/workload_linux_exp03b_20261215_040805.csv": "5c6e34c637cbcc03",
     "benchmarks/results/workload_shift_v2_20261212_170718.csv": "3707b6a1b960678d",
     "benchmarks/results/workload_17b_full_20261215_140002.csv": "0c08c6730088ffbb",
+    "benchmarks/results/workload_shift_20261212_165523.csv": "cf0ba9aac6952636",
     "benchmarks/results/workload_exp03b_20261215_075426.json": "c947e7dca9a14f18",
     "benchmarks/results/exp_g2_20261212_213540.csv": "7d96181ac8ffb26f",
     "benchmarks/results/ablations_20261212_171733.csv": "c09331988391912e",
