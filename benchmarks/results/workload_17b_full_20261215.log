@@ -1,0 +1,51 @@
+EXP-17B full workload (historical config, repeats=5, prompt-repeat=2) on SmolLM2-1.7B Q8
+git: ae556471a01fa7c3265aa130eba2ee0cf49116f6
+prompt token counts: [278, 242]
+total KV fp32 both seqs: 26.9 MB; model sha256=0c6e8955788b1253...
+computing RAM-only reference streams...
+references in 68.0s: {0: [68, 88, 6643, 216, 156, 231, 100, 6643, 98, 6643, 100, 40275, 6511, 92, 216, 156, 231, 100, 6643, 98, 6643, 100, 40275, 6511, 92, 216, 156, 231, 100, 6643, 98, 6643], 1: [198, 64, 795, 308, 216, 198, 64, 795, 308, 216, 198, 64, 795, 308, 216, 198, 64, 795, 308, 216, 198, 64, 795, 308, 216, 198, 64, 795, 308, 216, 198, 64]}
+rep0 adaptive           makespan=33.412s match=32+32/64 sw(snap/place/rest)=1.168/3.050/1.319 ssd_r=613.88MB recomp_tok=0
+rep0 static_int8        makespan=30.101s match=32+32/64 sw(snap/place/rest)=0.803/1.798/0.850 ssd_r=0.00MB recomp_tok=0
+rep0 static_ssd         makespan=33.785s match=32+32/64 sw(snap/place/rest)=1.295/3.069/1.504 ssd_r=651.31MB recomp_tok=0
+rep0 static_zlib        makespan=73.380s match=32+32/64 sw(snap/place/rest)=0.405/41.792/3.358 ssd_r=0.00MB recomp_tok=0
+rep0 ram_only           makespan=28.366s match=32+32/64 sw(snap/place/rest)=0.396/0.002/0.758 ssd_r=0.00MB recomp_tok=0
+rep0 static_recompute   makespan=275.285s match=32+32/64 sw(snap/place/rest)=0.890/0.314/247.043 ssd_r=0.00MB recomp_tok=380352
+rep0 static_fp16        makespan=31.478s match=32+32/64 sw(snap/place/rest)=0.907/1.535/1.090 ssd_r=0.00MB recomp_tok=0
+rep1 adaptive           makespan=31.440s match=32+32/64 sw(snap/place/rest)=1.273/2.941/1.331 ssd_r=613.88MB recomp_tok=0
+rep1 ram_only           makespan=25.739s match=32+32/64 sw(snap/place/rest)=0.387/0.001/0.742 ssd_r=0.00MB recomp_tok=0
+rep1 static_recompute   makespan=310.319s match=32+32/64 sw(snap/place/rest)=0.970/0.357/279.106 ssd_r=0.00MB recomp_tok=380352
+rep1 static_ssd         makespan=34.164s match=32+32/64 sw(snap/place/rest)=1.625/3.185/1.543 ssd_r=651.31MB recomp_tok=0
+rep1 static_fp16        makespan=29.906s match=32+32/64 sw(snap/place/rest)=0.811/1.284/1.077 ssd_r=0.00MB recomp_tok=0
+rep1 static_int8        makespan=30.307s match=32+32/64 sw(snap/place/rest)=0.802/1.734/0.795 ssd_r=0.00MB recomp_tok=0
+rep1 static_zlib        makespan=73.168s match=32+32/64 sw(snap/place/rest)=0.386/42.165/3.359 ssd_r=0.00MB recomp_tok=0
+rep2 static_recompute   makespan=274.132s match=32+32/64 sw(snap/place/rest)=0.720/0.312/246.266 ssd_r=0.00MB recomp_tok=380352
+rep2 ram_only           makespan=27.748s match=32+32/64 sw(snap/place/rest)=0.397/0.001/0.758 ssd_r=0.00MB recomp_tok=0
+rep2 static_int8        makespan=30.035s match=32+32/64 sw(snap/place/rest)=0.774/1.730/0.863 ssd_r=0.00MB recomp_tok=0
+rep2 static_ssd         makespan=33.616s match=32+32/64 sw(snap/place/rest)=1.299/3.166/1.526 ssd_r=651.31MB recomp_tok=0
+rep2 static_zlib        makespan=72.837s match=32+32/64 sw(snap/place/rest)=0.404/42.405/3.331 ssd_r=0.00MB recomp_tok=0
+rep2 static_fp16        makespan=30.725s match=32+32/64 sw(snap/place/rest)=0.798/1.179/1.077 ssd_r=0.00MB recomp_tok=0
+rep2 adaptive           makespan=32.430s match=32+32/64 sw(snap/place/rest)=1.186/2.652/1.178 ssd_r=613.88MB recomp_tok=0
+rep3 static_ssd         makespan=33.225s match=32+32/64 sw(snap/place/rest)=1.243/3.095/1.454 ssd_r=651.31MB recomp_tok=0
+rep3 static_int8        makespan=30.491s match=32+32/64 sw(snap/place/rest)=0.785/1.726/1.029 ssd_r=0.00MB recomp_tok=0
+rep3 adaptive           makespan=32.160s match=32+32/64 sw(snap/place/rest)=1.192/2.633/1.183 ssd_r=613.88MB recomp_tok=0
+rep3 static_fp16        makespan=29.807s match=32+32/64 sw(snap/place/rest)=0.782/1.260/1.067 ssd_r=0.00MB recomp_tok=0
+rep3 ram_only           makespan=28.400s match=32+32/64 sw(snap/place/rest)=0.469/0.001/0.773 ssd_r=0.00MB recomp_tok=0
+rep3 static_recompute   makespan=276.819s match=32+32/64 sw(snap/place/rest)=0.718/0.327/248.534 ssd_r=0.00MB recomp_tok=380352
+rep3 static_zlib        makespan=72.576s match=32+32/64 sw(snap/place/rest)=0.390/42.000/3.422 ssd_r=0.00MB recomp_tok=0
+rep4 static_int8        makespan=30.070s match=32+32/64 sw(snap/place/rest)=0.886/1.709/0.797 ssd_r=0.00MB recomp_tok=0
+rep4 static_zlib        makespan=73.393s match=32+32/64 sw(snap/place/rest)=0.412/42.261/3.345 ssd_r=0.00MB recomp_tok=0
+rep4 static_fp16        makespan=29.880s match=32+32/64 sw(snap/place/rest)=0.753/1.165/1.061 ssd_r=0.00MB recomp_tok=0
+rep4 static_recompute   makespan=273.721s match=32+32/64 sw(snap/place/rest)=0.714/0.298/245.989 ssd_r=0.00MB recomp_tok=380352
+rep4 ram_only           makespan=28.295s match=32+32/64 sw(snap/place/rest)=0.448/0.001/0.832 ssd_r=0.00MB recomp_tok=0
+rep4 adaptive           makespan=32.540s match=32+32/64 sw(snap/place/rest)=1.191/2.717/1.212 ssd_r=613.88MB recomp_tok=0
+rep4 static_ssd         makespan=33.136s match=32+32/64 sw(snap/place/rest)=1.198/3.116/1.619 ssd_r=651.31MB recomp_tok=0
+
+wrote benchmarks/results/workload_17b_full_20261215_140002.csv and benchmarks/results/workload_17b_full_20261215_140002.json
+ram_only           median=7.127s range=[6.627,7.484] full_match=True
+static_ssd         median=12.505s range=[12.261,13.011] full_match=True
+static_zlib        median=51.918s range=[51.521,52.021] full_match=True
+static_fp16        median=9.049s range=[8.946,10.462] full_match=True
+static_int8        median=9.351s range=[9.227,9.739] full_match=True
+static_recompute   median=254.283s range=[252.930,287.837] full_match=True
+adaptive           median=11.638s range=[11.348,11.755] full_match=True
+C1 check: adaptive/best-static(ram_only) = 1.633 (PASS needs <=0.90)

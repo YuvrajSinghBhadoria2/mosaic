@@ -175,3 +175,12 @@ F32 unified KV only (patch scope), one sequence per context, request-scoped
 sessions. Upstream llama-server C++ integration (Option A) is follow-up work.
 Artifacts: python/mosaic_server.py, benchmarks/test_llama_server.py,
 benchmarks/results/llama_server_test_20261215_124948.json.
+
+**1.7B scale check (2026-12-15).** Full historical-config workload on
+SmolLM2-1.7B Q8 (35 reps, all token-exact): adaptive median 11.638s vs
+static-SSD 12.505s = 0.931x (paired bootstrap CI [0.895, 0.949]; all five
+paired blocks <1.0). The C1 point criterion (<=0.90x) is NOT met at this
+scale — decode compute share grows with model size and dilutes switch
+savings. Vs static INT8 the gap narrows to 1.245x (CI [1.175, 1.258]).
+Scale sensitivity is a finding, not a footnote: the 0.56-0.60x ratios are
+135M-scale results. Artifact: workload_17b_full_20261215_140002.*.
