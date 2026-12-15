@@ -121,7 +121,9 @@ fm_ = {p: med(fr, p) for p in ORDER}
 assert abs(fm_["adaptive"][0] - 3.572) < 0.01 and abs(fm_["static_ssd"][0] - 5.962) < 0.01
 
 fig, axes = plt.subplots(1, 4, figsize=(5.5, 1.73))
-fig.subplots_adjust(left=0.065, right=0.985, top=0.92, bottom=0.30, wspace=0.40)
+fig.subplots_adjust(left=0.065, right=0.985, top=0.87, bottom=0.30, wspace=0.40)
+fig.text(0.5, 0.975, "R: RAM   |   I8: INT8 (lossy)   |   F16: FP16 (lossy)   |   Adp: Adaptive   |   SSD: Static SSD   |   Zlib: Static Zlib   |   Rec: Recompute",
+         ha="center", va="center", fontsize=6.6, color="#374151")
 
 ax = axes[0]
 style_ax(ax, ygrid=True)
@@ -137,7 +139,7 @@ for i, pol in enumerate(ORDER):
 ax.set_yscale("log"); ax.set_ylim(0.85, 130)
 ax.set_yticks([1, 10, 100]); ax.yaxis.set_major_formatter(mticker.FuncFormatter(lambda v, _: "%g" % v))
 ax.set_xticks(range(len(ORDER)))
-ax.set_xticklabels(["RAM", "INT8", "FP16", "Adapt", "SSD", "Zlib", "Recomp"], rotation=30, ha="right", rotation_mode="anchor")
+ax.set_xticklabels(["R", "I8", "F16", "Adp", "SSD", "Zlib", "Rec"], rotation=0, ha="center", fontsize=5.0)
 ax.set_ylabel("Makespan (s, log)")
 ax.text(0.5, -0.38, "(a) Makespan by policy", transform=ax.transAxes, ha="center", va="top", fontsize=7.2)
 
@@ -155,7 +157,7 @@ for j, (ver, meds) in enumerate((("v1", v1med), ("v2", v2med))):
         m = meds[p]
         ax.bar([xi], [m], width=w, color=BARCOL[p][j], zorder=3)
         ax.text(xi, m + 0.14, ver, ha="center", fontsize=7.5, color=SUB, zorder=4)
-ax.set_xticks(x); ax.set_xticklabels(["adaptive", "static SSD"], rotation=22, ha="right")
+ax.set_xticks(x); ax.set_xticklabels(["adaptive", "static SSD"], rotation=0, ha="center")
 ax.set_ylim(0, 5.6)
 ax.set_ylabel("Median (s)")
 ax.text(0.5, -0.38, "(b) Controller fix (v1 vs v2)", transform=ax.transAxes, ha="center", va="top", fontsize=7.2)
@@ -170,12 +172,12 @@ bottom = np.zeros(len(CORDER)); seg = {}
 for col, c, lab in comps:
     vals = np.array([statistics.median(float(r[col]) for r in fr if r["policy"] == p) for p in CORDER])
     seg[lab] = (bottom.copy(), vals)
-    ax.bar(range(len(CORDER)), vals, width=0.58, bottom=bottom, color=c, edgecolor="white", linewidth=1.2, zorder=3)
+    ax.bar(range(len(CORDER)), vals, width=0.58, bottom=bottom, color=c, edgecolor="#FFFFFF", linewidth=0.35, zorder=3)
     bottom += vals
 excl = np.array([fm_[p][0] for p in CORDER])
 rest = np.maximum(excl - bottom, 0)
 seg["decode"] = (bottom.copy(), rest)
-ax.bar(range(len(CORDER)), rest, width=0.58, bottom=bottom, color=PHASE_COLORS["decode"], edgecolor="white", linewidth=1.2, zorder=3)
+ax.bar(range(len(CORDER)), rest, width=0.58, bottom=bottom, color=PHASE_COLORS["decode"], edgecolor="#FFFFFF", linewidth=0.35, zorder=3)
 ad_i = CORDER.index("adaptive")
 print(f"Panel C adaptive phases snap/place/restore/decode: "
       f"{seg['snapshot'][1][ad_i]:.3f}/{seg['place'][1][ad_i]:.3f}/{seg['restore'][1][ad_i]:.3f}/{rest[ad_i]:.3f}")
@@ -185,9 +187,10 @@ _ph = [Patch(facecolor=PHASE_COLORS[k], edgecolor="#64748B", linewidth=0.5, labe
        for k in ("snapshot", "place", "restore", "decode")]
 ax.legend(handles=_ph, loc="upper left", frameon=False, fontsize=6.2, handlelength=1.0, borderaxespad=0.2)
 ax.set_xticks(range(len(CORDER)))
-ax.set_xticklabels(["RAM", "INT8", "FP16", "Adapt", "SSD", "Zlib"], rotation=30, ha="right", rotation_mode="anchor")
+ax.set_xticklabels(["R", "I8", "F16", "Adp", "SSD", "Zlib"], rotation=0, ha="center", fontsize=5.0)
 ax.set_xlim(-0.6, last + 0.6); ax.set_ylim(0, 6.9)
 ax.set_ylabel("Seconds (median)")
+ax.spines["bottom"].set_zorder(4)
 ax.text(0.5, -0.38, "(c) Switch-cost breakdown", transform=ax.transAxes, ha="center", va="top", fontsize=7.2)
 
 ax = axes[3]
@@ -205,7 +208,7 @@ for i, (p, v) in enumerate(zip(ORDER, fvals)):
 ax.axhline(tight_mb, color=CRIMSON, linestyle=(0, (4, 2)), linewidth=1.1, zorder=4)
 ax.text(6.45, 28.2, "tight 8.1 MB", fontsize=6.8, color=SUB, ha="right", va="center")
 ax.set_xticks(range(len(ORDER)))
-ax.set_xticklabels(["RAM", "INT8", "FP16", "Adapt", "SSD", "Zlib", "Recomp"], rotation=30, ha="right", rotation_mode="anchor")
+ax.set_xticklabels(["R", "I8", "F16", "Adp", "SSD", "Zlib", "Rec"], rotation=0, ha="center", fontsize=5.0)
 ax.set_ylim(0, 30)
 ax.set_ylabel("RAM (MB)")
 ax.text(0.5, -0.38, "(d) Footprint vs budget", transform=ax.transAxes, ha="center", va="top", fontsize=7.2)
