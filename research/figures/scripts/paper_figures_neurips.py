@@ -127,15 +127,16 @@ fig.text(0.5, 0.975, "R: RAM   |   I8: INT8 (lossy)   |   F16: FP16 (lossy)   | 
 
 ax = axes[0]
 style_ax(ax, ygrid=True)
+rng = np.random.default_rng(0)
 for i, pol in enumerate(ORDER):
     vals = np.sort([float(r["makespan_excl_prefill_s"]) for r in fr if r["policy"] == pol])
-    offs = np.linspace(-0.18, 0.18, len(vals))
+    offsets = rng.uniform(-0.16, 0.16, len(vals))
     st = POLICY_STYLE[pol]
-    ax.scatter(i + offs, vals, s=14 if st["marker"] == "*" else 8, marker=st["marker"], color=st["color"],
-               alpha=0.55, linewidths=0.55,
+    ax.scatter(i + offsets, vals, s=5, marker="o", color=st["color"],
+               alpha=0.55, linewidths=0.4,
                edgecolors="#64748B" if not st["filled"] else st["color"],
                facecolors="none" if not st["filled"] else st["color"], zorder=3)
-    ax.plot([i - 0.22, i + 0.22], [fm_[pol][0], fm_[pol][0]], color="#111827", linewidth=1.1, zorder=5)
+    ax.plot([i - 0.22, i + 0.22], [fm_[pol][0], fm_[pol][0]], color="#111827", linewidth=0.95, zorder=5)
 ax.set_yscale("log"); ax.set_ylim(0.72, 130); ax.set_xlim(-0.55, len(ORDER) - 0.45)
 ax.set_yticks([1, 10, 100]); ax.yaxis.set_major_formatter(mticker.FuncFormatter(lambda v, _: "%g" % v))
 ax.set_xticks(range(len(ORDER)))
