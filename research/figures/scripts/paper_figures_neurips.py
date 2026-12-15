@@ -19,6 +19,7 @@ import matplotlib.pyplot as plt
 import matplotlib.ticker as mticker
 import numpy as np
 from matplotlib.lines import Line2D
+from matplotlib.patches import Patch
 
 ROOT = pathlib.Path(__file__).resolve().parents[3]
 RES = ROOT / "benchmarks" / "results"
@@ -119,8 +120,8 @@ LABELS = {"ram_only": "RAM only", "static_int8": "INT8", "static_fp16": "FP16", 
 fm_ = {p: med(fr, p) for p in ORDER}
 assert abs(fm_["adaptive"][0] - 3.572) < 0.01 and abs(fm_["static_ssd"][0] - 5.962) < 0.01
 
-fig, axes = plt.subplots(1, 4, figsize=(5.5, 1.375))
-fig.subplots_adjust(left=0.09, right=0.98, top=0.92, bottom=0.38, wspace=0.38)
+fig, axes = plt.subplots(1, 4, figsize=(5.5, 1.73))
+fig.subplots_adjust(left=0.065, right=0.985, top=0.92, bottom=0.30, wspace=0.40)
 
 ax = axes[0]
 style_ax(ax, ygrid=True)
@@ -136,9 +137,9 @@ for i, pol in enumerate(ORDER):
 ax.set_yscale("log"); ax.set_ylim(0.85, 130)
 ax.set_yticks([1, 10, 100]); ax.yaxis.set_major_formatter(mticker.FuncFormatter(lambda v, _: "%g" % v))
 ax.set_xticks(range(len(ORDER)))
-ax.set_xticklabels(["RAM", "INT8", "FP16", "Adapt", "SSD", "Zlib", "Recomp"], rotation=90, ha="right")
+ax.set_xticklabels(["RAM", "INT8", "FP16", "Adapt", "SSD", "Zlib", "Recomp"], rotation=30, ha="right", rotation_mode="anchor")
 ax.set_ylabel("Makespan (s, log)")
-panel_label(ax, "(a) Makespan by policy", y=-0.62)
+ax.text(0.5, -0.38, "(a) Makespan by policy", transform=ax.transAxes, ha="center", va="top", fontsize=7.2)
 
 ax = axes[1]
 style_ax(ax, ygrid=True)
@@ -157,7 +158,7 @@ for j, (ver, meds) in enumerate((("v1", v1med), ("v2", v2med))):
 ax.set_xticks(x); ax.set_xticklabels(["adaptive", "static SSD"], rotation=22, ha="right")
 ax.set_ylim(0, 5.6)
 ax.set_ylabel("Median (s)")
-panel_label(ax, "(b) Controller fix, v1 to v2", y=-0.62)
+ax.text(0.5, -0.38, "(b) Controller fix (v1 vs v2)", transform=ax.transAxes, ha="center", va="top", fontsize=7.2)
 
 ax = axes[2]
 style_ax(ax, ygrid=True)
@@ -180,16 +181,14 @@ print(f"Panel C adaptive phases snap/place/restore/decode: "
       f"{seg['snapshot'][1][ad_i]:.3f}/{seg['place'][1][ad_i]:.3f}/{seg['restore'][1][ad_i]:.3f}/{rest[ad_i]:.3f}")
 assert abs(rest[ad_i] - 0.879) < 0.06
 last = len(CORDER) - 1
-for lab, (b0, vals) in seg.items():
-    if vals[last] <= 0: continue
-    my = b0[last] + vals[last] / 2
-    ax.plot([last + 0.29, last + 0.55], [my, my], color="#94A3B8", lw=0.9, zorder=2)
-    ax.text(last + 0.62, my, lab, va="center", fontsize=7.5, color=INK, zorder=4)
+_ph = [Patch(facecolor=PHASE_COLORS[k], edgecolor="#64748B", linewidth=0.5, label=k)
+       for k in ("snapshot", "place", "restore", "decode")]
+ax.legend(handles=_ph, loc="upper left", frameon=False, fontsize=6.2, handlelength=1.0, borderaxespad=0.2)
 ax.set_xticks(range(len(CORDER)))
-ax.set_xticklabels(["RAM", "INT8", "FP16", "Adapt", "SSD", "Zlib"], rotation=90, ha="right")
-ax.set_xlim(-0.6, last + 2.1); ax.set_ylim(0, 6.9)
+ax.set_xticklabels(["RAM", "INT8", "FP16", "Adapt", "SSD", "Zlib"], rotation=30, ha="right", rotation_mode="anchor")
+ax.set_xlim(-0.6, last + 0.6); ax.set_ylim(0, 6.9)
 ax.set_ylabel("Seconds (median)")
-panel_label(ax, "(c) Switch-cost breakdown", y=-0.62)
+ax.text(0.5, -0.38, "(c) Switch-cost breakdown", transform=ax.transAxes, ha="center", va="top", fontsize=7.2)
 
 ax = axes[3]
 style_ax(ax, ygrid=True)
@@ -206,11 +205,14 @@ for i, (p, v) in enumerate(zip(ORDER, fvals)):
 ax.axhline(tight_mb, color=CRIMSON, linestyle=(0, (4, 2)), linewidth=1.1, zorder=4)
 ax.text(6.45, 28.2, "tight 8.1 MB", fontsize=6.8, color=SUB, ha="right", va="center")
 ax.set_xticks(range(len(ORDER)))
-ax.set_xticklabels(["RAM", "INT8", "FP16", "Adapt", "SSD", "Zlib", "Recomp"], rotation=90, ha="right")
+ax.set_xticklabels(["RAM", "INT8", "FP16", "Adapt", "SSD", "Zlib", "Recomp"], rotation=30, ha="right", rotation_mode="anchor")
 ax.set_ylim(0, 30)
 ax.set_ylabel("RAM (MB)")
-panel_label(ax, "(d) Footprint vs budget", y=-0.62)
-save(fig, "fig_exp03_detail")
+ax.text(0.5, -0.38, "(d) Footprint vs budget", transform=ax.transAxes, ha="center", va="top", fontsize=7.2)
+fig.savefig(OUT / "fig_exp03_detail.pdf", bbox_inches="tight", pad_inches=0.04)
+fig.savefig(OUT / "fig_exp03_detail.png", dpi=300, bbox_inches="tight", pad_inches=0.04)
+plt.close(fig)
+print("saved fig_exp03_detail")
 
 # ------------------------------------------------------------------ crossover
 # 1x2: (a) log-log restore+replay overlay, (b) categorical ratio bars.
