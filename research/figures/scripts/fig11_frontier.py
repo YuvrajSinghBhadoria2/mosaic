@@ -25,7 +25,7 @@ cells = J["heldout_cells"]
 thr = J.get("C8_thresholds", "")
 assert isinstance(thr, str) and "MAPE recompute<=20" in thr and "ssd<=25" in thr, thr
 
-OPS = {"ssd": (CHARCOAL, "s"), "int8": (GRAY_DARK, "P"), "fp16": (INK, "o"),
+OPS = {"ssd": (CHARCOAL, "s"), "int8": (ACCENT, "P"), "fp16": (INK, "o"),
        "zlib": (GRAY_MID, "^"), "recompute": (GRAY_DARK, "X")}
 fig, axes = plt.subplots(1, 2, figsize=(12.8, 6.4))
 fig.subplots_adjust(left=0.075, right=0.96, top=0.81, bottom=0.09, wspace=0.34)
@@ -66,10 +66,12 @@ v3p = sorted(res_p.glob("exp_j_v3_*.json"))
 v3 = json.loads(v3p[-1].read_text()) if v3p else {}
 for i, op in enumerate(ops):
     m = J["metrics"][op]
-    ax.scatter([m["MAPE_pct"]], [i], s=130, marker="o", color=CHARCOAL, zorder=5)
+    c1 = ACCENT if op == "int8" else CHARCOAL
+    c3 = ACCENT if op == "int8" else GRAY_MID
+    ax.scatter([m["MAPE_pct"]], [i], s=130, marker="o", color=c1, zorder=5)
     mv3 = v3.get("metrics_v3", {}).get(op, {}).get("MAPE_pct_v3")
     if mv3 is not None:
-        ax.scatter([mv3], [i], s=110, marker="x", color=GRAY_MID, zorder=5)
+        ax.scatter([mv3], [i], s=110, marker="x", color=c3, zorder=5)
 ax.set_yticks(range(len(ops))); ax.set_yticklabels(ops, fontsize=12)
 ax.set_xlabel("MAPE (%)", fontsize=11.5)
 th = 20
