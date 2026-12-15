@@ -175,6 +175,38 @@ class ServerState:
             self._all.append(be); self._pool.put(be)
         self._lock = threading.Lock()
         self._serving = None
+        # live-demo state (metrics + pressure coupling)
+        self.budget_frac = 0.35
+        self.pressure_level = 0.0
+        self.requests_total = 0
+        self.demoted_total = 0
+        self.ssd_written_total = 0
+        self.ssd_read_total = 0
+        self.history: list[dict] = []
+
+    def record(self, info: dict):
+        with self._lock:
+            self.requests_total += 1
+            self.demoted_total += int(info.get("demoted", 0))
+            self.ssd_written_total += int(info.get("ssd_bytes_written", 0))
+            self.ssd_read_total += int(info.get("ssd_bytes_read", 0))
+            self.history.append({k: info.get(k) for k in
+                                 ("arm", "latency_s", "demoted", "eviction", "ssd_bytes_written",
+                                  "ssd_bytes_read", "tier_counts_after_demote", "budget_frac")})
+            self.history = self.history[-30:]
+
+    def metrics(self):
+        sq = {}
+        try:
+            sq = json.loads(Path("build/exp_ssd/pressure_status.json").read_text())
+        except Exception:
+            pass
+        with self._lock:
+            return {"requests_total": self.requests_total, "demoted_total": self.demoted_total,
+                    "ssd_written_total": self.ssd_written_total, "ssd_read_total": self.ssd_read_total,
+                    "budget_frac": self.budget_frac, "pressure_level": self.pressure_level,
+                    "server_rss_peak_mb": round(resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1e6, 1),
+                    "squeezer": sq, "history": list(self.history)}
 
     def checkout(self):
         return self._pool.get(timeout=120)
@@ -190,6 +222,48 @@ class ServerState:
             except Exception:
                 pass
         self._all.clear()
+
+
+DASHBOARD_HTML = """<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
+<title>MOSAIC live pressure dashboard</title><style>
+body{font-family:-apple-system,'Helvetica Neue',Arial,sans-serif;background:#FAF9F6;color:#191918;margin:2rem auto;max-width:1000px;padding:0 1rem}
+h1{font-size:19px} .sub{color:#5E5D59;font-size:13px}
+.card{background:#fff;border:1px solid #E6E4DD;border-radius:10px;padding:1rem 1.25rem;margin:1rem 0}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:1rem}
+.big{font-size:26px;font-weight:600} .lab{color:#5E5D59;font-size:12px;text-transform:uppercase;letter-spacing:.04em}
+input[type=range]{width:100%} button{background:#C85A32;color:#fff;border:0;border-radius:6px;padding:.5rem 1rem;font-size:14px;cursor:pointer}
+table{border-collapse:collapse;width:100%;font-size:13px} th,td{border-bottom:1px solid #E6E4DD;padding:.3rem .5rem;text-align:right}
+th:first-child,td:first-child{text-align:left} .accent{color:#C85A32;font-weight:600}
+</style></head><body>
+<h1>MOSAIC live pressure dashboard</h1>
+<p class="sub">Real llama.cpp inference (patched libllama) with lossless KV offload/restore.
+Pressure slider drives the external squeezer process (genuine OS RAM) and couples to MOSAIC's accounted budget.</p>
+<div class="card"><div class="lab">External RAM pressure (squeezer)</div>
+<input id="pressure" type="range" min="0" max="100" value="0">
+<div id="pinfo">level 0% &middot; squeezer 0 MB &middot; budget 35%</div></div>
+<div class="grid">
+<div class="card"><div class="lab">Requests</div><div class="big" id="req">0</div></div>
+<div class="card"><div class="lab">Demoted blocks</div><div class="big" id="dem">0</div></div>
+<div class="card"><div class="lab">SSD written MB</div><div class="big" id="wr">0</div></div>
+<div class="card"><div class="lab">Server RSS peak MB</div><div class="big" id="rss">0</div></div>
+</div>
+<div class="card"><b>Send test request</b> &nbsp;<button id="send">Generate (adaptive)</button>
+<span id="last" class="sub"></span></div>
+<div class="card"><div class="lab">Recent requests</div><table><thead><tr><th>arm</th><th>budget</th><th>latency s</th><th>demoted</th><th>eviction</th><th>SSD MB</th></tr></thead><tbody id="hist"></tbody></table></div>
+<script>
+const $=id=>document.getElementById(id);
+async function poll(){try{const m=await(await fetch('/metrics')).json();
+$('req').textContent=m.requests_total; $('dem').textContent=m.demoted_total.toLocaleString();
+$('wr').textContent=(m.ssd_written_total/1e6).toFixed(1); $('rss').textContent=m.server_rss_peak_mb;
+$('pinfo').textContent=`level ${Math.round(m.pressure_level*100)}% \\u00b7 squeezer ${m.squeezer.alloc_mb||0} MB (target ${m.squeezer.target_mb||0}) \\u00b7 budget ${Math.round(m.budget_frac*100)}%`;
+$('hist').innerHTML=m.history.slice(-8).reverse().map(h=>`<tr><td>${h.arm}</td><td>${h.budget_frac}</td><td>${h.latency_s}</td><td>${h.demoted}</td><td>${h.eviction}</td><td>${((h.ssd_bytes_written||0)/1e6).toFixed(1)}</td></tr>`).join('');
+}catch(e){}}
+$('pressure').addEventListener('change',e=>{fetch('/pressure',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({level:e.target.value/100})}).then(poll);});
+$('send').addEventListener('click',async()=>{$('last').textContent='generating\\u2026';
+const r=await(await fetch('/completion',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({prompt:'The history of the railway began in the early nineteenth century, when steam locomotives first carried passengers between industrial towns. '.repeat(4),arm:'adaptive',max_tokens:24})})).json();
+$('last').textContent=r.error?('error: '+r.error):(`done ${r.latency_s}s, demoted ${r.demoted}, ${r.eviction}`); poll();});
+setInterval(poll,1000); poll();
+</script></body></html>"""
 
 
 def make_handler(state: ServerState):
@@ -211,6 +285,15 @@ def make_handler(state: ServerState):
             if self.path == "/health":
                 self._send(200, {"status": "ok", "pool_size": state.pool_size,
                                  "model": state.model, "tpb": TPB, "n_ctx": N_CTX})
+            elif self.path == "/metrics":
+                self._send(200, state.metrics())
+            elif self.path == "/dashboard":
+                body = DASHBOARD_HTML.encode()
+                self.send_response(200)
+                self.send_header("Content-Type", "text/html; charset=utf-8")
+                self.send_header("Content-Length", str(len(body)))
+                self.end_headers()
+                self.wfile.write(body)
             else:
                 self._send(404, {"error": "not found"})
 
@@ -225,12 +308,22 @@ def make_handler(state: ServerState):
                 self._send(200, {"status": "shutting down"})
                 threading.Thread(target=state._serving.shutdown, daemon=True).start()
                 return
+            if self.path == "/pressure":
+                level = float(req.get("level", 0.0))
+                level = max(0.0, min(1.0, level))
+                target_mb = int(level * 6144)
+                Path("build/exp_ssd").mkdir(parents=True, exist_ok=True)
+                Path("build/exp_ssd/pressure_target_mb.txt").write_text(str(target_mb))
+                state.pressure_level = level
+                state.budget_frac = round(1.0 - level * 0.8, 3)  # level0->1.0 ample, level1->0.2 tight
+                return self._send(200, {"pressure_level": level, "squeezer_target_mb": target_mb,
+                                        "budget_frac": state.budget_frac})
             if self.path != "/completion":
                 return self._send(404, {"error": "not found"})
             prompt = req.get("prompt", "")
             max_tokens = int(req.get("max_tokens", 24))
             arm = req.get("arm", "adaptive")
-            budget_frac = float(req.get("budget_frac", 0.35))
+            budget_frac = float(req.get("budget_frac", state.budget_frac))
             if arm not in ("adaptive", "ssd", "unmanaged"):
                 return self._send(400, {"error": f"unknown arm {arm!r}"})
             be = state.checkout()
@@ -245,11 +338,12 @@ def make_handler(state: ServerState):
                 else:
                     toks, info = run_managed(be, ids, arm, budget_frac, max_tokens, req_id)
                 lat = time.perf_counter() - t_start
-                info.update({"tokens": toks, "n_prompt_tokens": len(ids),
+                info.update({"tokens": toks, "n_prompt_tokens": len(ids), "budget_frac": budget_frac,
                              "latency_s": round(lat, 4),
                              "throughput_tok_s": round(len(toks) / lat, 2) if lat > 0 else 0,
                              "rss_peak_mb": round(resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1e6, 1),
                              "concurrency_model": "one backend instance per session; parallel decode across sessions"})
+                state.record(info)
                 self._send(200, info)
             except Exception as e:
                 self._send(500, {"error": f"{type(e).__name__}: {e}"})
