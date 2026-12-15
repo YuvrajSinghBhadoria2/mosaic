@@ -1,21 +1,14 @@
-"""NeurIPS paper figure suite v2 — strict design system, TeX-typeset text.
+"""NeurIPS paper figure suite v3 — premium reference style at print size.
 
-Design rules (uniform across every figure):
-- Text rendered by LaTeX (usetex) with mathptmx (Times), the same family the
-  NeurIPS style sets for the body (rmdefault=ptm). Figure text and body text
-  are therefore identical in family and weight.
-- Figures generated at exact final print width (5.5 in = NeurIPS textwidth;
-  pressure at 4.4 in, included at 0.8\\textwidth) and included at scale 1.0,
-  so point sizes below are true print sizes.
-- One type hierarchy only: panel titles 10 pt bold; axis labels 9 pt;
-  tick labels 8.5 pt; direct annotations 8.5 pt. No other sizes anywhere.
-- No figure-level titles (captions carry claims); multi-panel figures use
-  "A  <short phrase>" panel titles, single-panel figures have none.
-- Hairline axes (0.7 pt, left/bottom only), no minor ticks, gridlines only
-  on logarithmic axes (major decades, #ECE9E1). Grayscale data ink with a
-  single burnt-orange accent (#C85A32) reserved for the focal series.
-- Every value recomputed from benchmarks/results artifacts and asserted
-  against the numbers in research/paper_rebuild/main_neurips.tex.
+Reference: research/figures/final/premium_style.py + final/png renders
+(warm #FAF9F6 canvas, ink #191918, grays, single #C85A32 accent, bold
+claim headline, direct name-only labels, no legend boxes). Executed at
+exact final print width (5.5 in = NeurIPS textwidth; pressure 4.4 in at
+0.8\\textwidth) and included at scale 1.0, so sizes are true print sizes:
+headline 13 pt Arial bold; panel titles 9.5 pt; axis labels 9 pt;
+ticks/annotations 8.5 pt. Bottom spine only, no tick marks, light grid.
+Every value recomputed from benchmarks/results artifacts and asserted
+against the numbers in research/paper_rebuild/main_neurips.tex.
 
 Outputs (vector PDF): research/figures/paper/fig_*.pdf
 The system schematic (Fig. 1) is drawn in TikZ inside main_neurips.tex so it
@@ -35,43 +28,49 @@ RES = ROOT / "benchmarks" / "results"
 OUT = ROOT / "research" / "figures" / "paper"
 OUT.mkdir(parents=True, exist_ok=True)
 
-INK = "#1A1A18"; SUB = "#55534E"; FAINT = "#8A867E"; LIGHT = "#C4C0B2"
-GRID = "#ECE9E1"; AXIS = "#B9B5AA"; ACCENT = "#C85A32"; MID = "#6E6A61"
+BG = "#FAF9F6"; INK = "#191918"; HEADER = "#2B2A27"; SUB = "#5E5D59"
+FAINT = "#8A867E"; LIGHT = "#C4C0B2"; GRID = "#E6E4DD"; AXIS = "#D5D1C8"
+ACCENT = "#C85A32"; MID = "#6F6C64"
 
 plt.rcParams.update({
-    "text.usetex": True,
-    "font.family": "serif",
-    "text.latex.preamble": r"\usepackage{mathptmx}",
+    "figure.facecolor": BG, "axes.facecolor": BG, "savefig.facecolor": BG,
+    "font.family": "sans-serif",
+    "font.sans-serif": ["Helvetica Neue", "Arial", "DejaVu Sans"],
     "font.size": 9,
     "axes.labelsize": 9,
+    "axes.labelcolor": SUB,
     "xtick.labelsize": 8.5, "ytick.labelsize": 8.5,
-    "axes.edgecolor": AXIS, "axes.linewidth": 0.7,
+    "text.color": INK,
+    "axes.edgecolor": AXIS, "axes.linewidth": 0.85,
     "xtick.color": SUB, "ytick.color": SUB,
-    "xtick.major.size": 3, "ytick.major.size": 3,
-    "xtick.major.width": 0.7, "ytick.major.width": 0.7,
+    "xtick.major.size": 0, "ytick.major.size": 0,
     "xtick.minor.size": 0, "ytick.minor.size": 0,
     "pdf.fonttype": 42,
-    "savefig.facecolor": "white",
 })
 FS_ANN = 8.5   # all direct annotations / value labels
-FS_PANEL = 10  # panel titles (bold)
+FS_PANEL = 9.5  # panel titles (premium_style: regular weight, header color)
 
 def style_ax(ax, ygrid=False, xgrid=False):
-    for side in ("top", "right"):
+    for side in ("top", "right", "left"):
         ax.spines[side].set_visible(False)
-    for side in ("left", "bottom"):
-        ax.spines[side].set_color(AXIS)
-    ax.tick_params(which="major", length=3, width=0.7, color=AXIS, pad=4)
+    ax.spines["bottom"].set_color(AXIS)
+    ax.set_facecolor(BG)
+    ax.tick_params(which="major", length=0, pad=5)
     ax.tick_params(which="minor", length=0)
-    if ygrid: ax.grid(axis="y", color=GRID, lw=0.7)
-    if xgrid: ax.grid(axis="x", color=GRID, lw=0.7)
+    if ygrid: ax.grid(axis="y", color=GRID, lw=0.65)
+    if xgrid: ax.grid(axis="x", color=GRID, lw=0.65)
     ax.set_axisbelow(True)
     return ax
 
 def panel(ax, letter, title):
     ax.set_title(f"{letter}  {title}", loc="left", fontsize=FS_PANEL,
-                 fontweight="bold", color=INK, pad=6)
+                 fontweight="normal", color=HEADER, pad=8)
     return ax
+
+def headline(fig, text):
+    fig.text(0.075, 0.95, text, fontfamily=["Arial", "Helvetica Neue", "DejaVu Sans"],
+             fontsize=13, fontweight="bold", color=INK, va="center", ha="left")
+    return fig
 
 def save(fig, stem):
     fig.savefig(OUT / f"{stem}.pdf")
@@ -119,21 +118,22 @@ for lab, fn, er, eci, sty in RUNS:
     forest.append((lab, r, lo, hi, sty))
     print(f"C1 {lab:30s} {r:.3f} [{lo:.3f}, {hi:.3f}]")
 
-fig, ax = plt.subplots(figsize=(5.5, 2.45))
-fig.subplots_adjust(left=0.335, right=0.985, top=0.92, bottom=0.20)
+fig, ax = plt.subplots(figsize=(5.5, 2.6))
+fig.subplots_adjust(left=0.335, right=0.985, top=0.84, bottom=0.19)
+headline(fig, "Adaptive beats static SSD at 135M on both OSes")
 ys = list(range(len(forest)))[::-1]
 for yi, (lab, r, lo, hi, sty) in zip(ys, forest):
     c = INK if sty == "fresh" else (FAINT if sty == "hist" else ACCENT)
     ax.plot([lo, hi], [yi, yi], color=c, lw=1.3, solid_capstyle="round", zorder=3)
     if sty == "scale":
-        ax.scatter([r], [yi], s=54, marker="D", facecolor="white", edgecolor=c, linewidths=1.3, zorder=4)
+        ax.scatter([r], [yi], s=66, marker="D", facecolor=BG, edgecolor=c, linewidths=1.4, zorder=4)
     else:
-        ax.scatter([r], [yi], s=40, marker="o", facecolor=c, edgecolor="none", zorder=4)
+        ax.scatter([r], [yi], s=54, marker="o", facecolor=c, edgecolor="none", zorder=4)
     ax.text(hi + 0.018, yi, f"{r:.3f} [{lo:.3f}, {hi:.3f}]", va="center", fontsize=FS_ANN,
-            color=SUB, bbox=dict(facecolor="white", edgecolor="none", pad=1.2), zorder=6)
+            color=SUB, bbox=dict(facecolor=BG, edgecolor="none", pad=1.2), zorder=6)
 ax.axvline(0.90, color=INK, ls=(0, (4, 2)), lw=1.0, zorder=1)
 ax.axvline(1.0, color=FAINT, ls=(0, (1.5, 2)), lw=1.0, zorder=1)
-ax.text(0.892, 5.48, r"C1 PASS $\le$0.90$\times$ ", ha="right", va="center", fontsize=FS_ANN, color=INK)
+ax.text(0.892, 5.48, r"C1 PASS $\leq$0.90$\times$ ", ha="right", va="center", fontsize=FS_ANN, color=INK)
 ax.text(1.008, 5.48, " parity", ha="left", va="center", fontsize=FS_ANN, color=FAINT)
 ax.set_yticks(ys); ax.set_yticklabels([f[0] for f in forest], fontsize=9)
 for t, (_, _, _, _, sty) in zip(ax.get_yticklabels(), forest):
@@ -143,7 +143,7 @@ ax.set_xlim(0.40, 1.28); ax.set_ylim(-0.55, 5.95)
 ax.set_xticks([0.4, 0.6, 0.8, 1.0, 1.2])
 ax.xaxis.set_major_formatter(mticker.FormatStrFormatter("%.1f"))
 ax.set_xlabel("Adaptive / static-SSD median makespan ratio")
-style_ax(ax)
+style_ax(ax, ygrid=True)
 save(fig, "fig_c1_forest")
 
 # --------------------------------------------------------------- EXP-03 detail
@@ -162,18 +162,19 @@ for p in POLS:
     sw[p] = [statistics.mean(float(r[k]) for r in rr) for k in
              ("switch_snapshot_s", "switch_place_s", "switch_restore_s")]
 
-fig, (a1, a2) = plt.subplots(2, 1, figsize=(5.5, 3.35))
-fig.subplots_adjust(left=0.215, right=0.985, top=0.925, bottom=0.12, hspace=0.55)
+fig, (a1, a2) = plt.subplots(2, 1, figsize=(5.5, 3.55))
+fig.subplots_adjust(left=0.215, right=0.985, top=0.82, bottom=0.11, hspace=0.55)
+headline(fig, "Adaptive leads the lossless policies")
 yy = list(range(len(POLS)))
 for yi, p in zip(yy, POLS):
     f0, f1, f2 = fm_[p]
     c = ACCENT if p == "adaptive" else INK
     a1.plot([f1, f2], [yi, yi], color=c, lw=1.3, solid_capstyle="round", zorder=3)
-    a1.scatter([hm_[p]], [yi], s=46, marker="o", facecolor="white", edgecolor=FAINT, linewidths=1.1, zorder=4)
-    a1.scatter([f0], [yi], s=46, marker="o", facecolor=c, edgecolor="none", zorder=5)
+    a1.scatter([hm_[p]], [yi], s=58, marker="o", facecolor=BG, edgecolor=FAINT, linewidths=1.1, zorder=4)
+    a1.scatter([f0], [yi], s=58, marker="o", facecolor=c, edgecolor="none", zorder=5)
     if p in ("adaptive", "static_ssd"):
         a1.text(f0, yi - 0.52, f"{f0:.2f} s", ha="center", va="center", fontsize=FS_ANN, color=INK,
-                bbox=dict(facecolor="white", edgecolor="none", pad=1.0), zorder=7)
+                bbox=dict(facecolor=BG, edgecolor="none", pad=1.0), zorder=7)
 a1.set_yticks(yy); a1.set_yticklabels([PLAB[p] for p in POLS], fontsize=9)
 a1.tick_params(axis="y", length=0)
 a1.set_xscale("log"); a1.set_xlim(0.75, 95); a1.set_ylim(-0.62, len(POLS) - 0.38)
@@ -182,7 +183,7 @@ a1.xaxis.set_minor_formatter(mticker.NullFormatter())
 a1.set_xlabel("Makespan excl. prefill (s, log scale)")
 a1.text(0.985, 0.04, r"$\bullet$ fresh EXP-03b   $\circ$ historical v2", transform=a1.transAxes,
         fontsize=FS_ANN, color=SUB, ha="right", va="bottom")
-style_ax(a1, xgrid=False)
+style_ax(a1, xgrid=True)
 panel(a1, "A", "Makespan by policy")
 
 SEG = [("#D8D4C9", "snapshot", INK), ("#8A867E", "place", "white"), ("#2B2A27", "restore", "white")]
@@ -199,7 +200,7 @@ a2.set_yticks(yy); a2.set_yticklabels([PLAB[p] for p in POLS], fontsize=9)
 a2.tick_params(axis="y", length=0)
 a2.set_xlim(0, 120); a2.set_ylim(-0.62, len(POLS) - 0.38)
 a2.set_xticks([0, 25, 50, 75, 100])
-a2.set_xlabel(r"Share of switch time (\%; total at right)")
+a2.set_xlabel(r"Share of switch time (%; total at right)")
 style_ax(a2)
 panel(a2, "B", "Switch-time composition")
 save(fig, "fig_exp03_detail")
@@ -215,8 +216,9 @@ for m, s in g2.items(): assert [x[0] for x in s] == Ls, m
 ratio = [r[1] / s[1] for r, s in zip(g2["recompute"], g2["ssd_warm"])]
 assert abs(min(ratio) - 54.2) < 0.6 and abs(max(ratio) - 190.0) < 0.6, ratio
 
-fig, (b1, b2) = plt.subplots(1, 2, figsize=(5.5, 2.5), gridspec_kw={"width_ratios": [1.35, 1]})
-fig.subplots_adjust(left=0.115, right=0.985, top=0.88, bottom=0.175, wspace=0.30)
+fig, (b1, b2) = plt.subplots(1, 2, figsize=(5.5, 2.65), gridspec_kw={"width_ratios": [1.35, 1]})
+fig.subplots_adjust(left=0.115, right=0.985, top=0.79, bottom=0.17, wspace=0.30)
+headline(fig, "Replay never beats SSD restore")
 SER = [("ssd_warm", ACCENT, "-", "o", "SSD restore", 0.30),
        ("ssd_direct", MID, "--", "s", "SSD direct", 1.0),
        ("fp16_ram", LIGHT, "--", "v", "FP16", 0.088),
@@ -224,7 +226,7 @@ SER = [("ssd_warm", ACCENT, "-", "o", "SSD restore", 0.30),
        ("recompute", INK, ":", "x", "Replay", None)]
 for m, c, ls, mk, lab, ly in SER:
     xs = [x[0] for x in g2[m]]; ys = [x[1] for x in g2[m]]
-    b1.plot(xs, ys, ls, color=c, marker=mk, markersize=5, linewidth=1.6, zorder=3)
+    b1.plot(xs, ys, ls, color=c, marker=mk, markersize=5.5, linewidth=1.9, zorder=3)
     b1.text(2120, ly if ly is not None else ys[-1] * 1.5, lab, fontsize=FS_ANN,
             color=INK if m in ("ssd_warm", "recompute") else SUB, va="center")
 b1.set_xscale("log"); b1.set_yscale("log")
@@ -242,7 +244,7 @@ for i, r in enumerate(ratio):
     b2.text(i, r + 6, f"{r:.0f}$\\times$", ha="center", fontsize=FS_ANN, color=INK)
 b2.axhline(1.0, color=INK, ls=(0, (4, 2)), lw=1.0)
 b2.text(5.42, 11, r"parity ($1\times$)", fontsize=FS_ANN, color=SUB, ha="right",
-        bbox=dict(facecolor="white", edgecolor="none", pad=1.2))
+        bbox=dict(facecolor=BG, edgecolor="none", pad=1.2))
 b2.set_xticks(range(len(Ls))); b2.set_xticklabels([str(x) for x in Ls])
 b2.set_yticks([0, 50, 100, 150, 200]); b2.yaxis.set_major_formatter(mticker.FormatStrFormatter("%.0f"))
 b2.set_ylim(0, 218)
@@ -265,8 +267,9 @@ for tf in (0.15, 0.3, 0.6, 1.0):
     assert len(v) == 2, (tf, v)
     sweep.append((tf, statistics.median(v)))
 
-fig, (c1, c2) = plt.subplots(1, 2, figsize=(5.5, 2.6))
-fig.subplots_adjust(left=0.125, right=0.985, top=0.88, bottom=0.175, wspace=0.32)
+fig, (c1, c2) = plt.subplots(1, 2, figsize=(5.5, 2.75))
+fig.subplots_adjust(left=0.125, right=0.985, top=0.79, bottom=0.17, wspace=0.32)
+headline(fig, "Adaptive cuts SSD writes and makespan")
 PSTY = {
     "ram_only": (r"RAM-only$^\dagger$", FAINT, "o", True),
     "static_fp16": ("FP16 (lossy)", FAINT, "o", False),
@@ -278,7 +281,7 @@ PSTY = {
 }
 for p, (lab, c, mk, filled) in PSTY.items():
     yv, x = rows_h[p]
-    c1.scatter([x], [yv], s=200 if mk == "*" else 68, marker=mk,
+    c1.scatter([x], [yv], s=240 if mk == "*" else 82, marker=mk,
                facecolor=c if filled else "white", edgecolor=INK if not filled else c,
                linewidths=1.2, zorder=5)
 for p, (tx, ty) in {"static_zlib": (3.5, 6.25), "static_recompute": (3.5, 37.86),
@@ -290,7 +293,7 @@ for p, (tx, ty) in {"static_int8": (7.0, 3.6), "ram_only": (7.0, 2.1), "static_f
     yv, x = rows_h[p]
     c1.plot([x + 0.8, tx - 0.8], [yv, ty], color=FAINT, lw=0.9, zorder=2)
     c1.text(tx, ty, PSTY[p][0], fontsize=FS_ANN, va="center", color=SUB,
-            bbox=dict(facecolor="white", edgecolor="none", pad=1.0), zorder=6)
+            bbox=dict(facecolor=BG, edgecolor="none", pad=1.0), zorder=6)
 c1.set_yscale("log"); c1.set_ylim(1.05, 60); c1.set_xlim(-4, 106)
 c1.set_yticks([1.5, 2, 3, 5, 10, 20, 40])
 c1.set_yticklabels(["1.5", "2", "3", "5", "10", "20", "40"])
@@ -304,7 +307,7 @@ xs = [s[0] for s in sweep]; ys_ = [s[1] for s in sweep]
 c2.plot(xs, ys_, "-", color=ACCENT, marker="*", markersize=10, linewidth=1.7, zorder=3)
 for x, yv in sweep:
     c2.text(x, yv + 0.07, f"{yv:.2f} s", ha="center", va="bottom", fontsize=FS_ANN, color=INK,
-            bbox=dict(facecolor="white", edgecolor="none", pad=1.0), zorder=7)
+            bbox=dict(facecolor=BG, edgecolor="none", pad=1.0), zorder=7)
 c2.set_xlim(0.08, 1.08); c2.set_ylim(0.68, 1.72)
 c2.set_xticks([0.15, 0.3, 0.6, 1.0]); c2.xaxis.set_major_formatter(mticker.FormatStrFormatter("%.2f"))
 c2.set_yticks([0.8, 1.0, 1.2, 1.4, 1.6]); c2.yaxis.set_major_formatter(mticker.FormatStrFormatter("%.1f"))
@@ -321,8 +324,9 @@ cells = J["heldout_cells"]; assert len(cells) == 19
 OPS = {"ssd": (INK, "s"), "int8": (ACCENT, "P"), "fp16": (MID, "o"),
        "zlib": (MID, "^"), "recompute": (INK, "x")}
 ANCH = {"ssd": (14, 12), "int8": (-24, 16), "fp16": (11, -13), "zlib": (11, 2), "recompute": (9, -3)}
-fig, (d1, d2) = plt.subplots(1, 2, figsize=(5.5, 2.6))
-fig.subplots_adjust(left=0.125, right=0.985, top=0.88, bottom=0.175, wspace=0.34)
+fig, (d1, d2) = plt.subplots(1, 2, figsize=(5.5, 2.75))
+fig.subplots_adjust(left=0.125, right=0.985, top=0.79, bottom=0.17, wspace=0.34)
+headline(fig, "Cost model fails held-out prediction")
 allv = [c["actual_s"] for c in cells] + [c["pred_s"] for c in cells]
 mn, mx = min(allv) * 0.55, max(allv) * 1.45
 for f, ls, lw, cc in [(1.0, "--", 1.1, MID), (0.8, ":", 0.9, LIGHT), (1.25, ":", 0.9, LIGHT)]:
@@ -354,15 +358,15 @@ for i, op in enumerate(order):
     d2.scatter([v1], [i], s=70, marker="o", facecolor=c, edgecolor="white", linewidths=0.7, zorder=5)
     d2.text(v1, i + 0.30, f"{v1:.1f}", ha="center", va="bottom", fontsize=FS_ANN, color=INK)
 d2.axvline(20, color=INK, ls=(0, (4, 2)), lw=1.0, zorder=1)
-d2.text(20.9, 1.0, "C8 limit 20\\%", ha="center", va="center", fontsize=FS_ANN, color=INK, rotation=90,
-        bbox=dict(facecolor="white", edgecolor="none", pad=1.2), zorder=6)
+d2.text(20.9, 1.0, "C8 limit 20%", ha="center", va="center", fontsize=FS_ANN, color=INK, rotation=90,
+        bbox=dict(facecolor=BG, edgecolor="none", pad=1.2), zorder=6)
 d2.text(0.98, 0.97, r"$\bullet$ v1 frozen   $\times$ v3 refit", transform=d2.transAxes,
         fontsize=FS_ANN, color=SUB, ha="right", va="top")
 d2.set_yticks(range(len(order))); d2.set_yticklabels(order, fontsize=9)
 d2.tick_params(axis="y", length=0)
 d2.set_xlim(0, 31); d2.set_ylim(-0.55, len(order) - 0.30)
 d2.set_xticks([0, 10, 20, 30]); d2.xaxis.set_major_formatter(mticker.FormatStrFormatter("%.0f"))
-d2.set_xlabel(r"Held-out MAPE (\%)")
+d2.set_xlabel(r"Held-out MAPE (%)")
 style_ax(d2)
 panel(d2, "B", "MAPE by operation")
 save(fig, "fig_residuals")
@@ -372,14 +376,15 @@ dp = json.loads((RES / "live_pressure_demo_20261215_140738.json").read_text())
 steps = dp["steps"]
 assert [(s["pressure_level"], s["demoted"], s["token_exact"]) for s in steps] == \
        [(0.0, 0, True), (0.35, 728, True), (0.7, 1542, True)]
-fig, e1 = plt.subplots(figsize=(4.4, 2.05))
-fig.subplots_adjust(left=0.135, right=0.87, top=0.94, bottom=0.20)
+fig, e1 = plt.subplots(figsize=(4.4, 2.25))
+fig.subplots_adjust(left=0.135, right=0.87, top=0.80, bottom=0.19)
+headline(fig, "Demotions track external pressure")
 xs = [0, 1, 2]
 e1.bar(xs, [s["demoted"] for s in steps], color=ACCENT, width=0.52, zorder=3)
 for x, s in zip(xs, steps):
     e1.text(x, s["demoted"] + 60, f"{s['demoted']:,}", ha="center", fontsize=9,
             fontweight="bold", color=INK)
-e1.set_xticks(xs); e1.set_xticklabels(["0\\%", "35\\%", "70\\%"], fontsize=9)
+e1.set_xticks(xs); e1.set_xticklabels(["0%", "35%", "70%"], fontsize=9)
 e1.set_xlim(-0.55, 2.55); e1.set_ylim(0, 1900)
 e1.set_yticks([0, 500, 1000, 1500])
 e1.yaxis.set_major_formatter(mticker.FuncFormatter(lambda v, _: f"{v:,.0f}"))
@@ -389,16 +394,16 @@ style_ax(e1)
 e2 = e1.twinx()
 bud = [s["budget_frac"] * 100 for s in steps]
 e2.plot(xs, bud, "-", color=INK, marker="o", markersize=5.5, linewidth=1.5, zorder=5,
-        markerfacecolor="white", markeredgewidth=1.5)
+        markerfacecolor=BG, markeredgewidth=1.5)
 for x, b in zip(xs, bud):
     if x < 2:
-        e2.text(x + 0.08, b + 1.5, f"{b:.0f}\\%", fontsize=FS_ANN, color=INK, va="center")
+        e2.text(x + 0.08, b + 1.5, f"{b:.0f}%", fontsize=FS_ANN, color=INK, va="center")
     else:
-        e2.text(x, b + 8, f"{b:.0f}\\%", fontsize=FS_ANN, color="white", va="center", ha="center",
+        e2.text(x, b + 8, f"{b:.0f}%", fontsize=FS_ANN, color="white", va="center", ha="center",
                 fontweight="bold")
 e2.set_ylim(0, 115); e2.set_yticks([0, 50, 100])
 e2.yaxis.set_major_formatter(mticker.FormatStrFormatter("%.0f"))
-e2.set_ylabel("Budget remaining (\\%)")
+e2.set_ylabel("Budget remaining (%)")
 for side in ("top", "right"):
     e2.spines[side].set_visible(False)
 e2.spines["right"].set_color(AXIS)
@@ -419,16 +424,17 @@ gw_vals = [v["argmax_vs_ram"] for v in GW["arms"].values()]
 assert sorted(gw_vals) == [246, 247, 247, 248, 248]
 GATE = 251
 
-fig, (s1, s2) = plt.subplots(1, 2, figsize=(5.5, 2.45), gridspec_kw={"width_ratios": [1.25, 1]})
-fig.subplots_adjust(left=0.095, right=0.985, top=0.88, bottom=0.175, wspace=0.52)
+fig, (s1, s2) = plt.subplots(1, 2, figsize=(5.5, 2.6), gridspec_kw={"width_ratios": [1.25, 1]})
+fig.subplots_adjust(left=0.095, right=0.985, top=0.79, bottom=0.17, wspace=0.52)
+headline(fig, "No granularity makes lossy compression safe")
 safe = [v >= GATE for v in per_layer]
 s1.scatter([i for i in range(30) if not safe[i]], [v for v in per_layer if v < GATE],
-           s=42, marker="o", facecolor="white", edgecolor=FAINT, linewidths=1.1, zorder=4)
+           s=42, marker="o", facecolor=BG, edgecolor=FAINT, linewidths=1.1, zorder=4)
 s1.scatter([i for i in range(30) if safe[i]], [v for v in per_layer if v >= GATE],
            s=42, marker="o", facecolor=ACCENT, edgecolor="none", zorder=5)
 s1.axhline(GATE, color=INK, ls=(0, (4, 2)), lw=1.0, zorder=1)
 s1.text(29.3, 253.6, "C7 gate 251/256", fontsize=FS_ANN, color=INK, ha="right", va="center",
-        bbox=dict(facecolor="white", edgecolor="none", pad=1.2), zorder=7)
+        bbox=dict(facecolor=BG, edgecolor="none", pad=1.2), zorder=7)
 s1.text(0.02, 0.94, "5/30 layers pass alone", transform=s1.transAxes, fontsize=FS_ANN, color=SUB, va="top")
 s1.set_xlim(-1, 30); s1.set_ylim(241.5, 256.5)
 s1.set_xticks([0, 10, 20, 29]); s1.set_yticks([242, 246, 250, 254])
@@ -456,16 +462,17 @@ s2.set_yticks(yy2); s2.set_yticklabels([c[0] for c in cats], fontsize=9)
 s2.tick_params(axis="y", length=0)
 s2.set_xlim(240, 256.5); s2.set_ylim(-0.55, len(cats) - 0.30)
 s2.set_xticks([242, 246, 250, 254])
-s2.set_xlabel("Argmax agreement with RAM (/256)")
+s2.set_xlabel("Agreement (/256)")
 style_ax(s2)
 panel(s2, "B", "Granularity summary")
 save(fig, "fig_selectivity")
 
 # manifest (schematic is TikZ in the .tex; not generated here)
-man = {"generator": "research/figures/scripts/paper_figures_neurips.py (v2 design system)",
-       "style": "usetex mathptmx (Times) matched to neurips_2026 ptm body; exact print widths; "
-                "type hierarchy 10pt bold panel / 9pt labels / 8.5pt ticks+annotations; "
-                "grayscale + #C85A32 accent; vector PDF; schematic Fig.1 is TikZ in main_neurips.tex",
+man = {"generator": "research/figures/scripts/paper_figures_neurips.py (v3 premium-reference system)",
+       "style": "reference research/figures/final/premium_style.py executed at exact print width: "
+                "#FAF9F6 canvas, Arial/Helvetica stack, 13pt bold claim headline, 9.5pt panel titles, "
+                "9pt labels, 8.5pt ticks+annotations, grayscale + #C85A32 accent, vector PDF; "
+                "schematic Fig.1 is TikZ in main_neurips.tex",
        "sources": {}}
 for fn in ["workload_exp03b_20261215_075426.csv", "workload_shift_20261215_045733.csv",
            "workload_linux_exp03bn_20261215_041820.csv", "workload_linux_exp03b_20261215_040805.csv",

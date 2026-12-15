@@ -1,6 +1,6 @@
 {
-  "generator": "research/figures/scripts/paper_figures_neurips.py (v2 design system)",
-  "style": "usetex mathptmx (Times) matched to neurips_2026 ptm body; exact print widths; type hierarchy 10pt bold panel / 9pt labels / 8.5pt ticks+annotations; grayscale + #C85A32 accent; vector PDF; schematic Fig.1 is TikZ in main_neurips.tex",
+  "generator": "research/figures/scripts/paper_figures_neurips.py (v3 premium-reference system)",
+  "style": "reference research/figures/final/premium_style.py executed at exact print width: #FAF9F6 canvas, Arial/Helvetica stack, 13pt bold claim headline, 9.5pt panel titles, 9pt labels, 8.5pt ticks+annotations, grayscale + #C85A32 accent, vector PDF; schematic Fig.1 is TikZ in main_neurips.tex",
   "sources": {
     "benchmarks/results/workload_exp03b_20261215_075426.csv": "dd627626869f7e65",
     "benchmarks/results/workload_shift_20261215_045733.csv": "d26503f1e711debf",
