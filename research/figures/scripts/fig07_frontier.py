@@ -23,7 +23,7 @@ apply_frontier_style()
 data.reset_provenance()
 df, summ = data.load_expe()
 
-TIERS = {"warm": ("Warm", CHARCOAL, "-"), "direct": ("Direct", GRAY_DARK, "--"),
+TIERS = {"warm": ("Warm", ACCENT, "-"), "direct": ("Direct", GRAY_DARK, "--"),
          "coldish": ("Cold-ish", GRAY_MID, ":")}
 SIZES = [16, 64, 256]
 
@@ -70,7 +70,7 @@ ax = axes[1, 1]
 style_axes(ax, "D  Access order at 64 tokens", ylabel="Effective MB/s (64-token blocks)")
 rows64 = df[df.block_tok_equiv == 64]
 groups = sorted(rows64.groupby(["tier", "layout"]), key=lambda kv: (kv[0][0], kv[0][1]))
-tier_col = {"warm": CHARCOAL, "direct": GRAY_DARK, "coldish": GRAY_MID}
+tier_col = {"warm": ACCENT, "direct": GRAY_DARK, "coldish": GRAY_MID}
 for i, ((tier, layout), g) in enumerate(groups):
     seq = float(g[g.access == "sequential"].effective_mbps.iloc[0])
     rnd = float(g[g.access == "random"].effective_mbps.iloc[0])

@@ -39,7 +39,7 @@ def series(method):
 ax = axes[0]
 style_axes(ax, "A  Retrieval restore times", ylabel="Restore time (s)")
 for method, c, mk, lab, ls in [
-        ("ssd_warm", CHARCOAL, "o", "SSD restore", "-"),
+        ("ssd_warm", ACCENT, "o", "SSD restore", "-"),
         ("ssd_direct", GRAY_MID, "s", "SSD direct", "--"),
         ("int8_ram", GRAY_DARK, "P", "INT8 dequant", "--"),
         ("fp16_ram", GRAY_LIGHT, "v", "FP16 dequant", "--")]:
@@ -62,7 +62,7 @@ ax = axes[2]
 style_axes(ax, "C  Replay-to-SSD ratio", ylabel="Replay / SSD-restore ratio")
 _, ssd = series("ssd_warm")
 ratios = v / ssd
-ax.bar(range(len(L)), ratios, color=CHARCOAL, width=0.58, zorder=3)
+ax.bar(range(len(L)), ratios, color=ACCENT, width=0.58, zorder=3)
 ax.set_xticks(range(len(L))); ax.set_xticklabels([str(int(x)) for x in L], fontsize=10.5)
 ax.set_xlabel("Prefix length L (tokens)", fontsize=11.5)
 ax.set_ylim(0, 210)
