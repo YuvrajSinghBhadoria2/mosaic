@@ -23,17 +23,18 @@ def apply_frontier_style() -> None:
         "savefig.facecolor": BG,
         "savefig.dpi": 220,
         "font.family": "sans-serif",
-        "font.sans-serif": ["Avenir Next", "Helvetica Neue", "Arial", "DejaVu Sans"],
+        "font.sans-serif": ["Helvetica Neue", "Arial", "DejaVu Sans"],
+        "font.weight": "normal",
         "text.color": INK,
         "axes.edgecolor": AXIS_LINE,
         "axes.linewidth": 0.85,
         "axes.spines.top": False,
         "axes.spines.right": False,
         "axes.spines.left": False,
-        "xtick.color": "#3D3B37",
-        "ytick.color": "#3D3B37",
-        "xtick.labelsize": 9.8,
-        "ytick.labelsize": 9.6,
+        "xtick.color": SUB,
+        "ytick.color": SUB,
+        "xtick.labelsize": 10.5,
+        "ytick.labelsize": 10.5,
         "svg.fonttype": "none",
     })
 
@@ -48,12 +49,12 @@ def style_axes(ax, panel_title: str, ylabel: str = "", x_rotation: float = 0) ->
         panel_title,
         loc="left",
         pad=12,
-        fontsize=10.5,
-        fontweight="bold",
+        fontsize=11.5,
+        fontweight="normal",
         color=HEADER,
     )
     if ylabel:
-        ax.set_ylabel(ylabel, fontsize=9.6, color=SUB, labelpad=8)
+        ax.set_ylabel(ylabel, fontsize=11, color=SUB, labelpad=8)
 
 
 def add_headline(fig, text: str) -> None:
@@ -61,8 +62,9 @@ def add_headline(fig, text: str) -> None:
         0.075,
         0.935,
         text,
-        fontfamily=["Charter", "Georgia", "DejaVu Serif"],
-        fontsize=18,
+        # Arial first: HelveticaNeue.ttc bold face is not selected by matplotlib (renders regular)
+        fontfamily=["Arial", "Helvetica Neue", "DejaVu Sans"],
+        fontsize=19,
         fontweight="bold",
         color=INK,
         va="center",

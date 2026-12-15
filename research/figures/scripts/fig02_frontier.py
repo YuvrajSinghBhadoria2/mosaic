@@ -50,7 +50,7 @@ for i, pol in enumerate(ORDER):
     ax.plot([i - 0.3, i + 0.3], [med, med], color=COLORS[pol], linewidth=3.2, zorder=3)
 ax.set_yscale("log"); ax.set_ylim(0.9, 120)
 ax.set_xticks(range(len(ORDER)))
-ax.set_xticklabels([LABELS[p] for p in ORDER], fontsize=9.2)
+ax.set_xticklabels([LABELS[p] for p in ORDER], fontsize=10.5)
 
 # B: controller fix v1 vs v2 (hero v2 = accent)
 ax = axes[0, 1]
@@ -58,15 +58,17 @@ style_axes(ax, "B  Controller fix, v1 to v2", ylabel="Median makespan excl. pref
 pols = ["adaptive", "static_ssd"]
 x = np.arange(len(pols)); w = 0.34
 xs_all, hs_all, cs_all = [], [], []
-for j, (ver, df, col) in enumerate((("v1", v1, GRAY_LIGHT), ("v2", v2, ACCENT))):
+# Panel B colors: ACCENT only on adaptive v2; CHARCOAL on static SSD v2; GRAY_LIGHT on both v1
+BARCOL = {"adaptive": (GRAY_LIGHT, ACCENT), "static_ssd": (GRAY_LIGHT, CHARCOAL)}
+for j, (ver, df) in enumerate((("v1", v1), ("v2", v2))):
     meds = [float(np.median(df[df.policy == p]["makespan_excl_prefill_s"])) for p in pols]
-    for xi, m in zip(x + (j - 0.5) * w, meds):
-        xs_all.append(xi); hs_all.append(m); cs_all.append(col)
+    for xi, m, p in zip(x + (j - 0.5) * w, meds, pols):
+        xs_all.append(xi); hs_all.append(m); cs_all.append(BARCOL[p][j])
         ax.text(xi, m + 0.14, ver, ha="center", fontsize=11, color=SUB, zorder=4,
                 bbox=dict(facecolor=BG, edgecolor="none", pad=1.2))
 for xi, m, c in zip(xs_all, hs_all, cs_all):
     ax.bar([xi], [m], width=w, color=c, zorder=3)
-ax.set_xticks(x); ax.set_xticklabels(["adaptive", "static SSD"], fontsize=11)
+ax.set_xticks(x); ax.set_xticklabels(["adaptive", "static SSD"], fontsize=10.5)
 ax.set_ylim(0, 5.6)
 
 # C: switch-cost decomposition — stacked bars, right-side leaders on last bar
@@ -94,7 +96,7 @@ for lab, (b0, vals) in seg.items():
         continue
     leader(ax, (last + 0.29, b0[last] + vals[last] / 2), lab,
            (last + 0.55, b0[last] + vals[last] / 2), color=INK, fontsize=11)
-ax.set_xticks(range(len(CORDER))); ax.set_xticklabels([LABELS[p] for p in CORDER], fontsize=9.2)
+ax.set_xticks(range(len(CORDER))); ax.set_xticklabels([LABELS[p] for p in CORDER], fontsize=10.5)
 ax.set_xlim(-0.6, last + 1.9)
 
 # D: footprint vs tight budget — dashed reference line
@@ -104,7 +106,7 @@ tight = 8073216
 vals = [float(v2[v2.policy == p]["ram_used"].iloc[0]) / 1e6 for p in ORDER]
 ax.bar(range(len(ORDER)), vals, width=0.58, color=[COLORS[p] for p in ORDER], zorder=3)
 ax.axhline(tight / 1e6, color=GRAY_DARK, linestyle="--", linewidth=1.4, zorder=4)
-ax.set_xticks(range(len(ORDER))); ax.set_xticklabels([LABELS[p] for p in ORDER], fontsize=9.2)
+ax.set_xticks(range(len(ORDER))); ax.set_xticklabels([LABELS[p] for p in ORDER], fontsize=10.5)
 ax.set_ylim(0, 30)
 
 fig.savefig("research/figures/final/premium/fig02_h_workload_shift.png")
