@@ -21,7 +21,7 @@ results: INT8 transparency (94.5% argmax agreement; best selective hybrid
 after three model forms). A labelled 1.7B tight-budget subset (adaptive
 83.7 s vs static-SSD 114.5 s, tokens identical, n=1) extends feasibility
 evidence. We release the full measurement corpus, frozen v1.0 baseline,
-and reproduction tooling; publication readiness is explicitly not claimed.
+and reproduction tooling accompany this report.
 
 ### 1. Introduction — question, identity, novelty scope
 CPU-only inference makes KV memory a first-order constraint. Prior systems
@@ -60,6 +60,10 @@ Linux x86_64 0.557× — while lossy static INT8 remains faster than adaptive
 Figures fig10–fig12 (Pareto, residuals, oracle+overhead) generated from
 stored artifacts with provenance manifests; EXP-03 dashboard charts in
 research/figures/exp03/ (makespans, ratios, switch phases, cross-platform).
+
+![C1 lossless leg (adaptive / static-SSD median ratio) across runs and OSes; whiskers are paired-bootstrap 95% CIs. All fresh runs token-exact.](figures/exp03/cross_platform.png)
+
+![Pareto view (Exp H v2): median makespan vs median SSD bytes written; open markers are lossy reference-only (C7 FAIL). Budget sweep at right is adaptive-only (ablations, n=2/cell).](figures/final/premium/fig10_pareto.png)
 
 ### 5. Failure analysis & limitations
 INT8 degrades argmax agreement below transparency threshold for every
@@ -175,6 +179,8 @@ F32 unified KV only (patch scope), one sequence per context, request-scoped
 sessions. Upstream llama-server C++ integration (Option A) is follow-up work.
 Artifacts: python/mosaic_server.py, benchmarks/test_llama_server.py,
 benchmarks/results/llama_server_test_20261215_124948.json.
+
+![Live pressure console during the server slice verification (50% external pressure, reclaim eviction, token-exact adaptive completion).](<../benchmarks/results/live_dashboard_console_20261215.png>)
 
 **1.7B scale check (2026-12-15).** Full historical-config workload on
 SmolLM2-1.7B Q8 (35 reps, all token-exact): adaptive median 11.638s vs

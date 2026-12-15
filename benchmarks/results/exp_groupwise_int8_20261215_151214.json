@@ -1,0 +1,42 @@
+{
+  "experiment": "groupwise INT8 kill-test (whole-model, Exp F protocol)",
+  "dataset": {
+    "file_sha256": "81300b79e8a8d65ac530a97578417d06137e3bbc90622a10a65e5036183d2500",
+    "eval_tokens": 2048,
+    "span": 256
+  },
+  "ram_ppl": 655.2437718271999,
+  "arms": {
+    "g192": {
+      "argmax_vs_ram": 246,
+      "delta_ppl_pct": -1.0154,
+      "roundtrip_s": 1.007,
+      "c7_pass": false
+    },
+    "g64": {
+      "argmax_vs_ram": 247,
+      "delta_ppl_pct": -0.6584,
+      "roundtrip_s": 0.797,
+      "c7_pass": false
+    },
+    "g32": {
+      "argmax_vs_ram": 248,
+      "delta_ppl_pct": -1.8743,
+      "roundtrip_s": 0.803,
+      "c7_pass": false
+    },
+    "g16": {
+      "argmax_vs_ram": 248,
+      "delta_ppl_pct": -0.997,
+      "roundtrip_s": 0.828,
+      "c7_pass": false
+    },
+    "g8": {
+      "argmax_vs_ram": 247,
+      "delta_ppl_pct": -0.5584,
+      "roundtrip_s": 0.946,
+      "c7_pass": false
+    }
+  },
+  "kill_criterion": "any g>=192..8 with argmax>=251 AND dPPL<=+2% -> codec justified"
+}

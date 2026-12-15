@@ -1,0 +1,6 @@
+group,argmax_vs_ram,delta_ppl_pct,roundtrip_s,c7_pass
+192,246,-1.0154,1.007,False
+64,247,-0.6584,0.797,False
+32,248,-1.8743,0.803,False
+16,248,-0.997,0.828,False
+8,247,-0.5584,0.946,False
