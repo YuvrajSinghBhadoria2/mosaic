@@ -1,0 +1,4 @@
+layer,argmax_vs_ram,delta_ppl_pct,roundtrip_s,c7_pass
+0,245,-0.3433,0.171,False
+15,249,0.4211,0.198,False
+29,250,-0.2458,0.165,False

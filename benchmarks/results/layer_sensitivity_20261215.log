@@ -1,0 +1,44 @@
+EXP layer-sensitivity full run (30 layers + controls, Exp F protocol)
+driver hook: int8_layers policy (uncommitted when launched; commit after run)
+tokenized 2271 ids (skipped 15 out-of-vocab paragraphs)
+eval ids sha=7399bf8fdc77ceb3... tokens=2048
+ram        PPL=645.0343 argmax_vs_truth=48/256 rt=0.00s (rerun-identical)
+int8_all   PPL=643.2623 argmax_vs_truth=50/256 rt=0.31s (rerun-identical)
+layer  0: argmax_vs_RAM=245/256 (95.7%) dPPL=-0.343% rt=0.15s fail
+layer  1: argmax_vs_RAM=245/256 (95.7%) dPPL=+0.462% rt=0.26s fail
+layer  2: argmax_vs_RAM=251/256 (98.0%) dPPL=+1.050% rt=0.15s PASS
+layer  3: argmax_vs_RAM=244/256 (95.3%) dPPL=-0.081% rt=0.15s fail
+layer  4: argmax_vs_RAM=249/256 (97.3%) dPPL=-0.587% rt=0.16s fail
+layer  5: argmax_vs_RAM=251/256 (98.0%) dPPL=+0.301% rt=0.15s PASS
+layer  6: argmax_vs_RAM=248/256 (96.9%) dPPL=+0.520% rt=0.18s fail
+layer  7: argmax_vs_RAM=248/256 (96.9%) dPPL=+0.161% rt=0.15s fail
+layer  8: argmax_vs_RAM=246/256 (96.1%) dPPL=-0.350% rt=0.15s fail
+layer  9: argmax_vs_RAM=247/256 (96.5%) dPPL=+0.712% rt=0.15s fail
+layer 10: argmax_vs_RAM=248/256 (96.9%) dPPL=+0.650% rt=0.15s fail
+layer 11: argmax_vs_RAM=247/256 (96.5%) dPPL=-0.048% rt=0.15s fail
+layer 12: argmax_vs_RAM=249/256 (97.3%) dPPL=+0.471% rt=0.15s fail
+layer 13: argmax_vs_RAM=249/256 (97.3%) dPPL=-0.086% rt=0.15s fail
+layer 14: argmax_vs_RAM=249/256 (97.3%) dPPL=-0.205% rt=0.15s fail
+layer 15: argmax_vs_RAM=249/256 (97.3%) dPPL=+0.421% rt=0.15s fail
+layer 16: argmax_vs_RAM=248/256 (96.9%) dPPL=+0.202% rt=0.15s fail
+layer 17: argmax_vs_RAM=249/256 (97.3%) dPPL=-0.279% rt=0.16s fail
+layer 18: argmax_vs_RAM=249/256 (97.3%) dPPL=+0.108% rt=0.16s fail
+layer 19: argmax_vs_RAM=248/256 (96.9%) dPPL=-0.232% rt=0.16s fail
+layer 20: argmax_vs_RAM=250/256 (97.7%) dPPL=-0.635% rt=0.15s fail
+layer 21: argmax_vs_RAM=252/256 (98.4%) dPPL=-0.120% rt=0.16s PASS
+layer 22: argmax_vs_RAM=251/256 (98.0%) dPPL=-0.387% rt=0.15s PASS
+layer 23: argmax_vs_RAM=248/256 (96.9%) dPPL=-0.320% rt=0.15s fail
+layer 24: argmax_vs_RAM=252/256 (98.4%) dPPL=-0.559% rt=0.15s PASS
+layer 25: argmax_vs_RAM=250/256 (97.7%) dPPL=-0.347% rt=0.16s fail
+layer 26: argmax_vs_RAM=247/256 (96.5%) dPPL=-0.226% rt=0.18s fail
+layer 27: argmax_vs_RAM=250/256 (97.7%) dPPL=-0.168% rt=0.16s fail
+layer 28: argmax_vs_RAM=250/256 (97.7%) dPPL=-0.400% rt=0.15s fail
+layer 29: argmax_vs_RAM=250/256 (97.7%) dPPL=-0.246% rt=0.26s fail
+
+wrote benchmarks/results/exp_layer_sensitivity_20261215_113803.json/.csv
+C7-safe layers (5/30): [24, 22, 21, 5, 2]
+cumulative follow-up (same protocol, measured 2026-12-15):
+top2 {21,24}: argmax_vs_RAM=249/256 (97.3%) dPPL=+0.721% FAIL
+safe5 {2,5,21,22,24}: argmax_vs_RAM=245/256 (95.7%) dPPL=+0.045% FAIL
+near-best7 {20,21,24,25,27,28,29}: argmax_vs_RAM=249/256 (97.3%) dPPL=+0.113% FAIL
+conclusion: per-layer selective INT8 cannot reach 251/256; >=2 layers always fail.
