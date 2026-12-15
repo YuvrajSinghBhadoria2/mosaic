@@ -1,0 +1,40 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
+<title>MOSAIC live pressure dashboard</title><style>
+body{font-family:-apple-system,'Helvetica Neue',Arial,sans-serif;background:#FAF9F6;color:#191918;margin:2rem auto;max-width:1000px;padding:0 1rem}
+h1{font-size:19px} .sub{color:#5E5D59;font-size:13px}
+.card{background:#fff;border:1px solid #E6E4DD;border-radius:10px;padding:1rem 1.25rem;margin:1rem 0}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:1rem}
+.big{font-size:26px;font-weight:600} .lab{color:#5E5D59;font-size:12px;text-transform:uppercase;letter-spacing:.04em}
+input[type=range]{width:100%} button{background:#C85A32;color:#fff;border:0;border-radius:6px;padding:.5rem 1rem;font-size:14px;cursor:pointer}
+table{border-collapse:collapse;width:100%;font-size:13px} th,td{border-bottom:1px solid #E6E4DD;padding:.3rem .5rem;text-align:right}
+th:first-child,td:first-child{text-align:left} .accent{color:#C85A32;font-weight:600}
+</style></head><body>
+<h1>MOSAIC live pressure dashboard</h1>
+<p class="sub">Real llama.cpp inference (patched libllama) with lossless KV offload/restore.
+Pressure slider drives the external squeezer process (genuine OS RAM) and couples to MOSAIC's accounted budget.</p>
+<div class="card"><div class="lab">External RAM pressure (squeezer)</div>
+<input id="pressure" type="range" min="0" max="100" value="0">
+<div id="pinfo">level 0% &middot; squeezer 0 MB &middot; budget 35%</div></div>
+<div class="grid">
+<div class="card"><div class="lab">Requests</div><div class="big" id="req">0</div></div>
+<div class="card"><div class="lab">Demoted blocks</div><div class="big" id="dem">0</div></div>
+<div class="card"><div class="lab">SSD written MB</div><div class="big" id="wr">0</div></div>
+<div class="card"><div class="lab">Server RSS peak MB</div><div class="big" id="rss">0</div></div>
+</div>
+<div class="card"><b>Send test request</b> &nbsp;<button id="send">Generate (adaptive)</button>
+<span id="last" class="sub"></span></div>
+<div class="card"><div class="lab">Recent requests</div><table><thead><tr><th>arm</th><th>budget</th><th>latency s</th><th>demoted</th><th>eviction</th><th>SSD MB</th></tr></thead><tbody id="hist"></tbody></table></div>
+<script>
+const $=id=>document.getElementById(id);
+async function poll(){try{const m=await(await fetch('/metrics')).json();
+$('req').textContent=m.requests_total; $('dem').textContent=m.demoted_total.toLocaleString();
+$('wr').textContent=(m.ssd_written_total/1e6).toFixed(1); $('rss').textContent=m.server_rss_peak_mb;
+$('pinfo').textContent=`level ${Math.round(m.pressure_level*100)}% \u00b7 squeezer ${m.squeezer.alloc_mb||0} MB (target ${m.squeezer.target_mb||0}) \u00b7 budget ${Math.round(m.budget_frac*100)}%`;
+$('hist').innerHTML=m.history.slice(-8).reverse().map(h=>`<tr><td>${h.arm}</td><td>${h.budget_frac}</td><td>${h.latency_s}</td><td>${h.demoted}</td><td>${h.eviction}</td><td>${((h.ssd_bytes_written||0)/1e6).toFixed(1)}</td></tr>`).join('');
+}catch(e){}}
+$('pressure').addEventListener('change',e=>{fetch('/pressure',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({level:e.target.value/100})}).then(poll);});
+$('send').addEventListener('click',async()=>{$('last').textContent='generating\u2026';
+const r=await(await fetch('/completion',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({prompt:'The history of the railway began in the early nineteenth century, when steam locomotives first carried passengers between industrial towns. '.repeat(4),arm:'adaptive',max_tokens:24})})).json();
+$('last').textContent=r.error?('error: '+r.error):(`done ${r.latency_s}s, demoted ${r.demoted}, ${r.eviction}`); poll();});
+setInterval(poll,1000); poll();
+</script></body></html>

@@ -1,0 +1,121 @@
+{
+  "steps": [
+    {
+      "pressure_level": 0.0,
+      "squeezer_target_mb": 0,
+      "squeezer_alloc_mb": 0,
+      "budget_frac": 1.0,
+      "token_exact": true,
+      "demoted": 0,
+      "eviction": "none",
+      "ssd_written_mb": 0.0,
+      "ssd_read_mb": 0.0,
+      "latency_s": 4.2108,
+      "rss_peak_mb": 613.4,
+      "tier_counts": {
+        "0": 2820
+      }
+    },
+    {
+      "pressure_level": 0.35,
+      "squeezer_target_mb": 2150,
+      "squeezer_alloc_mb": 2048,
+      "budget_frac": 0.72,
+      "token_exact": true,
+      "demoted": 728,
+      "eviction": "reclaim",
+      "ssd_written_mb": 8.99,
+      "ssd_read_mb": 8.99,
+      "latency_s": 5.7211,
+      "rss_peak_mb": 613.5,
+      "tier_counts": {
+        "2": 728,
+        "0": 2092
+      }
+    },
+    {
+      "pressure_level": 0.7,
+      "squeezer_target_mb": 4300,
+      "squeezer_alloc_mb": 4096,
+      "budget_frac": 0.44,
+      "token_exact": true,
+      "demoted": 1542,
+      "eviction": "reclaim",
+      "ssd_written_mb": 19.03,
+      "ssd_read_mb": 19.03,
+      "latency_s": 6.7182,
+      "rss_peak_mb": 613.5,
+      "tier_counts": {
+        "2": 1542,
+        "0": 1278
+      }
+    }
+  ],
+  "model": "/Users/apple/open-discovery/torchless/models/smollm2-135m-q8_0.gguf",
+  "metrics_final": {
+    "requests_total": 4,
+    "demoted_total": 2270,
+    "ssd_written_total": 28020880,
+    "ssd_read_total": 28020880,
+    "budget_frac": 0.44,
+    "pressure_level": 0.7,
+    "server_rss_peak_mb": 613.5,
+    "squeezer": {
+      "alloc_mb": 4352,
+      "target_mb": 4300,
+      "rss_mb": 2591.9
+    },
+    "history": [
+      {
+        "arm": "unmanaged",
+        "latency_s": 4.042,
+        "demoted": null,
+        "eviction": null,
+        "ssd_bytes_written": null,
+        "ssd_bytes_read": null,
+        "tier_counts_after_demote": null,
+        "budget_frac": 0.35
+      },
+      {
+        "arm": "adaptive",
+        "latency_s": 4.2108,
+        "demoted": 0,
+        "eviction": "none",
+        "ssd_bytes_written": 0,
+        "ssd_bytes_read": 0,
+        "tier_counts_after_demote": {
+          "0": 2820
+        },
+        "budget_frac": 1.0
+      },
+      {
+        "arm": "adaptive",
+        "latency_s": 5.7211,
+        "demoted": 728,
+        "eviction": "reclaim",
+        "ssd_bytes_written": 8986432,
+        "ssd_bytes_read": 8986432,
+        "tier_counts_after_demote": {
+          "2": 728,
+          "0": 2092
+        },
+        "budget_frac": 0.72
+      },
+      {
+        "arm": "adaptive",
+        "latency_s": 6.7182,
+        "demoted": 1542,
+        "eviction": "reclaim",
+        "ssd_bytes_written": 19034448,
+        "ssd_bytes_read": 19034448,
+        "tier_counts_after_demote": {
+          "2": 1542,
+          "0": 1278
+        },
+        "budget_frac": 0.44
+      }
+    ]
+  },
+  "shutdown_exit_code": 0,
+  "squeezer_exit_after_terminate": -15
+}
