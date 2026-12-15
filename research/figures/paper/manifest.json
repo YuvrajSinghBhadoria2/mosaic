@@ -1,6 +1,6 @@
 {
-  "generator": "research/figures/scripts/paper_figures_neurips.py (v4 premium-folder layouts, 2x canvas)",
-  "style": "research/figures/final/premium_style.py constants; 11in canvas included at textwidth (scale 0.5); 28pt Arial-bold headlines, 19pt panel titles, 18pt labels, 17pt ticks (all halved in print); grayscale + #C85A32 accent; vector PDF; schematic Fig.1 is TikZ in main_neurips.tex",
+  "generator": "research/figures/scripts/paper_figures_neurips.py (v5: paper_style.py system)",
+  "style": "research/figures/paper_style.py: white ground, serif/STIX, 7.5pt labels / 6.8pt ticks / 6.5pt legend at 1:1; locked POLICY_STYLE palette (adaptive teal *, SSD slate s, Zlib muted ^, RAM slate D, recompute crimson X, lossy hollow); native sizes: full-width 5.5in, pressure 4.4in; vector PDF + 300dpi PNG; schematic Fig.1 TikZ in .tex",
   "sources": {
     "benchmarks/results/workload_exp03b_20261215_075426.csv": "dd627626869f7e65",
     "benchmarks/results/workload_shift_20261215_045733.csv": "d26503f1e711debf",

@@ -13,7 +13,7 @@
 \usepackage{xcolor}
 \usepackage{tikz}
 \usetikzlibrary{arrows.meta}
-\definecolor{accentc}{HTML}{C85A32}
+\definecolor{accentc}{HTML}{0F766E}
 \definecolor{inkc}{HTML}{1A1A18}
 \definecolor{subc}{HTML}{55534E}
 \definecolor{tierone}{HTML}{EDEBE4}
@@ -363,7 +363,7 @@ Linux virtiofs 135M (1st attempt) & 12.445 & 0.571$\times$ & [0.430, 0.708] & 7.
 \caption{\textbf{C1 by run.} C1 lossless leg (adaptive/static-SSD median-of-medians ratio) by run.
 Whiskers are paired-bootstrap 95\% CIs ($B{=}10000$); dashed line is the
 $0.90\times$ C1 point criterion, dotted line parity. Gray rows are the
-pre-fix historical run and the superseded virtiofs attempt; the accent
+pre-fix historical run and the superseded virtiofs attempt; the slate
 diamond is the SmolLM2-1.7B scale check, whose point estimate misses the
 $0.90\times$ criterion (Section~6.2).}
 \label{fig:cross}
@@ -373,12 +373,12 @@ $0.90\times$ criterion (Section~6.2).}
 \centering
 \includegraphics[width=\textwidth]{fig_exp03_detail.pdf}
 \caption{\textbf{Detail.} EXP-03b reproduction (historical prompt scale, 278/242 tokens,
-macOS) and the v1$\rightarrow$v2 controller fix. A: per-repetition makespan
+macOS) and the v1$\rightarrow$v2 controller fix. (a): per-repetition makespan
 excl.\ prefill (log scale; one marker per repetition, tick = median, fresh
-EXP-03b). B: median makespan of adaptive and static SSD before/after the
+EXP-03b). (b): median makespan of adaptive and static SSD before/after the
 cost-model fix (H v1 vs H v2): adaptive improves, SSD is unchanged.
-C: median switch-time decomposition excl.\ recompute (decode = residual);
-restore dominates only for recomputation (excluded bar). D: median accounted
+(c): median switch-time decomposition excl.\ recompute (decode = residual);
+restore dominates only for recomputation (excluded bar). (d): median accounted
 RAM (H v2) vs the tight-phase budget (dashed, 8.1\,MB); SSD/recompute
 report 0\,MB (offloaded/dropped). All policies token-exact (320/320).}
 \label{fig:makespans}
@@ -404,10 +404,11 @@ is correctness insurance (valid-prefix replay), not speed, at these scales.
 \begin{figure}[t]
 \centering
 \includegraphics[width=\textwidth]{fig_crossover.pdf}
-\caption{\textbf{Recompute vs restore.} Restore and replay (Exp G2). A: retrieval
-restore times by method vs prefix length $L$ (log--log). B: valid-prefix
-replay time (linear). C: replay / SSD-restore ratio; dashed line is the
-parity ($1\times$) baseline. No crossover for $L\le2048$; replay is
+\caption{\textbf{Recompute vs restore.} Restore and replay (Exp G2). (a) Retrieval
+restore times by method and valid-prefix replay (dotted, crimson) vs prefix
+length $L$ (log--log); hollow markers are lossy references. (b) Replay /
+SSD-restore ratio by prefix length (categorical); dashed line is the parity
+($1\times$) baseline. No crossover for $L\le2048$; replay is
 54--190$\times$ SSD restore throughout.}
 \label{fig:crossover}
 \end{figure}
@@ -415,11 +416,12 @@ parity ($1\times$) baseline. No crossover for $L\le2048$; replay is
 \begin{figure}[t]
 \centering
 \includegraphics[width=\textwidth]{fig_pareto.pdf}
-\caption{\textbf{Pareto view.} (Exp H v2, $n{=}5$/policy). A: median makespan excl.\
-prefill (log axis) vs median SSD bytes written; open markers are lossy
-policies, reference-only (C7 FAIL), and the valid Pareto reading is over
-the lossless set. $^\dagger$RAM-only is tight-budget-infeasible. B:
-adaptive budget sweep (ablations, $n{=}2$/cell).}
+\caption{\textbf{Pareto view.} (Exp H v2, $n{=}5$/policy). (a): median makespan excl.\
+prefill (log axis) vs median SSD bytes written (markers keyed in the legend
+above (a)); hollow markers are lossy policies, reference-only (C7 FAIL), and
+the valid Pareto reading is over the lossless set. $^\dagger$RAM-only is
+tight-budget-infeasible. (b): adaptive budget sweep (ablations,
+$n{=}2$/cell).}
 \label{fig:pareto}
 \end{figure}
 
@@ -442,9 +444,9 @@ shows the held-out parity failure that motivated the overhead terms.
 \begin{figure}[t]
 \centering
 \includegraphics[width=\textwidth]{fig_residuals.pdf}
-\caption{\textbf{Residuals.} Held-out cost-model residuals (Exp J, 19 cells). A: predicted vs
-actual restore time (log--log) with parity and $\pm20\%$ band; INT8 (accent)
-sits systematically off-parity. B: per-operation MAPE for the frozen v1
+\caption{\textbf{Residuals.} Held-out cost-model residuals (Exp J, 19 cells). (a): predicted vs
+actual restore time (log--log) with parity and $\pm20\%$ band; INT8 (crimson)
+sits systematically off-parity. (b): per-operation MAPE for the frozen v1
 model (dots) and a v3 refit ($\times$, where fitted) against the 20\% C8
 limit --- C8 FAIL stands (INT8 26.6\%).}
 \label{fig:resid}
@@ -670,7 +672,7 @@ measurements (Section~6.6) and the pressure-response chart
 \section{Selectivity Maps}
 Figure~\ref{fig:selectivity} plots the RQ7 maps from the sensitivity-run
 artifacts (Exp~F protocol; whole-model controls in these runs: INT8 244/256,
-FP16 249/256). A: per-layer INT8 agreement (accent $=$ passes the 251/256
+FP16 249/256). A: per-layer INT8 agreement (teal $=$ passes the 251/256
 gate alone). B: whole-model results at every tested granularity, including
 the groupwise whisker over $g\in\{192,64,32,16,8\}$. No configuration reaches
 the gate; the binding leg is argmax agreement ($\Delta$PPL passes throughout).
@@ -679,8 +681,8 @@ the gate; the binding leg is argmax agreement ($\Delta$PPL passes throughout).
 \centering
 \includegraphics[width=\textwidth]{fig_selectivity.pdf}
 \caption{\textbf{Selectivity maps.} Lossy-compression safety by granularity
-(sensitivity runs, Exp~F protocol). A: one-layer-at-a-time INT8 argmax
-agreement ($n{=}30$ layers; 5 pass alone). B: whole-model agreement by
+(sensitivity runs, Exp~F protocol). (a): one-layer-at-a-time INT8 argmax
+agreement ($n{=}30$ layers; 5 pass alone). (b): whole-model agreement by
 granularity with the C7 gate at 251/256 — most configurations fall 3--7
 tokens short, and only trivial combinations pass (Section~6.7).}
 \label{fig:selectivity}
