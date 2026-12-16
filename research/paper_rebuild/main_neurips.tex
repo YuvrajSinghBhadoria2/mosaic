@@ -346,7 +346,8 @@ storage, with bootstrap CIs entirely below the 0.90$\times$ PASS line
 (Figure~\ref{fig:cross}). Against lossy static INT8, adaptive loses on
 makespan at every scale (1.2--4.6$\times$) --- the quality-class boundary:
 C1's PASS is explicitly scoped to \emph{lossless} comparators, and C7 below
-explains why the INT8 comparison is not quality-equivalent.
+explains why the INT8 comparison is not quality-equivalent. Full per-policy
+medians for every run are tabulated in Appendix~D.
 
 \begin{table}[t]
 \centering
@@ -703,6 +704,50 @@ granularity with the C7 gate at 251/256 — most configurations fall 3--7
 tokens short, and only trivial combinations pass (Section~6.7).}
 \label{fig:selectivity}
 \end{figure}
+
+\section{Full Results}
+Tables~\ref{tab:fullmedians} and~\ref{tab:runconfig} tabulate the complete
+per-policy medians and run configurations behind Table~\ref{tab:c1}
+(values recomputed from the raw CSV artifacts; JSON summaries agree).
+
+\begin{table}[h]
+\centering
+\small
+\caption{Median makespan excl.\ prefill (s) by policy and run ($n{=}5$ repeats;
+all runs token-exact). Lossy policies are reference-only (C7 FAIL).}
+\label{tab:fullmedians}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Policy & EXP-03b macOS & EXP-03 large & Linux native & 1.7B macOS \\
+\midrule
+RAM only & 1.069 & 8.857 & 1.110 & 7.127 \\
+Static SSD & 5.962 & 59.774 & 11.013 & 12.505 \\
+Static Zlib & 4.887 & 52.432 & 4.924 & 51.918 \\
+FP16 (lossy) & 1.147 & 10.869 & 1.320 & 9.049 \\
+INT8 (lossy) & 1.288 & 11.216 & 1.334 & 9.351 \\
+Recompute & 29.803 & 3562.728 & 22.597 & 254.283 \\
+\midrule
+\textbf{Adaptive} & \textbf{3.572} & \textbf{35.398} & \textbf{6.134} & \textbf{11.638} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[h]
+\centering
+\small
+\caption{Workload-shift run configurations (from artifact JSON summaries).}
+\label{tab:runconfig}
+\begin{tabular}{@{}llcccc@{}}
+\toprule
+Run & Model & Prompts (tok) & Total KV (MB) & Budget trace & Reps \\
+\midrule
+EXP-03b macOS & 135M & 278/242 & 26.9 & 2.0/0.3/2.0 & 5 \\
+EXP-03 large & 135M & 3336/2904 & 290.5 & 2.0/0.3/2.0 & 5 \\
+Linux native & 135M & 278/242 & 26.9 & 2.0/0.3/2.0 & 5 \\
+1.7B macOS & 1.7B & 278/242 & 26.9 & 2.0/0.3/2.0 & 5 \\
+\bottomrule
+\end{tabular}
+\end{table}
 \FloatBarrier
 
 \clearpage
