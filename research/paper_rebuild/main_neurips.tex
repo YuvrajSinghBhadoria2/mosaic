@@ -720,7 +720,43 @@ Pressure & Budget & Demoted & RAM/SSD blocks & Latency (s) & Exact \\
 \end{tabular}
 \end{table}
 
-\clearpage
+Console layout. The console is a single page: a top bar with the pressure
+slider (readout plus Generate button), KPI cards for requests, demoted
+blocks, SSD bytes, and server RSS (each with a sparkline history), tier rows
+for Active RAM, Demoted/SSD, and Free Headroom (with target and pressure
+state), and a request ledger showing the latest five completions. Values
+refresh from \path{/metrics} after slider moves and generations.
+
+Server verification. Table~\ref{tab:btest} summarizes the Option-B
+acceptance test (\path{benchmarks/test_llama_server.py}; artifact
+\path{benchmarks/results/llama_server_test_20261215_124948.json}, pool size
+2, context 2048): sequential SSD and adaptive arms are token-exact (adaptive
+demotes 1803 blocks, 22.3\,MB written and restored, reclaim eviction); two
+concurrent adaptive requests on distinct sessions are both token-exact with
+genuine wall-clock overlap (6.83\,s vs 9.17\,s sequential sum, overlap ratio
+0.745); pooled reuse after concurrency remains token-exact; peak RSS is
+511.4\,MB and graceful shutdown exits with code~0.
+
+\begin{table}[h]
+\centering
+\small
+\caption{\textbf{Option-B verification.} Acceptance checks for the
+patched-libllama server (SmolLM2-135M).}
+\label{tab:btest}
+\begin{tabular}{@{}ll@{}}
+\toprule
+Check & Result \\
+\midrule
+Sequential SSD & exact; 2820 demoted; reclaim \\
+Sequential adaptive & exact; 1803 demoted (22.3\,MB) \\
+Concurrent (2 sessions) & both exact; 6.83 vs 9.17\,s (overlap 0.745) \\
+Pooled reuse & exact \\
+Peak RSS & 511.4\,MB \\
+Shutdown & exit code 0 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
 \section{Selectivity Maps}
 Figure~\ref{fig:selectivity} plots the RQ7 maps from the sensitivity-run
 artifacts (Exp~F protocol; whole-model controls in these runs: INT8 244/256,
@@ -731,7 +767,7 @@ the gate; the binding leg is argmax agreement ($\Delta$PPL passes throughout).
 
 \begin{figure}[!htb]
 \centering
-\includegraphics[width=\textwidth]{fig_selectivity.pdf}
+\includegraphics[width=0.85\textwidth]{fig_selectivity.pdf}
 \caption{\textbf{Selectivity maps.} Lossy-compression safety by granularity
 (sensitivity runs, Exp~F protocol). (a): one-layer-at-a-time INT8 argmax
 agreement ($n{=}30$ layers; 5 pass alone). (b): whole-model agreement by
@@ -741,9 +777,12 @@ tokens short, and only trivial combinations pass (Section~6.7).}
 \end{figure}
 
 \section{Full Results}
-Tables~\ref{tab:fullmedians} and~\ref{tab:runconfig} tabulate the complete
-per-policy medians and run configurations behind Table~\ref{tab:c1}
-(values recomputed from the raw CSV artifacts; JSON summaries agree).
+Table~\ref{tab:fullmedians} tabulates the complete per-policy medians behind
+Table~\ref{tab:c1} (values recomputed from the raw CSV artifacts; JSON
+summaries agree). Runs share the budget trace $2.0/0.3/2.0$ and five repeats;
+prompts are 278/242 tokens (total KV 26.9\,MB) except EXP-03 large
+(3336/2904 tokens, 290.5\,MB), and the 1.7B run uses SmolLM2-1.7B in place
+of the 135M model.
 
 \begin{table}[h]
 \centering
@@ -767,22 +806,6 @@ Recompute & 29.803 & 3562.728 & 22.597 & 254.283 \\
 \end{tabular}
 \end{table}
 
-\begin{table}[h]
-\centering
-\small
-\caption{Workload-shift run configurations (from artifact JSON summaries).}
-\label{tab:runconfig}
-\begin{tabular}{@{}llcccc@{}}
-\toprule
-Run & Model & Prompts (tok) & Total KV (MB) & Budget trace & Reps \\
-\midrule
-EXP-03b macOS & 135M & 278/242 & 26.9 & 2.0/0.3/2.0 & 5 \\
-EXP-03 large & 135M & 3336/2904 & 290.5 & 2.0/0.3/2.0 & 5 \\
-Linux native & 135M & 278/242 & 26.9 & 2.0/0.3/2.0 & 5 \\
-1.7B macOS & 1.7B & 278/242 & 26.9 & 2.0/0.3/2.0 & 5 \\
-\bottomrule
-\end{tabular}
-\end{table}
 \FloatBarrier
 
 \clearpage
