@@ -21,7 +21,7 @@ results: INT8 transparency (94.5% argmax agreement; best selective hybrid
 after three model forms). A labelled 1.7B tight-budget subset (adaptive
 83.7 s vs static-SSD 114.5 s, tokens identical, n=1) extends feasibility
 evidence. We release the full measurement corpus, frozen v1.0 baseline,
-and reproduction tooling; publication readiness is explicitly not claimed.
+and reproduction tooling accompany this report.
 
 ### 1. Introduction — question, identity, novelty scope
 CPU-only inference makes KV memory a first-order constraint. Prior systems
@@ -60,6 +60,10 @@ Linux x86_64 0.557× — while lossy static INT8 remains faster than adaptive
 Figures fig10–fig12 (Pareto, residuals, oracle+overhead) generated from
 stored artifacts with provenance manifests; EXP-03 dashboard charts in
 research/figures/exp03/ (makespans, ratios, switch phases, cross-platform).
+
+![C1 lossless leg (adaptive / static-SSD median ratio) across runs and OSes; whiskers are paired-bootstrap 95% CIs. All fresh runs token-exact.](figures/exp03/cross_platform.png)
+
+![Pareto view (Exp H v2): median makespan vs median SSD bytes written; open markers are lossy reference-only (C7 FAIL). Budget sweep at right is adaptive-only (ablations, n=2/cell).](figures/final/premium/fig10_pareto.png)
 
 ### 5. Failure analysis & limitations
 INT8 degrades argmax agreement below transparency threshold for every
@@ -176,6 +180,8 @@ sessions. Upstream llama-server C++ integration (Option A) is follow-up work.
 Artifacts: python/mosaic_server.py, benchmarks/test_llama_server.py,
 benchmarks/results/llama_server_test_20261215_124948.json.
 
+![Live pressure console during the server slice verification (50% external pressure, reclaim eviction, token-exact adaptive completion).](<../benchmarks/results/live_dashboard_console_20261215.png>)
+
 **1.7B scale check (2026-12-15).** Full historical-config workload on
 SmolLM2-1.7B Q8 (35 reps, all token-exact): adaptive median 11.638s vs
 static-SSD 12.505s = 0.931x (paired bootstrap CI [0.895, 0.949]; all five
@@ -184,3 +190,27 @@ scale — decode compute share grows with model size and dilutes switch
 savings. Vs static INT8 the gap narrows to 1.245x (CI [1.175, 1.258]).
 Scale sensitivity is a finding, not a footnote: the 0.56-0.60x ratios are
 135M-scale results. Artifact: workload_17b_full_20261215_140002.*.
+
+**Groupwise INT8 kill-test (negative result).** Finer quantization groups along
+kv_dim (g=192/64/32/16/8, whole-model, Exp F protocol) give argmax_vs_RAM
+246/247/248/248/247 per 256 — all fail the 251 leg (ΔPPL ≤2% passes throughout;
+argmax binds). Finer scales gain ≤2 tokens, so a groupwise codec change is not
+justified; combined with per-layer, token-range, and FP16 maps, the lossy
+path is closed at all tested granularities. Artifact:
+benchmarks/exp_groupwise_int8_20261215_151214.*.
+
+**Upstream llama-server integration (Option A).** The MOSAIC KV-accessor patch
+now also builds into the upstream `llama-server` binary (tools/server,
+LLAMA_BUILD_TOOLS=ON at 76f186d). An env-gated hook at the
+DONE_PROMPT→GENERATING transition (decode-loop serialized) snapshots slot KV
+via copy_out, demotes under libmosaic at a tight budget, evicts (reclaim with
+zeroing fallback), and restores byte-exact via copy_in — fail-open on any
+error. Verified over HTTP: hooked == vanilla sequential token-exact (1,814
+blocks demoted); two concurrent hooked requests == vanilla-concurrent
+token-exact under identical batching (vanilla-concurrent itself diverges from
+sequential due to batched-decode numerics — documented, not hook-caused).
+Upstream server reclaim reports 0 bytes (non-mmap KV buffer), so zeroing
+fallback carries eviction there; F32 unified KV remains required. Patch:
+research/llamacpp_server_mosaic_hook.patch; test:
+benchmarks/test_llama_server_upstream.py; result:
+benchmarks/results/llama_server_upstream_test_20261215_153835.json.

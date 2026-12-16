@@ -1,0 +1,22 @@
+{
+  "generator": "research/figures/scripts/paper_figures_neurips.py (v5: paper_style.py system)",
+  "style": "research/figures/paper_style.py: white ground, serif/STIX, 7.5pt labels / 6.8pt ticks / 6.5pt legend at 1:1; locked POLICY_STYLE palette (adaptive teal *, SSD slate s, Zlib muted ^, RAM slate D, recompute crimson X, lossy hollow); native sizes: full-width 5.5in, pressure 4.4in; vector PDF + 300dpi PNG; schematic Fig.1 TikZ in .tex",
+  "sources": {
+    "benchmarks/results/workload_exp03b_20261215_075426.csv": "dd627626869f7e65",
+    "benchmarks/results/workload_shift_20261215_045733.csv": "d26503f1e711debf",
+    "benchmarks/results/workload_linux_exp03bn_20261215_041820.csv": "3e6f98105c56b2f5",
+    "benchmarks/results/workload_linux_exp03b_20261215_040805.csv": "5c6e34c637cbcc03",
+    "benchmarks/results/workload_shift_v2_20261212_170718.csv": "3707b6a1b960678d",
+    "benchmarks/results/workload_17b_full_20261215_140002.csv": "0c08c6730088ffbb",
+    "benchmarks/results/workload_shift_20261212_165523.csv": "cf0ba9aac6952636",
+    "benchmarks/results/workload_exp03b_20261215_075426.json": "c947e7dca9a14f18",
+    "benchmarks/results/exp_g2_20261212_213540.csv": "7d96181ac8ffb26f",
+    "benchmarks/results/ablations_20261212_171733.csv": "c09331988391912e",
+    "benchmarks/results/exp_j_20261212_180745.json": "9bb812aa77ebb5cf",
+    "benchmarks/results/exp_j_v3_20261213_122347.json": "6a6784a67be8798b",
+    "benchmarks/results/live_pressure_demo_20261215_140738.json": "5941a2ed445506a4",
+    "benchmarks/results/exp_layer_sensitivity_20261215_113803.json": "9aefb780b2b393b2",
+    "benchmarks/results/exp_correction_maps_20261215_122244.json": "cb01746962fe7bbe",
+    "benchmarks/results/exp_groupwise_int8_20261215_151214.json": "00395b1f38ac42f5"
+  }
+}

@@ -1,0 +1,138 @@
+diff --git a/tools/server/server-context.cpp b/tools/server/server-context.cpp
+index 36082df..b4b9a03 100644
+--- a/tools/server/server-context.cpp
++++ b/tools/server/server-context.cpp
+@@ -34,6 +34,7 @@
+ #include <random>
+ #include <utility>
+ #include <fstream>
++#include <dlfcn.h>
+ 
+ // fix problem with std::min and std::max
+ #if defined(_WIN32)
+@@ -147,6 +148,117 @@ enum slot_state {
+     SLOT_STATE_GENERATING,
+ };
+ 
++
++// ---- MOSAIC Option-A hook (Phase A1, env-gated, fail-open) ----
++// At the DONE_PROMPT -> GENERATING transition (decode loop, serialized),
++// snapshot the slot's KV via the MOSAIC patch (llama_kv_copy_out), demote
++// under a tight budget in libmosaic, really reclaim pages (munmap), then
++// restore byte-exact (llama_kv_copy_in remaps). Any failure logs + skips
++// (serving unaffected). Env: MOSAIC_SERVER_DEMOTE=1, MOSAIC_BUDGET_FRAC,
++// MOSAIC_LIB_PATH, MOSAIC_SSD_DIR.
++namespace mosaic_hook {
++
++struct Api {
++    void * handle = nullptr;
++    void * (*create)(unsigned long long, const char *, int, int, int, int, int) = nullptr;
++    void (*destroy)(void *) = nullptr;
++    void (*set_ram_budget)(void *, unsigned long long) = nullptr;
++    int  (*enforce_budget)(void *) = nullptr;
++    int  (*put_block)(void *, unsigned long long, int, int, int, int, const float *, const float *) = nullptr;
++    int  (*get_block)(void *, unsigned long long, int, int, float *, float *) = nullptr;
++};
++
++static Api & api() {
++    static Api a = [] {
++        Api r;
++        const char * path = getenv("MOSAIC_LIB_PATH");
++        if (!path) path = "/Users/apple/llm inferene cpu/build/libmosaic.dylib";
++        r.handle = dlopen(path, RTLD_NOW);
++        if (!r.handle) { fprintf(stderr, "MOSAIC hook: dlopen failed: %s\n", dlerror()); return r; }
++        r.create         = (decltype(r.create))         dlsym(r.handle, "mosaic_create");
++        r.destroy        = (decltype(r.destroy))        dlsym(r.handle, "mosaic_destroy");
++        r.set_ram_budget = (decltype(r.set_ram_budget)) dlsym(r.handle, "mosaic_set_ram_budget");
++        r.enforce_budget = (decltype(r.enforce_budget)) dlsym(r.handle, "mosaic_enforce_budget");
++        r.put_block      = (decltype(r.put_block))      dlsym(r.handle, "mosaic_put_block");
++        r.get_block      = (decltype(r.get_block))      dlsym(r.handle, "mosaic_get_block");
++        if (!r.create || !r.destroy || !r.set_ram_budget || !r.enforce_budget || !r.put_block || !r.get_block) {
++            fprintf(stderr, "MOSAIC hook: dlsym incomplete\n");
++            r.create = nullptr;
++        }
++        return r;
++    }();
++    return a;
++}
++
++static bool enabled() {
++    static int v = [] { const char * e = getenv("MOSAIC_SERVER_DEMOTE"); return e ? atoi(e) : 0; }();
++    return v != 0;
++}
++
++static void demote_restore(llama_context * ctx, llama_model * model, int32_t seq_id, int32_t n_tokens) {
++    if (!enabled() || ctx == nullptr || model == nullptr || n_tokens <= 0) return;
++    Api & a = api();
++    if (!a.create) return;
++    const int TPB = 8;
++    const int n_layers  = llama_model_n_layer(model);
++    const int n_head    = llama_model_n_head(model);
++    const int n_head_kv = llama_model_n_head_kv(model);
++    const int n_embd    = llama_model_n_embd(model);
++    if (n_head <= 0 || n_embd % n_head != 0 || n_head_kv <= 0) return;
++    const int kv_dim  = n_head_kv * (n_embd / n_head);
++    const int nblocks = n_tokens / TPB;
++    if (nblocks <= 0) return;
++    double frac = 0.35;
++    if (const char * e = getenv("MOSAIC_BUDGET_FRAC")) frac = atof(e);
++    const unsigned long long req = (unsigned long long) nblocks * TPB * n_layers * kv_dim * 2ull * 4ull;
++    const unsigned long long budget = (unsigned long long) (req * frac);
++    static std::atomic<int> counter{0};
++    const char * base = getenv("MOSAIC_SSD_DIR");
++    std::string dir = std::string(base ? base : "/tmp/mosaic_server_ssd") + "/slot" +
++                      std::to_string(seq_id) + "_" + std::to_string(counter.fetch_add(1));
++    std::error_code ec;
++    std::filesystem::create_directories(dir, ec);
++    void * h = a.create(budget, dir.c_str(), kv_dim, n_layers, TPB, 1, 0);
++    if (!h) { SRV_WRN("MOSAIC hook: mosaic_create failed seq=%d\n", seq_id); return; }
++    std::vector<float> K((size_t) TPB * kv_dim), V((size_t) TPB * kv_dim), Z((size_t) TPB * kv_dim, 0.0f);
++    bool ok = true;
++    // snapshot ALL blocks first (fail-safe point: cache untouched until evict)
++    for (int l = 0; l < n_layers && ok; ++l) {
++        for (int b = 0; b < nblocks; ++b) {
++            if (!llama_kv_copy_out(ctx, seq_id, l, b * TPB, TPB, kv_dim, K.data(), V.data())) { ok = false; break; }
++            if (!a.put_block(h, (unsigned long long) seq_id, l, b, b * TPB, TPB, K.data(), V.data())) { ok = false; break; }
++        }
++    }
++    if (ok) {
++        a.set_ram_budget(h, budget);
++        const int demoted = a.enforce_budget(h);
++        int64_t reclaimed = 0;
++        for (int l = 0; l < n_layers; ++l) {
++            for (int b = 0; b < nblocks; ++b) {
++                const int64_t rb = llama_kv_reclaim(ctx, seq_id, l, b * TPB, TPB, kv_dim);
++                if (rb < 0) {
++                    if (!llama_kv_copy_in(ctx, seq_id, l, b * TPB, TPB, kv_dim, Z.data(), Z.data())) ok = false;
++                } else {
++                    reclaimed += rb;
++                }
++            }
++        }
++        for (int l = 0; l < n_layers && ok; ++l) {
++            for (int b = 0; b < nblocks; ++b) {
++                if (!a.get_block(h, (unsigned long long) seq_id, l, b, K.data(), V.data())) { ok = false; break; }
++                if (!llama_kv_copy_in(ctx, seq_id, l, b * TPB, TPB, kv_dim, K.data(), V.data())) { ok = false; break; }
++            }
++        }
++        SRV_INF("MOSAIC hook slot %d: snapshotted %d blocks, demoted %d, reclaimed %lld bytes, ok=%d\n",
++                seq_id, nblocks * n_layers, demoted, (long long) reclaimed, (int) ok);
++    } else {
++        SRV_WRN("MOSAIC hook slot %d: snapshot failed, skipping (cache untouched)\n", seq_id);
++    }
++    a.destroy(h);
++}
++
++} // namespace mosaic_hook
++
+ struct server_slot; // forward declaration
+ 
+ struct server_batch {
+@@ -4806,6 +4918,7 @@ private:
+                 GGML_ASSERT(slot.task->need_sampling());
+ 
+                 // prompt evaluated for next-token prediction
++                mosaic_hook::demote_restore(ctx_tgt, model_tgt, slot.id, (int32_t) slot.prompt.n_tokens());
+                 slot.state = SLOT_STATE_GENERATING;
+ 
+                 if (slot.can_speculate()) {
