@@ -36,6 +36,7 @@
 \author{%
   Yuvraj Singh Bhadoria \\
   \texttt{yuvrajsinghbhado2030@gmail.com} \\
+  \url{https://github.com/YuvrajSinghBhadoria2/mosaic} \\
 }
 
 \begin{document}
@@ -684,6 +685,40 @@ embedded here: quantitative claims in the body rest on the tabulated server
 measurements (Section~6.6) and the pressure-response chart
 (Figure~\ref{fig:pressure}), not on UI imagery.
 \end{sloppypar}
+
+Protocol. The demo (\path{benchmarks/demo_live_pressure.py} with
+\path{benchmarks/pressure_squeezer.py}) runs the Option-B server
+(\path{python/mosaic_server.py}) beside a separate squeezer process that
+allocates RAM externally. The console slider POSTs the target level to
+\path{/pressure}; the server couples it to the accounted budget
+(100\%/72\%/44\% at the 0\%/35\%/70\% levels below), and each
+\path{/completion} request is checked token-by-token against the unmanaged
+baseline. The console (\path{/dashboard}) refreshes counters, tier shares,
+and the request ledger live from \path{/metrics}. Table~\ref{tab:livedemo}
+summarizes the recorded run
+(\path{benchmarks/results/live_pressure_demo_20261215_140738.json};
+SmolLM2-135M): at the 70\% level the squeezer held a 4.30\,GB target
+(process RSS 2.59\,GB), server peak RSS was 613.5\,MB, and clean shutdown
+exited with code~0.
+
+\begin{table}[h]
+\centering
+\small
+\caption{\textbf{Live-pressure demo.} Recorded Option-B run: external
+squeezer pressure couples to the accounted budget; demoted blocks move
+RAM$\rightarrow$SSD (reclaim eviction at 35\%/70\%); every completion is
+token-identical to the unmanaged baseline (4.04\,s).}
+\label{tab:livedemo}
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+Pressure & Budget & Demoted & RAM/SSD blocks & Latency (s) & Exact \\
+\midrule
+0\% & 100\% & 0 & 2820/0 & 4.21 & Yes \\
+35\% & 72\% & 728 & 2092/728 & 5.72 & Yes \\
+70\% & 44\% & 1542 & 1278/1542 & 6.72 & Yes \\
+\bottomrule
+\end{tabular}
+\end{table}
 
 \clearpage
 \section{Selectivity Maps}
