@@ -35,6 +35,19 @@ int mosaic_accel_kernel_ok(void) {
     try { return mosaic::detect_hardware().accel_kernel_ok() ? 1 : 0; } catch (...) { return 0; }
 }
 
+int mosaic_psi_snapshot_json(char* buf, int cap) {
+    try {
+        if (!buf || cap <= 0) return 0;
+        auto s = mosaic::read_psi_snapshot();
+        return std::snprintf(buf, (size_t)cap,
+            "{\"available\":%s,\"some_avg10\":%.3f,\"some_avg60\":%.3f,\"some_avg300\":%.3f,"
+            "\"full_avg10\":%.3f,\"full_avg60\":%.3f,\"full_avg300\":%.3f,"
+            "\"some_total_us\":%lld,\"full_total_us\":%lld}",
+            s.available ? "true" : "false", s.some_avg10, s.some_avg60, s.some_avg300,
+            s.full_avg10, s.full_avg60, s.full_avg300, s.some_total_us, s.full_total_us);
+    } catch (...) { return 0; }
+}
+
 MosaicHandle* mosaic_create(unsigned long long ram_budget_bytes, const char* ssd_dir,
                             int kv_dim, int n_layers, int tokens_per_block,
                             int ssd_fsync, int ssd_nocache) {

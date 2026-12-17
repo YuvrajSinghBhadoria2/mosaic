@@ -222,7 +222,7 @@ class ServerState:
                     "ssd_written_total": self.ssd_written_total, "ssd_read_total": self.ssd_read_total,
                     "budget_frac": self.budget_frac, "pressure_level": self.pressure_level,
                     "server_rss_peak_mb": round(resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1e6, 1),
-                    "squeezer": sq, "history": list(self.history),
+                    "squeezer": sq, "psi": md.psi_snapshot(), "history": list(self.history),
                     "max_sessions": self.max_sessions,
                     "total_ram_budget_bytes": self.total_ram_budget_bytes,
                     "active_sessions": sorted(self._inflight),

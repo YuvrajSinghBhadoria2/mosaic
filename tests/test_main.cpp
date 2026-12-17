@@ -491,6 +491,15 @@ int main() {
         // AUD-16: controller samples OS pressure at decision time
         double pr = ctrl.last_os_pressure_ratio();
         CHECK(pr >= 0.0 && pr <= 1.0, "AUD-16 os_pressure_ratio sampled in [0,1] at enforce_budget");
+        {   // PSI parser fixture (platform-independent text parse)
+            mosaic::PsiSnapshot ps;
+            bool okp = mosaic::parse_psi_snapshot_text(
+                "some avg10=1.50 avg60=2.50 avg300=3.50 total=123456\n"
+                "full avg10=0.25 avg60=0.50 avg300=0.75 total=789\n", ps);
+            CHECK(okp && ps.available && std::fabs(ps.some_avg60 - 2.50) < 1e-9 &&
+                  std::fabs(ps.full_avg10 - 0.25) < 1e-9 && ps.some_total_us == 123456 &&
+                  ps.full_total_us == 789, "PSI fixture parse");
+        }
         // RES-01: deployed predictions include per-call overhead + quadratic recompute
         {
             CostModel cm;

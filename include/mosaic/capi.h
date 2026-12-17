@@ -20,6 +20,7 @@ MosaicHandle* mosaic_create(unsigned long long ram_budget_bytes, const char* ssd
 // AUD-17: 1 if CPU has AVX2+F16C+FMA required by the Torchless kernel, else 0.
 // Unverified/unknown features count as 0 (do-not-run-accelerated-path).
 int mosaic_accel_kernel_ok(void);
+int mosaic_psi_snapshot_json(char* buf, int cap);
 void mosaic_destroy(MosaicHandle* h);
 void mosaic_set_ram_budget(MosaicHandle* h, unsigned long long bytes);
 void mosaic_set_allow_lossy(MosaicHandle* h, int allow);
