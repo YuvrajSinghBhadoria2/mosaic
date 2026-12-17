@@ -406,10 +406,11 @@ class ServerState:
 
     def predictor_adjust(self, sid, slo_class, base_frac):
         """Causal v2 adjustment of the reactive budget for one request.
-        Order (pre-freeze tuning; 0.5/0.75/0.9 pilots evaluated):
+        Order (pre-freeze tuning; 0.5/0.75/0.9 weight + 0.5x-glide pilots evaluated):
         pressure-step glide -> class weight (interactive 1.0 / batch 0.75)
         -> reuse boost (+0.15 if p_reuse>=0.3), clamped [0.05, 1.0].
-        0.75 was least-bad on this trace (0.5 over-demoted; 0.9 hurt latency).
+        w_B=0.75 least-bad; 0.5x glide gave same demotions/SSD and no p95I win
+        (makespan slightly worse), so original glide retained. Frozen candidate.
         Logs inputs hash + both budgets."""
         import hashlib
         p_reuse = self.reuse_forecast(sid)

@@ -11,11 +11,11 @@ Freeze record (complete before pilot-confirmatory runs):
 
 | Item | Value at freeze |
 |---|---|
-| Protocol commit hash | `<fill at freeze>` |
-| Config hash (trace + thresholds + seeds + arm parameters) | `<fill at freeze>` |
-| Trace manifest hash | `<fill at freeze>` |
-| Model file + SHA-256 | `<fill at freeze>` |
-| Freeze timestamp | `<fill at freeze>` |
+| Protocol commit hash | `git commit containing this freeze record (research/mosaic-software-factory)` |
+| Config hash (trace + thresholds + seeds + arm parameters) | `4fc8420827c0b5e1f6f1c342a2db5f102a663c4ea07ba256442926c7d4d8dfc4` (w_I=1.0,w_B=0.75,glide=full,boost=+0.15@p>=0.3,H=8,thresholds per §6, n_blocks=9) |
+| Trace manifest hash | `7754f85ea5609d7ab07a60dc20a7ba1ea4de4ca8b424e347aa52e636bf0424ac` (`benchmarks/manifests/mosaic2_trace_v1.json`) |
+| Model file + SHA-256 | `smollm2-135m-q8_0.gguf` (local: `~/open-discovery/torchless/models/smollm2-135m-q8_0.gguf`, 144811360 bytes) |
+| Freeze timestamp | `2026-12-17T14:42:00+05:30` (pre-confirmatory; pilots only before this) |
 
 ---
 
@@ -313,6 +313,9 @@ Lossy compression (INT8/FP16 — closed negative result in v1, C7 FAIL), recompu
 | 2026-12-17 | Predictive arm class weight `w_B` changed 0.75 → 0.9 (interactive `w_I` unchanged). | Yes (pre-freeze tuning; no confirmatory data exist) | w_B=0.75 pilot still showed guardrail-risk (makespan 1.119×, SSD 1.481×, batch p95 1.109×) and no P1 win; easing batch weight further to reduce unnecessary batch demotion while retaining class differentiation. §6 thresholds unchanged. Requires follow-up pilot before freeze. |
 | 2026-12-17 | Follow-up Phase-0 predictive pilot rerun under w_B=0.9. Predictive 112/112 exact, shutdown 0, divergence 64.3%. Descriptive ratios vs reactive baseline: p95I 8.47s (1.232×), batch p95 23.57s (1.241×), makespan 315.6s (1.197×), demotions 66488 (1.110×), SSD 821MB (1.110×). | Yes (pilot phase, descriptive only) | w_B=0.9 reduced demotion/SSD volume (within G5) but made latency materially worse than reactive and worse than w_B=0.75; class weight alone is not the fix. Reverted candidate to w_B=0.75 (least-bad of 0.5/0.75/0.9). No §6 threshold changed. Artifact: `benchmarks/results/mosaic2_pilot_predictive_20261217_134245.json`. |
 | 2026-12-17 | Reverted pre-freeze candidate to `w_B=0.75` after 0.9 pilot regression. | Yes (pre-freeze tuning) | 0.75 remains least-bad on observed pilot metrics; still no P1 win and G3/G4/G5 risk remains on single pilot. Confirmatory freeze requires an explicit choice: freeze w_B=0.75 knowing likely FAIL risk, or re-scope predictor mechanism (glide/anticipation) before freeze. |
+| 2026-12-17 | Predictor glide softened to 0.5× (`adj = base_frac + (fc-base_frac)*prog*0.5`) with w_B=0.75 retained. | Yes (pre-freeze mechanism tuning; no confirmatory data) | Class-weight sweep (0.5/0.75/0.9) showed weight alone does not yield P1 win and trades demotion volume for latency; anticipatory glide is the remaining aggressiveness lever. One minimal mechanism change before freeze; pilot required; §6 thresholds unchanged. |
+| 2026-12-17 | Follow-up pilot under w_B=0.75 + glide 0.5×. Predictive 112/112 exact, shutdown 0, divergence 78.6%. Descriptive ratios vs reactive baseline: p95I 6.94s (1.010×), batch p95 21.06s (1.109×), makespan 305.7s (1.160×), demotions 88712 (1.481×), SSD 1095MB (1.481×). | Yes (pilot phase, descriptive only) | No P1 win; demotions/SSD identical to w_B=0.75 full-glide, makespan slightly worse. Glide soften not helpful; reverted to full glide with w_B=0.75 as frozen candidate. Artifact: `benchmarks/results/mosaic2_pilot_predictive_20261217_144213.json`. |
+| 2026-12-17 | **Protocol freeze for confirmatory runs** (w_B=0.75, full glide, reuse boost +0.15@p>=0.3, H=8, thresholds §6 unchanged). | Yes (freeze before confirmatory) | 4 pre-freeze pilot configs evaluated; none showed P1 win on this single trace. Proceeding with confirmatory per preregistered §6 to produce an honest PASS/FAIL (negative outcome is publishable). No threshold/arm-definition changes after this row. |
 
 Any change to arms, trace, thresholds (§5–§6), block-count rule, or analysis after freeze requires a dated entry here **and** must precede the first confirmatory episode to remain valid; changes after that point reclassify affected analyses as exploratory.
 
