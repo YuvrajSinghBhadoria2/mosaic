@@ -406,14 +406,14 @@ class ServerState:
 
     def predictor_adjust(self, sid, slo_class, base_frac):
         """Causal v2 adjustment of the reactive budget for one request.
-        Order (frozen for pilot): pressure-step glide -> class weight
-        (interactive 1.0 / batch 0.5) -> reuse boost (+0.15 if p_reuse>=0.3),
-        clamped [0.05, 1.0]. Logs inputs hash + both budgets."""
+        Order (pre-freeze; pilot 0.5 was over-aggressive on G3/G5): pressure-step
+        glide -> class weight (interactive 1.0 / batch 0.75) -> reuse boost
+        (+0.15 if p_reuse>=0.3), clamped [0.05, 1.0]. Logs inputs hash + both budgets."""
         import hashlib
         p_reuse = self.reuse_forecast(sid)
         fc, triggered, prog = self._forecast_next_budget(base_frac)
         adj = base_frac + (fc - base_frac) * prog if triggered else base_frac
-        w_class = 0.5 if slo_class == "batch" else 1.0
+        w_class = 0.75 if slo_class == "batch" else 1.0
         adj *= w_class
         if p_reuse >= 0.3:
             adj = min(1.0, adj + 0.15)
