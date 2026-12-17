@@ -29,3 +29,12 @@ TTFT proxy (first-token/start latency if available; else end-to-end), end-to-end
 
 ## Evidence artifacts
 - protocol file (this), raw per-request JSON/JSONL, summary table, script/command, commit hash, machine config.
+
+## Addendum (2026-12-17, before evaluation) — contention variant
+The frozen MOSAIC2-TRACE-v1 (8 sessions / 8 backends, pinned 1:1) has no admission/backend contention, so SLO priority cannot affect it. For C4 evaluation we used a contention variant: 4 sessions (2 interactive, 2 batch) competing for pool=2, 5 rounds, same model/budget class, to create queueing. Control=`no --slo-scheduling`; Treatment=`--slo-scheduling` (interactive priority in admission). This is a documented pre-eval addendum, not a post-hoc threshold change.
+
+## Result (2026-12-17)
+Artifact: `benchmarks/results/mosaic2_c4_slo_eval_20261217.json` (script `benchmarks/c4_slo_eval.py`).
+- Control: interactive p50 1.43s p95 1.48s, 0 SLO violations (>15s); batch p50 5.74s p95 5.83s. 20/20 ok, 0 errors.
+- Treatment (SLO scheduling): interactive p50 1.47s p95 1.82s, 0 SLO violations; batch p50 5.95s p95 6.56s. 20/20 ok, 0 errors.
+- Verdict: **PARTIAL/NO-DEMONSTRATED-BENEFIT**. No SLO violations occurred in either arm (latencies well below 15s/45s under this light load), and treatment showed no >=10% interactive p95 improvement (actually slightly worse/noisy). Batch not starved. Mechanism implemented minimally (admission priority) but SLO protection benefit not demonstrated. C4 not PASS.

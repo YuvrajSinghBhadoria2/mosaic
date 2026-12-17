@@ -1,0 +1,418 @@
+{
+  "kind": "MOSAIC2_C4_SLO_EVAL",
+  "control_records": [
+    {
+      "session": "I1",
+      "cls": "interactive",
+      "round": 0,
+      "latency_s": 1.482133277997491,
+      "n": 16,
+      "err": null,
+      "demoted": 0
+    },
+    {
+      "session": "I2",
+      "cls": "interactive",
+      "round": 0,
+      "latency_s": 1.4823365060001379,
+      "n": 16,
+      "err": null,
+      "demoted": 0
+    },
+    {
+      "session": "B1",
+      "cls": "batch",
+      "round": 0,
+      "latency_s": 5.831706158998713,
+      "n": 32,
+      "err": null,
+      "demoted": 0
+    },
+    {
+      "session": "B2",
+      "cls": "batch",
+      "round": 0,
+      "latency_s": 5.832073885998398,
+      "n": 32,
+      "err": null,
+      "demoted": 0
+    },
+    {
+      "session": "I2",
+      "cls": "interactive",
+      "round": 1,
+      "latency_s": 1.4265292519994546,
+      "n": 16,
+      "err": null,
+      "demoted": 0
+    },
+    {
+      "session": "I1",
+      "cls": "interactive",
+      "round": 1,
+      "latency_s": 1.4271271459947457,
+      "n": 16,
+      "err": null,
+      "demoted": 0
+    },
+    {
+      "session": "B1",
+      "cls": "batch",
+      "round": 1,
+      "latency_s": 5.690718749996449,
+      "n": 32,
+      "err": null,
+      "demoted": 0
+    },
+    {
+      "session": "B2",
+      "cls": "batch",
+      "round": 1,
+      "latency_s": 5.703624875997775,
+      "n": 32,
+      "err": null,
+      "demoted": 0
+    },
+    {
+      "session": "I1",
+      "cls": "interactive",
+      "round": 2,
+      "latency_s": 1.441657342002145,
+      "n": 16,
+      "err": null,
+      "demoted": 0
+    },
+    {
+      "session": "I2",
+      "cls": "interactive",
+      "round": 2,
+      "latency_s": 1.441711210005451,
+      "n": 16,
+      "err": null,
+      "demoted": 0
+    },
+    {
+      "session": "B1",
+      "cls": "batch",
+      "round": 2,
+      "latency_s": 5.723310383000353,
+      "n": 32,
+      "err": null,
+      "demoted": 0
+    },
+    {
+      "session": "B2",
+      "cls": "batch",
+      "round": 2,
+      "latency_s": 5.723130582002341,
+      "n": 32,
+      "err": null,
+      "demoted": 0
+    },
+    {
+      "session": "I2",
+      "cls": "interactive",
+      "round": 3,
+      "latency_s": 1.322829233999073,
+      "n": 16,
+      "err": null,
+      "demoted": 0
+    },
+    {
+      "session": "I1",
+      "cls": "interactive",
+      "round": 3,
+      "latency_s": 2.559364676999394,
+      "n": 16,
+      "err": null,
+      "demoted": 0
+    },
+    {
+      "session": "B1",
+      "cls": "batch",
+      "round": 3,
+      "latency_s": 4.115030526998453,
+      "n": 32,
+      "err": null,
+      "demoted": 0
+    },
+    {
+      "session": "B2",
+      "cls": "batch",
+      "round": 3,
+      "latency_s": 6.599207128994749,
+      "n": 32,
+      "err": null,
+      "demoted": 0
+    },
+    {
+      "session": "I2",
+      "cls": "interactive",
+      "round": 4,
+      "latency_s": 1.3901615520007908,
+      "n": 16,
+      "err": null,
+      "demoted": 0
+    },
+    {
+      "session": "I1",
+      "cls": "interactive",
+      "round": 4,
+      "latency_s": 1.3967032440050389,
+      "n": 16,
+      "err": null,
+      "demoted": 0
+    },
+    {
+      "session": "B2",
+      "cls": "batch",
+      "round": 4,
+      "latency_s": 5.755579558004683,
+      "n": 32,
+      "err": null,
+      "demoted": 0
+    },
+    {
+      "session": "B1",
+      "cls": "batch",
+      "round": 4,
+      "latency_s": 5.757646939004189,
+      "n": 32,
+      "err": null,
+      "demoted": 0
+    }
+  ],
+  "treatment_records": [
+    {
+      "session": "I1",
+      "cls": "interactive",
+      "round": 0,
+      "latency_s": 1.491790652005875,
+      "n": 16,
+      "err": null,
+      "demoted": 0
+    },
+    {
+      "session": "I2",
+      "cls": "interactive",
+      "round": 0,
+      "latency_s": 1.4917612110002665,
+      "n": 16,
+      "err": null,
+      "demoted": 0
+    },
+    {
+      "session": "B1",
+      "cls": "batch",
+      "round": 0,
+      "latency_s": 5.965662358998088,
+      "n": 32,
+      "err": null,
+      "demoted": 0
+    },
+    {
+      "session": "B2",
+      "cls": "batch",
+      "round": 0,
+      "latency_s": 5.965367723998497,
+      "n": 32,
+      "err": null,
+      "demoted": 0
+    },
+    {
+      "session": "I1",
+      "cls": "interactive",
+      "round": 1,
+      "latency_s": 1.4252435250018607,
+      "n": 16,
+      "err": null,
+      "demoted": 0
+    },
+    {
+      "session": "I2",
+      "cls": "interactive",
+      "round": 1,
+      "latency_s": 1.4254893229954178,
+      "n": 16,
+      "err": null,
+      "demoted": 0
+    },
+    {
+      "session": "B1",
+      "cls": "batch",
+      "round": 1,
+      "latency_s": 5.806807230001141,
+      "n": 32,
+      "err": null,
+      "demoted": 0
+    },
+    {
+      "session": "B2",
+      "cls": "batch",
+      "round": 1,
+      "latency_s": 5.8065272940002615,
+      "n": 32,
+      "err": null,
+      "demoted": 0
+    },
+    {
+      "session": "I2",
+      "cls": "interactive",
+      "round": 2,
+      "latency_s": 1.474344155001745,
+      "n": 16,
+      "err": null,
+      "demoted": 0
+    },
+    {
+      "session": "I1",
+      "cls": "interactive",
+      "round": 2,
+      "latency_s": 1.4748212650010828,
+      "n": 16,
+      "err": null,
+      "demoted": 0
+    },
+    {
+      "session": "B1",
+      "cls": "batch",
+      "round": 2,
+      "latency_s": 5.945036461998825,
+      "n": 32,
+      "err": null,
+      "demoted": 0
+    },
+    {
+      "session": "B2",
+      "cls": "batch",
+      "round": 2,
+      "latency_s": 5.963689694995992,
+      "n": 32,
+      "err": null,
+      "demoted": 0
+    },
+    {
+      "session": "I1",
+      "cls": "interactive",
+      "round": 3,
+      "latency_s": 1.8189498329957132,
+      "n": 16,
+      "err": null,
+      "demoted": 0
+    },
+    {
+      "session": "I2",
+      "cls": "interactive",
+      "round": 3,
+      "latency_s": 1.8261314490009681,
+      "n": 16,
+      "err": null,
+      "demoted": 0
+    },
+    {
+      "session": "B2",
+      "cls": "batch",
+      "round": 3,
+      "latency_s": 6.562358338997001,
+      "n": 32,
+      "err": null,
+      "demoted": 0
+    },
+    {
+      "session": "B1",
+      "cls": "batch",
+      "round": 3,
+      "latency_s": 6.562948069004051,
+      "n": 32,
+      "err": null,
+      "demoted": 0
+    },
+    {
+      "session": "I2",
+      "cls": "interactive",
+      "round": 4,
+      "latency_s": 1.4132307250038139,
+      "n": 16,
+      "err": null,
+      "demoted": 0
+    },
+    {
+      "session": "I1",
+      "cls": "interactive",
+      "round": 4,
+      "latency_s": 1.4143051569990348,
+      "n": 16,
+      "err": null,
+      "demoted": 0
+    },
+    {
+      "session": "B2",
+      "cls": "batch",
+      "round": 4,
+      "latency_s": 5.831930487001955,
+      "n": 32,
+      "err": null,
+      "demoted": 0
+    },
+    {
+      "session": "B1",
+      "cls": "batch",
+      "round": 4,
+      "latency_s": 5.832697317004204,
+      "n": 32,
+      "err": null,
+      "demoted": 0
+    }
+  ],
+  "control_summary": {
+    "interactive": {
+      "n": 10,
+      "p50": 1.4343922439984453,
+      "p95": 1.4823365060001379,
+      "p99": 1.4823365060001379,
+      "mean": 1.5370553441003723,
+      "slo_violations_15s": 0,
+      "slo_violations_45s": 0,
+      "throughput_req_per_s": 0.6505946606530899
+    },
+    "batch": {
+      "n": 10,
+      "p50": 5.739444970502518,
+      "p95": 5.832073885998398,
+      "p99": 5.832073885998398,
+      "mean": 5.673202878899611,
+      "slo_violations_15s": 0,
+      "slo_violations_45s": 0,
+      "throughput_req_per_s": 0.1762672728872976
+    },
+    "total": 20,
+    "errors": 0,
+    "exact_n_all_present": true
+  },
+  "treatment_summary": {
+    "interactive": {
+      "n": 10,
+      "p50": 1.474582710001414,
+      "p95": 1.8189498329957132,
+      "p99": 1.8189498329957132,
+      "mean": 1.5256067295005777,
+      "slo_violations_15s": 0,
+      "slo_violations_45s": 0,
+      "throughput_req_per_s": 0.6554769198791879
+    },
+    "batch": {
+      "n": 10,
+      "p50": 5.954363078497408,
+      "p95": 6.562358338997001,
+      "p99": 6.562358338997001,
+      "mean": 6.024302497600002,
+      "slo_violations_15s": 0,
+      "slo_violations_45s": 0,
+      "throughput_req_per_s": 0.16599432057045377
+    },
+    "total": 20,
+    "errors": 0,
+    "exact_n_all_present": true
+  },
+  "note": "Contention variant: 4 sessions (2I/2B) on pool=2. SLO scheduling = interactive priority in admission queue."
+}
