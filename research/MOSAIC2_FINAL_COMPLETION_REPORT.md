@@ -74,3 +74,32 @@ Per stop rule: do not declare completion, do not add features, do not move goalp
 - Control: I p50 1.43s p95 1.48s, B p50 5.74s p95 5.83s, 0 violations, 0 errors.
 - Treatment: I p50 1.47s p95 1.82s, B p50 5.95s p95 6.56s, 0 violations, 0 errors.
 - Verdict: **PARTIAL/NO-DEMONSTRATED-BENEFIT** (no SLO violations in either arm; no >=10% interactive p95 improvement; not starved). C4 not PASS.
+
+## Updated decision (freeze-prep audit)
+
+### Is MOSAIC 2.0 (all 8 criteria) complete?
+**NO.** C2 FAIL (preregistered). C1/C3/C4/C6/C7/C8 PARTIAL. C5 PASS so far. Do not call 2.0 eight-criteria complete.
+
+### Is the core MOSAIC contribution ready to freeze as a research release (independent of 8 criteria)?
+**YES, as a research release candidate with explicit caveats** — for the demonstrated core contribution only:
+- CPU-native adaptive lossless KV-cache placement (RAM/compressed RAM/SSD) for real llama.cpp serving.
+- Token-exact restoration.
+- Measured improvement vs static lossless baselines (v1 frozen evidence) and real concurrency/soak evidence.
+- 213/213 C++ tests + fuzz smoke no-crash; C5 preserved.
+
+**Caveats that MUST appear in release/paper text:** MOSAIC2 predictive controller did not beat reactive (C2 FAIL, preregistered); PSI end-to-end autonomous budget transition not convincingly demonstrated (C3 PARTIAL); SLO protection benefit not demonstrated (C4 PARTIAL). No 2.0 eight-criteria completion claim.
+
+### Remaining blockers (if pursuing full 2.0 eight-criteria completion)
+1. C2: predictor did not meet preregistered primary/SSD guardrail (negative result). Any redesign is MOSAIC 3.0 scope, not 2.0 threshold relaxation.
+2. C3: need real sustained PSI-stall pressure in Linux guest producing measurable avg60/avg10 rise and recorded budget/placement transition (environment/test-window issue identified: avg60 window + weak/short pressure).
+3. C4: need workload where SLO violations occur under contention and a mechanism that demonstrably reduces them (>=10% / >=10pp per protocol) without starving batch.
+4. C1: integrated 32-session reliability artifact under full pressure+predictor+SLO+real-PSI.
+5. C6: ASan/UBSan/TSan run + extended integrated long-run.
+6. C7/C8: consolidated baseline report + clean-checkout end-to-end 2.0 reproduction + paper reconciled to final negative/partial outcomes.
+7. User-only: arXiv upload, merge/tag/release authorization.
+
+### What needs approval next (user)
+- Approve release scope text (core contribution only; 2.0 eight-criteria NOT complete).
+- Approve `merge` to main (dev branch already pushed) if desired.
+- Upload arXiv package yourself (your account).
+- Decide: freeze core as research release candidate now, or continue limited C3/C6/C8 closure work (no new features).
