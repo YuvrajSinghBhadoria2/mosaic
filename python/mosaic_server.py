@@ -168,12 +168,13 @@ def run_unmanaged(be: LlamaCppBackend, ids, max_tokens: int):
 
 
 class ServerState:
-    def __init__(self, model, pool_size, n_threads, max_sessions=None, total_ram_budget_bytes=None, predictor=False, psi_budget=False):
+    def __init__(self, model, pool_size, n_threads, max_sessions=None, total_ram_budget_bytes=None, predictor=False, psi_budget=False, sticky_ttl=300):
         self.model, self.pool_size = model, pool_size
         self.max_sessions = max_sessions or pool_size
         self.total_ram_budget_bytes = total_ram_budget_bytes
         self.predictor_on = predictor
         self.psi_budget_on = psi_budget
+        self.sticky_ttl = sticky_ttl
         self.reqs_since_level = 0
         self._pool: queue.Queue = queue.Queue()
         self._all = []
@@ -186,6 +187,8 @@ class ServerState:
         self._session_stats = {}  # session_id -> counters
         self._waiters = []        # FIFO admission tickets
         self._next_ticket = 0
+        self._pinned = {}         # sticky session_id -> (backend, last_seen_ts)
+        self._last_ids = {}       # session_id -> last prompt token ids (reuse telemetry)
         self._serving = None
         # live-demo state (metrics + pressure coupling)
         self.budget_frac = 0.35
@@ -250,7 +253,8 @@ class ServerState:
                     "max_sessions": self.max_sessions,
                     "total_ram_budget_bytes": self.total_ram_budget_bytes,
                     "active_sessions": sorted(self._inflight),
-                    "sessions": {k: dict(v) for k, v in self._session_stats.items()}}
+                    "sessions": {k: dict(v) for k, v in self._session_stats.items()},
+                    "pinned_sessions": sorted(self._pinned)}
 
     def checkout(self):
         return self._pool.get(timeout=120)
@@ -284,6 +288,56 @@ class ServerState:
                 if ticket in self._waiters:
                     self._waiters.remove(ticket)
                     self._session_cond.notify_all()
+
+    # --- sticky session pinning (Step 3a: affinity + telemetry; KV reuse later) ---
+    def _sweep_expired_pins(self):
+        now = time.monotonic()
+        expired = [sid for sid, (be, ts) in self._pinned.items() if now - ts > self.sticky_ttl]
+        for sid in expired:
+            be, _ = self._pinned.pop(sid)
+            self._last_ids.pop(sid, None)
+            self.checkin(be)
+        return expired
+
+    def pinned_backend(self, sid):
+        self._sweep_expired_pins()
+        with self._lock:
+            ent = self._pinned.get(sid)
+            return ent[0] if ent else None
+
+    def pin_backend(self, sid, be):
+        with self._lock:
+            self._pinned[sid] = (be, time.monotonic())
+
+    def touch_pinned(self, sid):
+        with self._lock:
+            if sid in self._pinned:
+                self._pinned[sid] = (self._pinned[sid][0], time.monotonic())
+
+    def release_pinned(self, sid):
+        with self._lock:
+            ent = self._pinned.pop(sid, None)
+            self._last_ids.pop(sid, None)
+        if ent:
+            self.checkin(ent[0])
+            return True
+        return False
+
+    def prefix_overlap(self, sid, ids):
+        with self._lock:
+            prev = self._last_ids.get(sid) or []
+        n = 0
+        for a, b in zip(prev, ids):
+            if a != b:
+                break
+            n += 1
+        return n
+
+    def note_turn(self, sid, ids):
+        if sid.startswith("anon-"):
+            return
+        with self._lock:
+            self._last_ids[sid] = list(ids)
 
     def session_byte_cap(self):
         """Fixed fair share: aggregate cap / max_sessions (sum over sessions
@@ -405,6 +459,11 @@ def make_handler(state: ServerState):
                 state.budget_frac = round(1.0 - level * 0.8, 3)  # level0->1.0 ample, level1->0.2 tight
                 return self._send(200, {"pressure_level": level, "squeezer_target_mb": target_mb,
                                         "budget_frac": state.budget_frac})
+            if self.path == "/session/close":
+                csid = str(req.get("session_id") or self.headers.get("X-Session-Id") or "")
+                released = state.release_pinned(csid) if csid else False
+                return self._send(200, {"session_id": csid, "released": released,
+                                        "pinned_sessions": sorted(state._pinned)})
             if self.path != "/completion":
                 return self._send(404, {"error": "not found"})
             prompt = req.get("prompt", "")
@@ -420,13 +479,22 @@ def make_handler(state: ServerState):
                                         "session_id": sid, "max_sessions": state.max_sessions})
             req_id = uuid.uuid4().hex[:12]
             rss0 = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
+            sticky = bool(req.get("sticky")) and not sid.startswith("anon-")
             be = None
             try:
-                try:
-                    be = state.checkout()
-                except Exception:
-                    return self._send(503, {"error": "backend pool timeout", "session_id": sid})
+                if sticky:
+                    be = state.pinned_backend(sid)
+                    if be is not None:
+                        _reset_backend(be)  # reused pin: clear stale KV/pos before re-prime (v0 affinity-only)
+                if be is None:
+                    try:
+                        be = state.checkout()
+                    except Exception:
+                        return self._send(503, {"error": "backend pool timeout", "session_id": sid})
+                    if sticky:
+                        state.pin_backend(sid, be)
                 ids = be.tokenize(prompt)
+                overlap = state.prefix_overlap(sid, ids)
                 if len(ids) + max_tokens > N_CTX - 16:
                     return self._send(400, {"error": "prompt+max_tokens exceeds n_ctx"})
                 if arm == "unmanaged":
@@ -435,18 +503,24 @@ def make_handler(state: ServerState):
                     toks, info = run_managed(be, ids, arm, budget_frac, max_tokens, req_id,
                                              budget_bytes_abs=state.session_byte_cap())
                 lat = time.perf_counter() - t_start
-                info.update({"tokens": toks, "session_id": sid, "n_prompt_tokens": len(ids), "budget_frac": budget_frac,
+                info.update({"tokens": toks, "session_id": sid, "sticky": sticky,
+                             "prefix_overlap_tokens": overlap,
+                             "n_prompt_tokens": len(ids), "budget_frac": budget_frac,
                              "latency_s": round(lat, 4),
                              "throughput_tok_s": round(len(toks) / lat, 2) if lat > 0 else 0,
                              "rss_peak_mb": round(resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1e6, 1),
                              "concurrency_model": "one backend instance per session; parallel decode across sessions"})
+                state.note_turn(sid, ids)
                 state.record(info)
                 self._send(200, info)
             except Exception as e:
                 self._send(500, {"error": f"{type(e).__name__}: {e}"})
             finally:
                 if be is not None:
-                    state.checkin(be)
+                    if sticky:
+                        state.touch_pinned(sid)
+                    else:
+                        state.checkin(be)
                 state.release_session(sid)
     return Handler
 
@@ -461,13 +535,14 @@ def main():
     ap.add_argument("--total-ram-budget-mb", type=int, default=None, help="aggregate MOSAIC RAM cap in MB, split across active sessions")
     ap.add_argument("--predictor", action="store_true", help="enable v0 pressure-step forecaster (glide budget before forecast step)")
     ap.add_argument("--psi-budget", action="store_true", help="couple budget to Linux PSI when available (no-op off-Linux)")
+    ap.add_argument("--sticky-ttl", type=int, default=300, help="pinned-session idle expiry seconds")
     a = ap.parse_args()
     if a.threads is None:
         a.threads = max(1, (os.cpu_count() or 4) // max(1, a.pool))
     Path("build/exp_ssd").mkdir(parents=True, exist_ok=True)
     state = ServerState(a.model, a.pool, a.threads, max_sessions=a.max_sessions,
                         total_ram_budget_bytes=(a.total_ram_budget_mb * 1_000_000 if a.total_ram_budget_mb else None),
-                        predictor=a.predictor, psi_budget=a.psi_budget)
+                        predictor=a.predictor, psi_budget=a.psi_budget, sticky_ttl=a.sticky_ttl)
     srv = ThreadingHTTPServer(("127.0.0.1", a.port), make_handler(state))
     state._serving = srv
     print(f"mosaic_server on 127.0.0.1:{a.port} pool={a.pool} max_sessions={state.max_sessions} threads={a.threads} predictor={a.predictor} psi_budget={a.psi_budget} model={a.model}", flush=True)
