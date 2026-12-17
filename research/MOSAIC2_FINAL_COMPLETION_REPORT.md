@@ -58,3 +58,12 @@ MOSAIC 2.0 is **NOT complete**. All 8 criteria do NOT pass with committed eviden
 - C5: PASS (so far).
 
 Per stop rule: do not declare completion, do not add features, do not move goalposts. Next justified action (if continuing): produce a convincing C3 pressure demo showing real PSI-driven budget/placement change in Linux guest, then run C4 controlled comparison, then integrated long-run/repro package. Any predictor redesign is MOSAIC 3.0 scope (new work), not a 2.0 threshold change.
+
+## C3 follow-up attempt (v2)
+- Ran server in Docker/Colima Linux guest (cgroup-limited container, --psi-budget, real /proc/pressure read: available=true).
+- Generated memory pressure via separate process in same VM guest (large allocation). PSI some/full avg10 remained 0.00 in observed windows; avg60 moved slightly (<=0.06) but below MOSAIC PSI coupling threshold effect was negligible (request budget stayed ~0.986-0.992). No OOM but no measurable PSI-stall-driven budget transition captured.
+- Conclusion: C3 remains PARTIAL. PSI plumbing and Linux readability are proven; automatic PSI-driven budget/placement transition under real pressure is not convincingly demonstrated on this 16GB/Colima-constrained setup.
+
+## Stop status (end of cycle)
+- C1 PARTIAL, C2 FAIL (preregistered), C3 PARTIAL, C4 PARTIAL (protocol only), C5 PASS so far, C6 PARTIAL, C7 PARTIAL, C8 PARTIAL.
+- MOSAIC 2.0 NOT COMPLETE. No freeze/tag/merge/publish.
