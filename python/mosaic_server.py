@@ -168,11 +168,12 @@ def run_unmanaged(be: LlamaCppBackend, ids, max_tokens: int):
 
 
 class ServerState:
-    def __init__(self, model, pool_size, n_threads, max_sessions=None, total_ram_budget_bytes=None, predictor=False):
+    def __init__(self, model, pool_size, n_threads, max_sessions=None, total_ram_budget_bytes=None, predictor=False, psi_budget=False):
         self.model, self.pool_size = model, pool_size
         self.max_sessions = max_sessions or pool_size
         self.total_ram_budget_bytes = total_ram_budget_bytes
         self.predictor_on = predictor
+        self.psi_budget_on = psi_budget
         self.reqs_since_level = 0
         self._pool: queue.Queue = queue.Queue()
         self._all = []
@@ -196,10 +197,21 @@ class ServerState:
         self.history: list[dict] = []
 
     def effective_budget_frac(self):
-        """Predictor v0: at 35% pressure, glide budget toward the forecast
-        70% step (0.72 -> 0.44) over requests 13..16 at this level."""
+        """Stage-2 PSI coupling (if enabled+available): level = max(manual,
+        psi_level) with psi_level = clamp01(max(full60/5, some60/20)).
+        Predictor v0 glide at manual 35% applies only when PSI is inactive."""
         frac = self.budget_frac
-        if self.predictor_on and abs(self.pressure_level - 0.35) < 1e-9 and self.reqs_since_level >= 12:
+        psi_active = False
+        if self.psi_budget_on:
+            snap = md.psi_snapshot()
+            if snap.get("available"):
+                psi_active = True
+                psi_level = min(1.0, max(snap.get("full_avg60", 0.0) / 5.0,
+                                         snap.get("some_avg60", 0.0) / 20.0))
+                level = max(self.pressure_level, psi_level)
+                frac = round(max(0.2, min(1.0, 1.0 - 0.8 * level)), 3)
+        if (self.predictor_on and not psi_active
+                and abs(self.pressure_level - 0.35) < 1e-9 and self.reqs_since_level >= 12):
             prog = min(1.0, max(0.0, (self.reqs_since_level - 12) / 4.0))
             frac = max(0.2, round(0.72 - 0.28 * prog, 3))
         return frac
@@ -448,16 +460,17 @@ def main():
     ap.add_argument("--max-sessions", type=int, default=None, help="admission limit (default: pool size)")
     ap.add_argument("--total-ram-budget-mb", type=int, default=None, help="aggregate MOSAIC RAM cap in MB, split across active sessions")
     ap.add_argument("--predictor", action="store_true", help="enable v0 pressure-step forecaster (glide budget before forecast step)")
+    ap.add_argument("--psi-budget", action="store_true", help="couple budget to Linux PSI when available (no-op off-Linux)")
     a = ap.parse_args()
     if a.threads is None:
         a.threads = max(1, (os.cpu_count() or 4) // max(1, a.pool))
     Path("build/exp_ssd").mkdir(parents=True, exist_ok=True)
     state = ServerState(a.model, a.pool, a.threads, max_sessions=a.max_sessions,
                         total_ram_budget_bytes=(a.total_ram_budget_mb * 1_000_000 if a.total_ram_budget_mb else None),
-                        predictor=a.predictor)
+                        predictor=a.predictor, psi_budget=a.psi_budget)
     srv = ThreadingHTTPServer(("127.0.0.1", a.port), make_handler(state))
     state._serving = srv
-    print(f"mosaic_server on 127.0.0.1:{a.port} pool={a.pool} max_sessions={state.max_sessions} threads={a.threads} predictor={a.predictor} model={a.model}", flush=True)
+    print(f"mosaic_server on 127.0.0.1:{a.port} pool={a.pool} max_sessions={state.max_sessions} threads={a.threads} predictor={a.predictor} psi_budget={a.psi_budget} model={a.model}", flush=True)
     try:
         srv.serve_forever()
     finally:

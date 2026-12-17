@@ -62,7 +62,7 @@ def main():
     log = open("/tmp/mosaic_scheduler8.log", "w")
     proc = subprocess.Popen([sys.executable, "python/mosaic_server.py", "--model", MODEL,
                              "--port", str(PORT), "--pool", str(NSESSIONS), "--threads", "1",
-                             "--total-ram-budget-mb", "32"],
+                             "--total-ram-budget-mb", "32", "--psi-budget"],
                             cwd=ROOT, env=env, stdout=log, stderr=subprocess.STDOUT)
     results = {"model": MODEL, "n_sessions": NSESSIONS, "checks": {}}
     try:
