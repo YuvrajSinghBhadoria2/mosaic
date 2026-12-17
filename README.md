@@ -130,37 +130,88 @@ Not “close enough”. Not “probably same”.
 | SLO protection benefit (C4) | 0 SLO violations both arms; no ≥10% p95 improvement | ⚠️ partial |
 | End-to-end PSI-driven budget transition (C3) | PSI readable/wired; no convincing avg60 transition captured in constrained VM | ⚠️ partial |
 
-### Real plots (from experiments)
+### Real plots (premium figures)
 
+<table>
+<tr>
+<td width="50%"><img src="research/figures/final/premium/fig02_h_workload_shift.png" alt="Workload shift" width="100%"></td>
+<td width="50%"><img src="research/figures/final/premium/fig03_controller_behaviour.png" alt="Controller behaviour" width="100%"></td>
+</tr>
+<tr>
+<td align="center"><sub>Workload shift (real)</sub></td>
+<td align="center"><sub>Controller behaviour (real)</sub></td>
+</tr>
+<tr>
+<td width="50%"><img src="research/figures/final/premium/fig10_pareto.png" alt="Pareto" width="100%"></td>
+<td width="50%"><img src="research/figures/final/premium/fig06_statistical_evidence.png" alt="Statistical evidence" width="100%"></td>
+</tr>
+<tr>
+<td align="center"><sub>Pareto frontier</sub></td>
+<td align="center"><sub>Statistical evidence</sub></td>
+</tr>
+</table>
+
+<details>
+<summary><b>More real figures (compression, recompute, pressure, concurrency, policies)</b></summary>
+<br>
+<table>
+<tr>
+<td width="50%"><img src="research/figures/final/premium/fig04_compression_quality.png" alt="Compression quality" width="100%"></td>
+<td width="50%"><img src="research/figures/final/premium/fig05_recompute_vs_ssd.png" alt="Recompute vs SSD" width="100%"></td>
+</tr>
+<tr>
+<td align="center"><sub>Compression / quality</sub></td>
+<td align="center"><sub>Recompute vs SSD (negative result)</sub></td>
+</tr>
+<tr>
+<td width="50%"><img src="research/figures/final/premium/fig07_ssd_patterns.png" alt="SSD patterns" width="100%"></td>
+<td width="50%"><img src="research/figures/final/premium/fig08_pressure_lengths.png" alt="Pressure lengths" width="100%"></td>
+</tr>
+<tr>
+<td align="center"><sub>SSD patterns</sub></td>
+<td align="center"><sub>Pressure / lengths</sub></td>
+</tr>
+<tr>
+<td width="50%"><img src="research/figures/final/premium/fig09_concurrency.png" alt="Concurrency" width="100%"></td>
+<td width="50%"><img src="research/figures/final/premium/fig14_reclamation.png" alt="Reclamation" width="100%"></td>
+</tr>
+<tr>
+<td align="center"><sub>Concurrency</sub></td>
+<td align="center"><sub>Reclamation</sub></td>
+</tr>
+<tr>
+<td width="50%"><img src="research/figures/final/premium/fig11_residuals.png" alt="Residuals" width="100%"></td>
+<td width="50%"><img src="research/figures/final/premium/fig12_oracle_overhead.png" alt="Oracle overhead" width="100%"></td>
+</tr>
+<tr>
+<td align="center"><sub>Residuals</sub></td>
+<td align="center"><sub>Oracle overhead</sub></td>
+</tr>
+<tr>
+<td width="50%"><img src="research/figures/final/premium/fig13_cross_model.png" alt="Cross model" width="100%"></td>
+<td width="50%"><img src="research/figures/final/premium/fig15_policies.png" alt="Policies" width="100%"></td>
+</tr>
+<tr>
+<td align="center"><sub>Cross model</sub></td>
+<td align="center"><sub>Policies</sub></td>
+</tr>
+</table>
+</details>
+
+<details>
+<summary><b>Also: exp03 plots + dashboard screenshots</b></summary>
+<br>
 <table>
 <tr>
 <td width="50%"><img src="research/figures/exp03/live_pressure_response.png" alt="Live pressure response" width="100%"></td>
 <td width="50%"><img src="research/figures/exp03/makespans.png" alt="Makespans" width="100%"></td>
 </tr>
 <tr>
-<td align="center"><sub>Live pressure response (real run)</sub></td>
-<td align="center"><sub>Makespan comparison</sub></td>
-</tr>
-<tr>
 <td width="50%"><img src="research/figures/exp03/ratios.png" alt="Ratios" width="100%"></td>
 <td width="50%"><img src="research/figures/exp03/cross_platform.png" alt="Cross platform" width="100%"></td>
 </tr>
-<tr>
-<td align="center"><sub>Ratios / behavior under pressure</sub></td>
-<td align="center"><sub>Cross-platform evidence</sub></td>
-</tr>
 </table>
-
-<table>
-<tr>
-<td width="50%"><img src="research/figures/paper/fig_pareto.png" alt="Pareto" width="100%"></td>
-<td width="50%"><img src="research/figures/paper/fig_pressure.png" alt="Pressure figure" width="100%"></td>
-</tr>
-<tr>
-<td align="center"><sub>Pareto (quality/perf tradeoff view)</sub></td>
-<td align="center"><sub>Pressure behavior</sub></td>
-</tr>
-</table>
+</details>
 
 <details>
 <summary><b>Live dashboard screenshots (real server run)</b></summary>
