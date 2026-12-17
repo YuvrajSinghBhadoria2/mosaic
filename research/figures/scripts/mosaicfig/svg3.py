@@ -1,19 +1,16 @@
 """Blog-reference SVG kit v3 — warm paper, greige blocks, one clay accent.
-
-Matches the LLM Inference Blog card system (assets/thumbs/*.svg):
-paper #FAF9F5, hairline frame #E8E5DC, ink #141413, clay #B0532F used
-sparingly, greige block fills, tracked micro-labels, hairline open arrows.
+Palette aligned to research/figures/final/premium_style.py (MOSAIC premium style).
 Every <text> carries explicit inline font attributes (CairoSVG-safe).
 """
 from __future__ import annotations
 import math
 import xml.sax.saxutils as _esc
 
-PAPER = "#FAF9F5"; INK = "#141413"; BODY = "#3D3C38"; MUTED = "#5E5D59"; FAINT = "#726F68"
-RULE = "#E8E5DC"; RULE2 = "#D8D4C9"; CLAY = "#B0532F"; CLAY_LT = "#C97B57"; CLAY_SOFT = "#F2E4DC"
-G1 = "#D9D2C4"; G2 = "#CFC6B4"; G3 = "#B8AE9C"; TAUPE = "#6E6455"; HAIR = "#8A867E"
+PAPER = "#FAF9F6"; INK = "#191918"; BODY = "#2B2A27"; MUTED = "#5E5D59"; FAINT = "#6F6C64"
+RULE = "#E6E4DD"; RULE2 = "#D5D1C8"; CLAY = "#C85A32"; CLAY_LT = "#D97A5A"; CLAY_SOFT = "#F5E7E1"
+G1 = "#D9D4CC"; G2 = "#C5C2B8"; G3 = "#9C988E"; TAUPE = "#6F6C64"; HAIR = "#8A867E"
 WHITE = "#FFFFFF"; EMPTY = "#EFEBE2"
-FONT = "Helvetica, Arial, sans-serif"
+FONT = "Helvetica Neue, Arial, DejaVu Sans, sans-serif"
 
 
 def e(s) -> str:

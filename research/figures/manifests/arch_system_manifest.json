@@ -1,9 +1,43 @@
 {
   "figure": "arch_system",
   "kind": "architecture",
-  "generated_utc": "2026-12-13T08:14:36Z",
-  "script": "fig08_architecture.py",
-  "script_sha256": "e15197855f14eb92b113a5ea1125c9759f83bc1ab6d581505b36bc2dc075ae02",
-  "sources": [],
-  "note": "hand-drawn vector diagram from source code inspection; no benchmark data"
+  "generated_utc": "2026-12-17T15:50:03Z",
+  "script": "fig08_architecture_svg.py",
+  "script_sha256": "4c8143d8181cf7889416d8273c92ef130646147616b8f511a300a3f9b357da4b",
+  "sources": [
+    {
+      "path": "src/block_manager.cpp",
+      "sha256": "5dc7e4b85523d638026524453b3fa0073b8f1a6aadbb9d60c51bd0b0580fd0e5",
+      "bytes": 29741
+    },
+    {
+      "path": "src/cost_model.cpp",
+      "sha256": "1b58b027bbc3649584e4eaca823925515eab6e47d9e3fbbe27af84d61e2ee7e0",
+      "bytes": 9224
+    },
+    {
+      "path": "src/capi.cpp",
+      "sha256": "95d3fc3407dce54131a3ff34badaef82d70572a4be8579169ebc85c84a7807a4",
+      "bytes": 16446
+    },
+    {
+      "path": "python/mosaic_driver.py",
+      "sha256": "3dc63bc87d824212f2aad044ac1a80e8389ef1223b43a6a8dc9fd0e43c26e901",
+      "bytes": 31516
+    },
+    {
+      "path": "vendor/torchless/kernels/q8_gemv.c",
+      "sha256": "ef631c16e99715890854deb855a17c1099310264b8019cc3ca7442cb0d7aaf5c",
+      "bytes": 55610
+    },
+    {
+      "path": "research/figures/scripts/mosaicfig/svg3.py",
+      "sha256": "fde20a46ee1bae73ee132405804982ebc495099f234d0307a7f401d0a540bd3c",
+      "bytes": 7630
+    }
+  ],
+  "png_dpi": 600,
+  "renderer": "hand-authored SVG (mosaicfig/svg3.py, blog-reference style) -> CairoSVG; inline text attributes only",
+  "note": "diagram from source inspection; no benchmark data plotted",
+  "data_availability": "DIAGRAM (source inspection; no experimental data)"
 }
