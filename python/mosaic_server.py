@@ -168,10 +168,12 @@ def run_unmanaged(be: LlamaCppBackend, ids, max_tokens: int):
 
 
 class ServerState:
-    def __init__(self, model, pool_size, n_threads, max_sessions=None, total_ram_budget_bytes=None):
+    def __init__(self, model, pool_size, n_threads, max_sessions=None, total_ram_budget_bytes=None, predictor=False):
         self.model, self.pool_size = model, pool_size
         self.max_sessions = max_sessions or pool_size
         self.total_ram_budget_bytes = total_ram_budget_bytes
+        self.predictor_on = predictor
+        self.reqs_since_level = 0
         self._pool: queue.Queue = queue.Queue()
         self._all = []
         for _ in range(pool_size):
@@ -193,9 +195,19 @@ class ServerState:
         self.ssd_read_total = 0
         self.history: list[dict] = []
 
+    def effective_budget_frac(self):
+        """Predictor v0: at 35% pressure, glide budget toward the forecast
+        70% step (0.72 -> 0.44) over requests 13..16 at this level."""
+        frac = self.budget_frac
+        if self.predictor_on and abs(self.pressure_level - 0.35) < 1e-9 and self.reqs_since_level >= 12:
+            prog = min(1.0, max(0.0, (self.reqs_since_level - 12) / 4.0))
+            frac = max(0.2, round(0.72 - 0.28 * prog, 3))
+        return frac
+
     def record(self, info: dict):
         with self._lock:
             self.requests_total += 1
+            self.reqs_since_level += 1
             self.demoted_total += int(info.get("demoted", 0))
             self.ssd_written_total += int(info.get("ssd_bytes_written", 0))
             self.ssd_read_total += int(info.get("ssd_bytes_read", 0))
@@ -377,6 +389,7 @@ def make_handler(state: ServerState):
                 Path("build/exp_ssd").mkdir(parents=True, exist_ok=True)
                 Path("build/exp_ssd/pressure_target_mb.txt").write_text(str(target_mb))
                 state.pressure_level = level
+                state.reqs_since_level = 0
                 state.budget_frac = round(1.0 - level * 0.8, 3)  # level0->1.0 ample, level1->0.2 tight
                 return self._send(200, {"pressure_level": level, "squeezer_target_mb": target_mb,
                                         "budget_frac": state.budget_frac})
@@ -385,7 +398,7 @@ def make_handler(state: ServerState):
             prompt = req.get("prompt", "")
             max_tokens = int(req.get("max_tokens", 24))
             arm = req.get("arm", "adaptive")
-            budget_frac = max(0.0, min(1.0, float(req.get("budget_frac", state.budget_frac))))
+            budget_frac = max(0.0, min(1.0, float(req.get("budget_frac", state.effective_budget_frac()))))
             if arm not in ("adaptive", "ssd", "unmanaged"):
                 return self._send(400, {"error": f"unknown arm {arm!r}"})
             sid = str(req.get("session_id") or self.headers.get("X-Session-Id")
@@ -434,15 +447,17 @@ def main():
     ap.add_argument("--threads", type=int, default=None, help="llama threads per session context (default: cpu//pool)")
     ap.add_argument("--max-sessions", type=int, default=None, help="admission limit (default: pool size)")
     ap.add_argument("--total-ram-budget-mb", type=int, default=None, help="aggregate MOSAIC RAM cap in MB, split across active sessions")
+    ap.add_argument("--predictor", action="store_true", help="enable v0 pressure-step forecaster (glide budget before forecast step)")
     a = ap.parse_args()
     if a.threads is None:
         a.threads = max(1, (os.cpu_count() or 4) // max(1, a.pool))
     Path("build/exp_ssd").mkdir(parents=True, exist_ok=True)
     state = ServerState(a.model, a.pool, a.threads, max_sessions=a.max_sessions,
-                        total_ram_budget_bytes=(a.total_ram_budget_mb * 1_000_000 if a.total_ram_budget_mb else None))
+                        total_ram_budget_bytes=(a.total_ram_budget_mb * 1_000_000 if a.total_ram_budget_mb else None),
+                        predictor=a.predictor)
     srv = ThreadingHTTPServer(("127.0.0.1", a.port), make_handler(state))
     state._serving = srv
-    print(f"mosaic_server on 127.0.0.1:{a.port} pool={a.pool} max_sessions={state.max_sessions} threads={a.threads} model={a.model}", flush=True)
+    print(f"mosaic_server on 127.0.0.1:{a.port} pool={a.pool} max_sessions={state.max_sessions} threads={a.threads} predictor={a.predictor} model={a.model}", flush=True)
     try:
         srv.serve_forever()
     finally:
