@@ -93,3 +93,13 @@ complete (paper submitted to the next venue window).
 
 Explicitly NOT to rebuild: dashboard, compression codecs/selectivity
 (closed negative result), storage tiers, HTTP server shell, 7B-for-scale.
+
+## C2 confirmatory result (2026-12-17, frozen protocol)
+
+- Protocol: `research/MOSAIC2_EXPERIMENT_PLAN.md` (frozen commit 822316b; §6 thresholds unchanged).
+- Manifest: `benchmarks/results/mosaic2_confirmatory_20261217_144934.json` (9 blocks, seed=20261217, randomized order, 3-min cooldowns).
+- Verdict artifact: `benchmarks/results/mosaic2_c2_confirmatory_verdict_20261217.json`.
+- Exactness: 2016/2016 requests token-exact (112/112 both arms, all 9 blocks) — G1 PASS.
+- Primary P1 (p95I ratio Predictive/Reactive): median 0.916, 95% bootstrap CI [0.691, 1.160] (needs <=0.90 AND CI upper < 1.00) — **FAIL**.
+- G2 SLO-I diff median 0.0pp (<= +5pp) — PASS. G3 makespan median 1.023 (<=1.05) — PASS. G4 batch p95 median 0.960 (<=1.10) — PASS. G5 SSD written/read median 1.481 (<=1.25) — **FAIL**.
+- **Overall C2: FAIL (honest, preregistered).** Negative result preserved; no threshold/protocol changes.

@@ -1,0 +1,423 @@
+{
+  "kind": "MOSAIC2_C2_CONFIRMATORY_VERDICT",
+  "date": "2026-12-17",
+  "protocol": "research/MOSAIC2_EXPERIMENT_PLAN.md (frozen 822316b)",
+  "manifest": "benchmarks/results/mosaic2_confirmatory_20261217_144934.json",
+  "n_blocks": 9,
+  "all_exact": true,
+  "primary": {
+    "metric": "median paired p95I ratio Predictive/Reactive",
+    "median": 0.9156976224393092,
+    "ci95": [
+      0.690692026546119,
+      1.1597946242394812
+    ],
+    "threshold": "<=0.90 AND upper CI < 1.00",
+    "pass": false
+  },
+  "guardrails": {
+    "G1_exactness": {
+      "pass": true,
+      "value": "112/112 all blocks both arms"
+    },
+    "G2_sloI_diff_pp_median": {
+      "pass": true,
+      "value": 0.0,
+      "threshold": "<= +5pp"
+    },
+    "G3_makespan_ratio_median": {
+      "pass": true,
+      "value": 1.0227103499627699,
+      "threshold": "<= 1.05"
+    },
+    "G4_batch_p95_ratio_median": {
+      "pass": true,
+      "value": 0.9597428779807382,
+      "threshold": "<= 1.10"
+    },
+    "G5_ssd_w_ratio_median": {
+      "pass": false,
+      "value": 1.4811005743288366,
+      "threshold": "<= 1.25"
+    },
+    "G5_ssd_r_ratio_median": {
+      "pass": false,
+      "value": 1.4811005743288366,
+      "threshold": "<= 1.25"
+    }
+  },
+  "overall_pass": false,
+  "verdict": "FAIL",
+  "verdict_note": "G1/G2/G3/G4 PASS. P1 FAIL (median 0.916 > 0.90; CI95 [0.691,1.160] crosses 1.0). G5 FAIL (SSD written/read ratio 1.481 > 1.25, driven by anticipatory predictive demotions). Token-exactness preserved in all 9 blocks (2016/2016 requests exact). No protocol/threshold changes. Negative result is honest and publishable per preregistration.",
+  "blocks": [
+    {
+      "block": 1,
+      "order": [
+        "predictive",
+        "reactive"
+      ],
+      "ratio_p95I": 0.845922762314959,
+      "ratio_p95B": 0.9597428779807382,
+      "ratio_makespan": 1.0882718607542479,
+      "ratio_ssd_w": 1.4811005743288366,
+      "ratio_ssd_r": 1.4811005743288366,
+      "diff_sloI_pp": 0.0,
+      "R": {
+        "p95I": 6.9072499999999994,
+        "p95B": 18.03035,
+        "sloI": 0.0,
+        "sloB": 0.0,
+        "makespan": 241.3,
+        "ssd_w": 739356224,
+        "ssd_r": 739356224,
+        "demoted": 59896,
+        "exact": 112,
+        "total": 112,
+        "shutdown": 0,
+        "path": "/Users/apple/llm inferene cpu/benchmarks/results/mosaic2_pilot_reactive_20261217_145752.json"
+      },
+      "P": {
+        "p95I": 5.843,
+        "p95B": 17.3045,
+        "sloI": 0.0,
+        "sloB": 0.0,
+        "makespan": 262.6,
+        "ssd_w": 1095060928,
+        "ssd_r": 1095060928,
+        "demoted": 88712,
+        "exact": 112,
+        "total": 112,
+        "shutdown": 0,
+        "path": "/Users/apple/llm inferene cpu/benchmarks/results/mosaic2_pilot_predictive_20261217_145002.json"
+      }
+    },
+    {
+      "block": 2,
+      "order": [
+        "reactive",
+        "predictive"
+      ],
+      "ratio_p95I": 0.7165279059168769,
+      "ratio_p95B": 0.7454628685573982,
+      "ratio_makespan": 0.8811533052039382,
+      "ratio_ssd_w": 1.4811005743288366,
+      "ratio_ssd_r": 1.4811005743288366,
+      "diff_sloI_pp": 0.0,
+      "R": {
+        "p95I": 8.9963,
+        "p95B": 24.0295,
+        "sloI": 0.0,
+        "sloB": 0.0,
+        "makespan": 284.4,
+        "ssd_w": 739356224,
+        "ssd_r": 739356224,
+        "demoted": 59896,
+        "exact": 112,
+        "total": 112,
+        "shutdown": 0,
+        "path": "/Users/apple/llm inferene cpu/benchmarks/results/mosaic2_pilot_reactive_20261217_150513.json"
+      },
+      "P": {
+        "p95I": 6.4460999999999995,
+        "p95B": 17.9131,
+        "sloI": 0.0,
+        "sloB": 0.0,
+        "makespan": 250.6,
+        "ssd_w": 1095060928,
+        "ssd_r": 1095060928,
+        "demoted": 88712,
+        "exact": 112,
+        "total": 112,
+        "shutdown": 0,
+        "path": "/Users/apple/llm inferene cpu/benchmarks/results/mosaic2_pilot_predictive_20261217_151322.json"
+      }
+    },
+    {
+      "block": 3,
+      "order": [
+        "reactive",
+        "predictive"
+      ],
+      "ratio_p95I": 0.9725853375985678,
+      "ratio_p95B": 1.1408084155632188,
+      "ratio_makespan": 1.0227103499627699,
+      "ratio_ssd_w": 1.4811005743288366,
+      "ratio_ssd_r": 1.4811005743288366,
+      "diff_sloI_pp": 0.0,
+      "R": {
+        "p95I": 7.596299999999999,
+        "p95B": 20.0961,
+        "sloI": 0.0,
+        "sloB": 0.0,
+        "makespan": 268.6,
+        "ssd_w": 739356224,
+        "ssd_r": 739356224,
+        "demoted": 59896,
+        "exact": 112,
+        "total": 112,
+        "shutdown": 0,
+        "path": "/Users/apple/llm inferene cpu/benchmarks/results/mosaic2_pilot_reactive_20261217_152106.json"
+      },
+      "P": {
+        "p95I": 7.38805,
+        "p95B": 22.9258,
+        "sloI": 0.0,
+        "sloB": 0.0,
+        "makespan": 274.7,
+        "ssd_w": 1095060928,
+        "ssd_r": 1095060928,
+        "demoted": 88712,
+        "exact": 112,
+        "total": 112,
+        "shutdown": 0,
+        "path": "/Users/apple/llm inferene cpu/benchmarks/results/mosaic2_pilot_predictive_20261217_152900.json"
+      }
+    },
+    {
+      "block": 4,
+      "order": [
+        "predictive",
+        "reactive"
+      ],
+      "ratio_p95I": 0.5672288364728201,
+      "ratio_p95B": 0.7923593412422215,
+      "ratio_makespan": 0.9085673146148308,
+      "ratio_ssd_w": 1.4811005743288366,
+      "ratio_ssd_r": 1.4811005743288366,
+      "diff_sloI_pp": 0.0,
+      "R": {
+        "p95I": 10.04145,
+        "p95B": 23.1891,
+        "sloI": 0.0,
+        "sloB": 0.0,
+        "makespan": 277.8,
+        "ssd_w": 739356224,
+        "ssd_r": 739356224,
+        "demoted": 59896,
+        "exact": 112,
+        "total": 112,
+        "shutdown": 0,
+        "path": "/Users/apple/llm inferene cpu/benchmarks/results/mosaic2_pilot_reactive_20261217_154440.json"
+      },
+      "P": {
+        "p95I": 5.695799999999999,
+        "p95B": 18.3741,
+        "sloI": 0.0,
+        "sloB": 0.0,
+        "makespan": 252.4,
+        "ssd_w": 1095060928,
+        "ssd_r": 1095060928,
+        "demoted": 88712,
+        "exact": 112,
+        "total": 112,
+        "shutdown": 0,
+        "path": "/Users/apple/llm inferene cpu/benchmarks/results/mosaic2_pilot_predictive_20261217_153701.json"
+      }
+    },
+    {
+      "block": 5,
+      "order": [
+        "reactive",
+        "predictive"
+      ],
+      "ratio_p95I": 0.9156976224393092,
+      "ratio_p95B": 0.9285064809650811,
+      "ratio_makespan": 0.9675302245250432,
+      "ratio_ssd_w": 1.4811005743288366,
+      "ratio_ssd_r": 1.4811005743288366,
+      "diff_sloI_pp": 0.0,
+      "R": {
+        "p95I": 8.38885,
+        "p95B": 23.04055,
+        "sloI": 0.0,
+        "sloB": 0.0,
+        "makespan": 289.5,
+        "ssd_w": 739356224,
+        "ssd_r": 739356224,
+        "demoted": 59896,
+        "exact": 112,
+        "total": 112,
+        "shutdown": 0,
+        "path": "/Users/apple/llm inferene cpu/benchmarks/results/mosaic2_pilot_reactive_20261217_155235.json"
+      },
+      "P": {
+        "p95I": 7.6816499999999985,
+        "p95B": 21.3933,
+        "sloI": 0.0,
+        "sloB": 0.0,
+        "makespan": 280.1,
+        "ssd_w": 1095060928,
+        "ssd_r": 1095060928,
+        "demoted": 88712,
+        "exact": 112,
+        "total": 112,
+        "shutdown": 0,
+        "path": "/Users/apple/llm inferene cpu/benchmarks/results/mosaic2_pilot_predictive_20261217_160042.json"
+      }
+    },
+    {
+      "block": 6,
+      "order": [
+        "reactive",
+        "predictive"
+      ],
+      "ratio_p95I": 0.9275539175706586,
+      "ratio_p95B": 1.0098395269394382,
+      "ratio_makespan": 1.113433991482772,
+      "ratio_ssd_w": 1.4811005743288366,
+      "ratio_ssd_r": 1.4811005743288366,
+      "diff_sloI_pp": 0.0,
+      "R": {
+        "p95I": 8.153649999999999,
+        "p95B": 24.10685,
+        "sloI": 0.0,
+        "sloB": 0.0,
+        "makespan": 258.3,
+        "ssd_w": 739356224,
+        "ssd_r": 739356224,
+        "demoted": 59896,
+        "exact": 112,
+        "total": 112,
+        "shutdown": 0,
+        "path": "/Users/apple/llm inferene cpu/benchmarks/results/mosaic2_pilot_reactive_20261217_160854.json"
+      },
+      "P": {
+        "p95I": 7.56295,
+        "p95B": 24.34405,
+        "sloI": 0.0,
+        "sloB": 0.0,
+        "makespan": 287.6,
+        "ssd_w": 1095060928,
+        "ssd_r": 1095060928,
+        "demoted": 88712,
+        "exact": 112,
+        "total": 112,
+        "shutdown": 0,
+        "path": "/Users/apple/llm inferene cpu/benchmarks/results/mosaic2_pilot_predictive_20261217_161635.json"
+      }
+    },
+    {
+      "block": 7,
+      "order": [
+        "predictive",
+        "reactive"
+      ],
+      "ratio_p95I": 1.1597946242394812,
+      "ratio_p95B": 1.1484045108431689,
+      "ratio_makespan": 1.0247005988023954,
+      "ratio_ssd_w": 1.4811005743288366,
+      "ratio_ssd_r": 1.4811005743288366,
+      "diff_sloI_pp": 0.0,
+      "R": {
+        "p95I": 7.001799999999999,
+        "p95B": 18.83905,
+        "sloI": 0.0,
+        "sloB": 0.0,
+        "makespan": 267.2,
+        "ssd_w": 739356224,
+        "ssd_r": 739356224,
+        "demoted": 59896,
+        "exact": 112,
+        "total": 112,
+        "shutdown": 0,
+        "path": "/Users/apple/llm inferene cpu/benchmarks/results/mosaic2_pilot_reactive_20261217_163253.json"
+      },
+      "P": {
+        "p95I": 8.12065,
+        "p95B": 21.63485,
+        "sloI": 0.0,
+        "sloB": 0.0,
+        "makespan": 273.8,
+        "ssd_w": 1095060928,
+        "ssd_r": 1095060928,
+        "demoted": 88712,
+        "exact": 112,
+        "total": 112,
+        "shutdown": 0,
+        "path": "/Users/apple/llm inferene cpu/benchmarks/results/mosaic2_pilot_predictive_20261217_162451.json"
+      }
+    },
+    {
+      "block": 8,
+      "order": [
+        "predictive",
+        "reactive"
+      ],
+      "ratio_p95I": 1.3242616679418515,
+      "ratio_p95B": 1.11910417824338,
+      "ratio_makespan": 1.09476401179941,
+      "ratio_ssd_w": 1.4811005743288366,
+      "ratio_ssd_r": 1.4811005743288366,
+      "diff_sloI_pp": 0.0,
+      "R": {
+        "p95I": 6.535,
+        "p95B": 22.58485,
+        "sloI": 0.0,
+        "sloB": 0.0,
+        "makespan": 271.2,
+        "ssd_w": 739356224,
+        "ssd_r": 739356224,
+        "demoted": 59896,
+        "exact": 112,
+        "total": 112,
+        "shutdown": 0,
+        "path": "/Users/apple/llm inferene cpu/benchmarks/results/mosaic2_pilot_reactive_20261217_164910.json"
+      },
+      "P": {
+        "p95I": 8.65405,
+        "p95B": 25.2748,
+        "sloI": 0.0,
+        "sloB": 0.0,
+        "makespan": 296.9,
+        "ssd_w": 1095060928,
+        "ssd_r": 1095060928,
+        "demoted": 88712,
+        "exact": 112,
+        "total": 112,
+        "shutdown": 0,
+        "path": "/Users/apple/llm inferene cpu/benchmarks/results/mosaic2_pilot_predictive_20261217_164039.json"
+      }
+    },
+    {
+      "block": 9,
+      "order": [
+        "reactive",
+        "predictive"
+      ],
+      "ratio_p95I": 0.690692026546119,
+      "ratio_p95B": 0.6956015865009858,
+      "ratio_makespan": 0.8545574202040145,
+      "ratio_ssd_w": 1.4811005743288366,
+      "ratio_ssd_r": 1.4811005743288366,
+      "diff_sloI_pp": 0.0,
+      "R": {
+        "p95I": 8.317599999999999,
+        "p95B": 26.170799999999996,
+        "sloI": 0.0,
+        "sloB": 0.0,
+        "makespan": 303.9,
+        "ssd_w": 739356224,
+        "ssd_r": 739356224,
+        "demoted": 59896,
+        "exact": 112,
+        "total": 112,
+        "shutdown": 0,
+        "path": "/Users/apple/llm inferene cpu/benchmarks/results/mosaic2_pilot_reactive_20261217_165701.json"
+      },
+      "P": {
+        "p95I": 5.7448999999999995,
+        "p95B": 18.204449999999998,
+        "sloI": 0.0,
+        "sloB": 0.0,
+        "makespan": 259.7,
+        "ssd_w": 1095060928,
+        "ssd_r": 1095060928,
+        "demoted": 88712,
+        "exact": 112,
+        "total": 112,
+        "shutdown": 0,
+        "path": "/Users/apple/llm inferene cpu/benchmarks/results/mosaic2_pilot_predictive_20261217_170528.json"
+      }
+    }
+  ]
+}

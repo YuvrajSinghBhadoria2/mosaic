@@ -1,0 +1,1493 @@
+{
+  "kind": "MOSAIC2_confirmatory",
+  "frozen_config_sha256": "4fc8420827c0b5e1f6f1c342a2db5f102a663c4ea07ba256442926c7d4d8dfc4",
+  "trace_sha256": "7754f85ea5609d7ab07a60dc20a7ba1ea4de4ca8b424e347aa52e636bf0424ac",
+  "seed": 20261217,
+  "n_blocks": 9,
+  "cooldown_s": 180,
+  "orders": [
+    [
+      "predictive",
+      "reactive"
+    ],
+    [
+      "reactive",
+      "predictive"
+    ],
+    [
+      "reactive",
+      "predictive"
+    ],
+    [
+      "predictive",
+      "reactive"
+    ],
+    [
+      "reactive",
+      "predictive"
+    ],
+    [
+      "reactive",
+      "predictive"
+    ],
+    [
+      "predictive",
+      "reactive"
+    ],
+    [
+      "predictive",
+      "reactive"
+    ],
+    [
+      "reactive",
+      "predictive"
+    ]
+  ],
+  "blocks": [
+    {
+      "block": 1,
+      "order": [
+        "predictive",
+        "reactive"
+      ],
+      "episodes": [
+        {
+          "arm": "predictive",
+          "error": false,
+          "result_path": "/Users/apple/llm inferene cpu/benchmarks/results/mosaic2_pilot_predictive_20261217_145002.json",
+          "summary": {
+            "arm": "predictive",
+            "note": "Phase-0 pilot episode (plan s8.1); not confirmatory evidence",
+            "n_requests": 112,
+            "n_exact": 112,
+            "p95_interactive_scored_s": 5.843,
+            "p95_batch_scored_s": 17.3045,
+            "median_interactive_scored_s": 3.0135000000000005,
+            "makespan_s": 262.6,
+            "demoted_total": 88712,
+            "ssd_bytes_written_total": 1095060928,
+            "ssd_bytes_read_total": 1095060928,
+            "divergence_n": 88,
+            "divergence_fraction": 0.7857142857142857,
+            "errors": [],
+            "barriers": [
+              {
+                "to_phase": "A",
+                "level": 0.0,
+                "target_mb": 0,
+                "squeezer_ok": true,
+                "barrier_s": 41.02
+              },
+              {
+                "to_phase": "B",
+                "level": 0.35,
+                "target_mb": 2150,
+                "squeezer_ok": true,
+                "barrier_s": 35.85
+              },
+              {
+                "to_phase": "C",
+                "level": 0.7,
+                "target_mb": 4300,
+                "squeezer_ok": true,
+                "barrier_s": 38.4
+              },
+              {
+                "to_phase": "D",
+                "level": 0.35,
+                "target_mb": 2150,
+                "squeezer_ok": true,
+                "barrier_s": 35.3
+              },
+              {
+                "to_phase": "E",
+                "level": 0.7,
+                "target_mb": 4300,
+                "squeezer_ok": true,
+                "barrier_s": 38.48
+              },
+              {
+                "to_phase": "F",
+                "level": 0.0,
+                "target_mb": 0,
+                "squeezer_ok": true,
+                "barrier_s": 45.01
+              }
+            ],
+            "shutdown_exit_code": 0,
+            "server_rss_peak_mb": 2333.0,
+            "predictor_phase_lengths": [
+              16,
+              16,
+              16,
+              16,
+              16,
+              16
+            ]
+          }
+        },
+        {
+          "arm": "reactive",
+          "error": false,
+          "result_path": "/Users/apple/llm inferene cpu/benchmarks/results/mosaic2_pilot_reactive_20261217_145752.json",
+          "summary": {
+            "arm": "reactive",
+            "note": "Phase-0 pilot episode (plan s8.1); not confirmatory evidence",
+            "n_requests": 112,
+            "n_exact": 112,
+            "p95_interactive_scored_s": 6.9072499999999994,
+            "p95_batch_scored_s": 18.03035,
+            "median_interactive_scored_s": 3.0945,
+            "makespan_s": 241.3,
+            "demoted_total": 59896,
+            "ssd_bytes_written_total": 739356224,
+            "ssd_bytes_read_total": 739356224,
+            "divergence_n": null,
+            "divergence_fraction": null,
+            "errors": [],
+            "barriers": [
+              {
+                "to_phase": "A",
+                "level": 0.0,
+                "target_mb": 0,
+                "squeezer_ok": true,
+                "barrier_s": 27.23
+              },
+              {
+                "to_phase": "B",
+                "level": 0.35,
+                "target_mb": 2150,
+                "squeezer_ok": true,
+                "barrier_s": 33.34
+              },
+              {
+                "to_phase": "C",
+                "level": 0.7,
+                "target_mb": 4300,
+                "squeezer_ok": true,
+                "barrier_s": 37.37
+              },
+              {
+                "to_phase": "D",
+                "level": 0.35,
+                "target_mb": 2150,
+                "squeezer_ok": true,
+                "barrier_s": 36.33
+              },
+              {
+                "to_phase": "E",
+                "level": 0.7,
+                "target_mb": 4300,
+                "squeezer_ok": true,
+                "barrier_s": 36.41
+              },
+              {
+                "to_phase": "F",
+                "level": 0.0,
+                "target_mb": 0,
+                "squeezer_ok": true,
+                "barrier_s": 43.96
+              }
+            ],
+            "shutdown_exit_code": 0,
+            "server_rss_peak_mb": 2627.0,
+            "predictor_phase_lengths": [
+              16,
+              16,
+              16,
+              16,
+              16,
+              16
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "block": 2,
+      "order": [
+        "reactive",
+        "predictive"
+      ],
+      "episodes": [
+        {
+          "arm": "reactive",
+          "error": false,
+          "result_path": "/Users/apple/llm inferene cpu/benchmarks/results/mosaic2_pilot_reactive_20261217_150513.json",
+          "summary": {
+            "arm": "reactive",
+            "note": "Phase-0 pilot episode (plan s8.1); not confirmatory evidence",
+            "n_requests": 112,
+            "n_exact": 112,
+            "p95_interactive_scored_s": 8.9963,
+            "p95_batch_scored_s": 24.0295,
+            "median_interactive_scored_s": 3.9105,
+            "makespan_s": 284.4,
+            "demoted_total": 59896,
+            "ssd_bytes_written_total": 739356224,
+            "ssd_bytes_read_total": 739356224,
+            "divergence_n": null,
+            "divergence_fraction": null,
+            "errors": [],
+            "barriers": [
+              {
+                "to_phase": "A",
+                "level": 0.0,
+                "target_mb": 0,
+                "squeezer_ok": true,
+                "barrier_s": 29.15
+              },
+              {
+                "to_phase": "B",
+                "level": 0.35,
+                "target_mb": 2150,
+                "squeezer_ok": true,
+                "barrier_s": 32.68
+              },
+              {
+                "to_phase": "C",
+                "level": 0.7,
+                "target_mb": 4300,
+                "squeezer_ok": true,
+                "barrier_s": 39.22
+              },
+              {
+                "to_phase": "D",
+                "level": 0.35,
+                "target_mb": 2150,
+                "squeezer_ok": true,
+                "barrier_s": 47.72
+              },
+              {
+                "to_phase": "E",
+                "level": 0.7,
+                "target_mb": 4300,
+                "squeezer_ok": true,
+                "barrier_s": 47.4
+              },
+              {
+                "to_phase": "F",
+                "level": 0.0,
+                "target_mb": 0,
+                "squeezer_ok": true,
+                "barrier_s": 53.25
+              }
+            ],
+            "shutdown_exit_code": 0,
+            "server_rss_peak_mb": 2315.9,
+            "predictor_phase_lengths": [
+              16,
+              16,
+              16,
+              16,
+              16,
+              16
+            ]
+          }
+        },
+        {
+          "arm": "predictive",
+          "error": false,
+          "result_path": "/Users/apple/llm inferene cpu/benchmarks/results/mosaic2_pilot_predictive_20261217_151322.json",
+          "summary": {
+            "arm": "predictive",
+            "note": "Phase-0 pilot episode (plan s8.1); not confirmatory evidence",
+            "n_requests": 112,
+            "n_exact": 112,
+            "p95_interactive_scored_s": 6.4460999999999995,
+            "p95_batch_scored_s": 17.9131,
+            "median_interactive_scored_s": 2.849,
+            "makespan_s": 250.6,
+            "demoted_total": 88712,
+            "ssd_bytes_written_total": 1095060928,
+            "ssd_bytes_read_total": 1095060928,
+            "divergence_n": 88,
+            "divergence_fraction": 0.7857142857142857,
+            "errors": [],
+            "barriers": [
+              {
+                "to_phase": "A",
+                "level": 0.0,
+                "target_mb": 0,
+                "squeezer_ok": true,
+                "barrier_s": 32.78
+              },
+              {
+                "to_phase": "B",
+                "level": 0.35,
+                "target_mb": 2150,
+                "squeezer_ok": true,
+                "barrier_s": 34.7
+              },
+              {
+                "to_phase": "C",
+                "level": 0.7,
+                "target_mb": 4300,
+                "squeezer_ok": true,
+                "barrier_s": 37.2
+              },
+              {
+                "to_phase": "D",
+                "level": 0.35,
+                "target_mb": 2150,
+                "squeezer_ok": true,
+                "barrier_s": 35.18
+              },
+              {
+                "to_phase": "E",
+                "level": 0.7,
+                "target_mb": 4300,
+                "squeezer_ok": true,
+                "barrier_s": 38.23
+              },
+              {
+                "to_phase": "F",
+                "level": 0.0,
+                "target_mb": 0,
+                "squeezer_ok": true,
+                "barrier_s": 44.7
+              }
+            ],
+            "shutdown_exit_code": 0,
+            "server_rss_peak_mb": 2598.6,
+            "predictor_phase_lengths": [
+              16,
+              16,
+              16,
+              16,
+              16,
+              16
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "block": 3,
+      "order": [
+        "reactive",
+        "predictive"
+      ],
+      "episodes": [
+        {
+          "arm": "reactive",
+          "error": false,
+          "result_path": "/Users/apple/llm inferene cpu/benchmarks/results/mosaic2_pilot_reactive_20261217_152106.json",
+          "summary": {
+            "arm": "reactive",
+            "note": "Phase-0 pilot episode (plan s8.1); not confirmatory evidence",
+            "n_requests": 112,
+            "n_exact": 112,
+            "p95_interactive_scored_s": 7.596299999999999,
+            "p95_batch_scored_s": 20.0961,
+            "median_interactive_scored_s": 3.5199999999999996,
+            "makespan_s": 268.6,
+            "demoted_total": 59896,
+            "ssd_bytes_written_total": 739356224,
+            "ssd_bytes_read_total": 739356224,
+            "divergence_n": null,
+            "divergence_fraction": null,
+            "errors": [],
+            "barriers": [
+              {
+                "to_phase": "A",
+                "level": 0.0,
+                "target_mb": 0,
+                "squeezer_ok": true,
+                "barrier_s": 30.21
+              },
+              {
+                "to_phase": "B",
+                "level": 0.35,
+                "target_mb": 2150,
+                "squeezer_ok": true,
+                "barrier_s": 37.23
+              },
+              {
+                "to_phase": "C",
+                "level": 0.7,
+                "target_mb": 4300,
+                "squeezer_ok": true,
+                "barrier_s": 42.69
+              },
+              {
+                "to_phase": "D",
+                "level": 0.35,
+                "target_mb": 2150,
+                "squeezer_ok": true,
+                "barrier_s": 39.74
+              },
+              {
+                "to_phase": "E",
+                "level": 0.7,
+                "target_mb": 4300,
+                "squeezer_ok": true,
+                "barrier_s": 43.28
+              },
+              {
+                "to_phase": "F",
+                "level": 0.0,
+                "target_mb": 0,
+                "squeezer_ok": true,
+                "barrier_s": 47.8
+              }
+            ],
+            "shutdown_exit_code": 0,
+            "server_rss_peak_mb": 2251.5,
+            "predictor_phase_lengths": [
+              16,
+              16,
+              16,
+              16,
+              16,
+              16
+            ]
+          }
+        },
+        {
+          "arm": "predictive",
+          "error": false,
+          "result_path": "/Users/apple/llm inferene cpu/benchmarks/results/mosaic2_pilot_predictive_20261217_152900.json",
+          "summary": {
+            "arm": "predictive",
+            "note": "Phase-0 pilot episode (plan s8.1); not confirmatory evidence",
+            "n_requests": 112,
+            "n_exact": 112,
+            "p95_interactive_scored_s": 7.38805,
+            "p95_batch_scored_s": 22.9258,
+            "median_interactive_scored_s": 3.2760000000000002,
+            "makespan_s": 274.7,
+            "demoted_total": 88712,
+            "ssd_bytes_written_total": 1095060928,
+            "ssd_bytes_read_total": 1095060928,
+            "divergence_n": 88,
+            "divergence_fraction": 0.7857142857142857,
+            "errors": [],
+            "barriers": [
+              {
+                "to_phase": "A",
+                "level": 0.0,
+                "target_mb": 0,
+                "squeezer_ok": true,
+                "barrier_s": 31.16
+              },
+              {
+                "to_phase": "B",
+                "level": 0.35,
+                "target_mb": 2150,
+                "squeezer_ok": true,
+                "barrier_s": 34.7
+              },
+              {
+                "to_phase": "C",
+                "level": 0.7,
+                "target_mb": 4300,
+                "squeezer_ok": true,
+                "barrier_s": 39.23
+              },
+              {
+                "to_phase": "D",
+                "level": 0.35,
+                "target_mb": 2150,
+                "squeezer_ok": true,
+                "barrier_s": 37.74
+              },
+              {
+                "to_phase": "E",
+                "level": 0.7,
+                "target_mb": 4300,
+                "squeezer_ok": true,
+                "barrier_s": 39.24
+              },
+              {
+                "to_phase": "F",
+                "level": 0.0,
+                "target_mb": 0,
+                "squeezer_ok": true,
+                "barrier_s": 56.9
+              }
+            ],
+            "shutdown_exit_code": 0,
+            "server_rss_peak_mb": 2348.5,
+            "predictor_phase_lengths": [
+              16,
+              16,
+              16,
+              16,
+              16,
+              16
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "block": 4,
+      "order": [
+        "predictive",
+        "reactive"
+      ],
+      "episodes": [
+        {
+          "arm": "predictive",
+          "error": false,
+          "result_path": "/Users/apple/llm inferene cpu/benchmarks/results/mosaic2_pilot_predictive_20261217_153701.json",
+          "summary": {
+            "arm": "predictive",
+            "note": "Phase-0 pilot episode (plan s8.1); not confirmatory evidence",
+            "n_requests": 112,
+            "n_exact": 112,
+            "p95_interactive_scored_s": 5.695799999999999,
+            "p95_batch_scored_s": 18.3741,
+            "median_interactive_scored_s": 2.8120000000000003,
+            "makespan_s": 252.4,
+            "demoted_total": 88712,
+            "ssd_bytes_written_total": 1095060928,
+            "ssd_bytes_read_total": 1095060928,
+            "divergence_n": 88,
+            "divergence_fraction": 0.7857142857142857,
+            "errors": [],
+            "barriers": [
+              {
+                "to_phase": "A",
+                "level": 0.0,
+                "target_mb": 0,
+                "squeezer_ok": true,
+                "barrier_s": 30.26
+              },
+              {
+                "to_phase": "B",
+                "level": 0.35,
+                "target_mb": 2150,
+                "squeezer_ok": true,
+                "barrier_s": 35.46
+              },
+              {
+                "to_phase": "C",
+                "level": 0.7,
+                "target_mb": 4300,
+                "squeezer_ok": true,
+                "barrier_s": 37.41
+              },
+              {
+                "to_phase": "D",
+                "level": 0.35,
+                "target_mb": 2150,
+                "squeezer_ok": true,
+                "barrier_s": 36.91
+              },
+              {
+                "to_phase": "E",
+                "level": 0.7,
+                "target_mb": 4300,
+                "squeezer_ok": true,
+                "barrier_s": 37.87
+              },
+              {
+                "to_phase": "F",
+                "level": 0.0,
+                "target_mb": 0,
+                "squeezer_ok": true,
+                "barrier_s": 44.5
+              }
+            ],
+            "shutdown_exit_code": 0,
+            "server_rss_peak_mb": 2608.8,
+            "predictor_phase_lengths": [
+              16,
+              16,
+              16,
+              16,
+              16,
+              16
+            ]
+          }
+        },
+        {
+          "arm": "reactive",
+          "error": false,
+          "result_path": "/Users/apple/llm inferene cpu/benchmarks/results/mosaic2_pilot_reactive_20261217_154440.json",
+          "summary": {
+            "arm": "reactive",
+            "note": "Phase-0 pilot episode (plan s8.1); not confirmatory evidence",
+            "n_requests": 112,
+            "n_exact": 112,
+            "p95_interactive_scored_s": 10.04145,
+            "p95_batch_scored_s": 23.1891,
+            "median_interactive_scored_s": 3.4545,
+            "makespan_s": 277.8,
+            "demoted_total": 59896,
+            "ssd_bytes_written_total": 739356224,
+            "ssd_bytes_read_total": 739356224,
+            "divergence_n": null,
+            "divergence_fraction": null,
+            "errors": [],
+            "barriers": [
+              {
+                "to_phase": "A",
+                "level": 0.0,
+                "target_mb": 0,
+                "squeezer_ok": true,
+                "barrier_s": 26.65
+              },
+              {
+                "to_phase": "B",
+                "level": 0.35,
+                "target_mb": 2150,
+                "squeezer_ok": true,
+                "barrier_s": 32.16
+              },
+              {
+                "to_phase": "C",
+                "level": 0.7,
+                "target_mb": 4300,
+                "squeezer_ok": true,
+                "barrier_s": 43.41
+              },
+              {
+                "to_phase": "D",
+                "level": 0.35,
+                "target_mb": 2150,
+                "squeezer_ok": true,
+                "barrier_s": 45.35
+              },
+              {
+                "to_phase": "E",
+                "level": 0.7,
+                "target_mb": 4300,
+                "squeezer_ok": true,
+                "barrier_s": 48.3
+              },
+              {
+                "to_phase": "F",
+                "level": 0.0,
+                "target_mb": 0,
+                "squeezer_ok": true,
+                "barrier_s": 53.77
+              }
+            ],
+            "shutdown_exit_code": 0,
+            "server_rss_peak_mb": 2626.8,
+            "predictor_phase_lengths": [
+              16,
+              16,
+              16,
+              16,
+              16,
+              16
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "block": 5,
+      "order": [
+        "reactive",
+        "predictive"
+      ],
+      "episodes": [
+        {
+          "arm": "reactive",
+          "error": false,
+          "result_path": "/Users/apple/llm inferene cpu/benchmarks/results/mosaic2_pilot_reactive_20261217_155235.json",
+          "summary": {
+            "arm": "reactive",
+            "note": "Phase-0 pilot episode (plan s8.1); not confirmatory evidence",
+            "n_requests": 112,
+            "n_exact": 112,
+            "p95_interactive_scored_s": 8.38885,
+            "p95_batch_scored_s": 23.04055,
+            "median_interactive_scored_s": 3.1704999999999997,
+            "makespan_s": 289.5,
+            "demoted_total": 59896,
+            "ssd_bytes_written_total": 739356224,
+            "ssd_bytes_read_total": 739356224,
+            "divergence_n": null,
+            "divergence_fraction": null,
+            "errors": [],
+            "barriers": [
+              {
+                "to_phase": "A",
+                "level": 0.0,
+                "target_mb": 0,
+                "squeezer_ok": true,
+                "barrier_s": 26.68
+              },
+              {
+                "to_phase": "B",
+                "level": 0.35,
+                "target_mb": 2150,
+                "squeezer_ok": true,
+                "barrier_s": 33.74
+              },
+              {
+                "to_phase": "C",
+                "level": 0.7,
+                "target_mb": 4300,
+                "squeezer_ok": true,
+                "barrier_s": 48.95
+              },
+              {
+                "to_phase": "D",
+                "level": 0.35,
+                "target_mb": 2150,
+                "squeezer_ok": true,
+                "barrier_s": 44.23
+              },
+              {
+                "to_phase": "E",
+                "level": 0.7,
+                "target_mb": 4300,
+                "squeezer_ok": true,
+                "barrier_s": 46.4
+              },
+              {
+                "to_phase": "F",
+                "level": 0.0,
+                "target_mb": 0,
+                "squeezer_ok": true,
+                "barrier_s": 56.39
+              }
+            ],
+            "shutdown_exit_code": 0,
+            "server_rss_peak_mb": 2623.9,
+            "predictor_phase_lengths": [
+              16,
+              16,
+              16,
+              16,
+              16,
+              16
+            ]
+          }
+        },
+        {
+          "arm": "predictive",
+          "error": false,
+          "result_path": "/Users/apple/llm inferene cpu/benchmarks/results/mosaic2_pilot_predictive_20261217_160042.json",
+          "summary": {
+            "arm": "predictive",
+            "note": "Phase-0 pilot episode (plan s8.1); not confirmatory evidence",
+            "n_requests": 112,
+            "n_exact": 112,
+            "p95_interactive_scored_s": 7.6816499999999985,
+            "p95_batch_scored_s": 21.3933,
+            "median_interactive_scored_s": 3.2664999999999997,
+            "makespan_s": 280.1,
+            "demoted_total": 88712,
+            "ssd_bytes_written_total": 1095060928,
+            "ssd_bytes_read_total": 1095060928,
+            "divergence_n": 88,
+            "divergence_fraction": 0.7857142857142857,
+            "errors": [],
+            "barriers": [
+              {
+                "to_phase": "A",
+                "level": 0.0,
+                "target_mb": 0,
+                "squeezer_ok": true,
+                "barrier_s": 32.65
+              },
+              {
+                "to_phase": "B",
+                "level": 0.35,
+                "target_mb": 2150,
+                "squeezer_ok": true,
+                "barrier_s": 35.65
+              },
+              {
+                "to_phase": "C",
+                "level": 0.7,
+                "target_mb": 4300,
+                "squeezer_ok": true,
+                "barrier_s": 41.23
+              },
+              {
+                "to_phase": "D",
+                "level": 0.35,
+                "target_mb": 2150,
+                "squeezer_ok": true,
+                "barrier_s": 43.75
+              },
+              {
+                "to_phase": "E",
+                "level": 0.7,
+                "target_mb": 4300,
+                "squeezer_ok": true,
+                "barrier_s": 42.2
+              },
+              {
+                "to_phase": "F",
+                "level": 0.0,
+                "target_mb": 0,
+                "squeezer_ok": true,
+                "barrier_s": 53.3
+              }
+            ],
+            "shutdown_exit_code": 0,
+            "server_rss_peak_mb": 2515.2,
+            "predictor_phase_lengths": [
+              16,
+              16,
+              16,
+              16,
+              16,
+              16
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "block": 6,
+      "order": [
+        "reactive",
+        "predictive"
+      ],
+      "episodes": [
+        {
+          "arm": "reactive",
+          "error": false,
+          "result_path": "/Users/apple/llm inferene cpu/benchmarks/results/mosaic2_pilot_reactive_20261217_160854.json",
+          "summary": {
+            "arm": "reactive",
+            "note": "Phase-0 pilot episode (plan s8.1); not confirmatory evidence",
+            "n_requests": 112,
+            "n_exact": 112,
+            "p95_interactive_scored_s": 8.153649999999999,
+            "p95_batch_scored_s": 24.10685,
+            "median_interactive_scored_s": 3.3495,
+            "makespan_s": 258.3,
+            "demoted_total": 59896,
+            "ssd_bytes_written_total": 739356224,
+            "ssd_bytes_read_total": 739356224,
+            "divergence_n": null,
+            "divergence_fraction": null,
+            "errors": [],
+            "barriers": [
+              {
+                "to_phase": "A",
+                "level": 0.0,
+                "target_mb": 0,
+                "squeezer_ok": true,
+                "barrier_s": 26.65
+              },
+              {
+                "to_phase": "B",
+                "level": 0.35,
+                "target_mb": 2150,
+                "squeezer_ok": true,
+                "barrier_s": 31.19
+              },
+              {
+                "to_phase": "C",
+                "level": 0.7,
+                "target_mb": 4300,
+                "squeezer_ok": true,
+                "barrier_s": 36.68
+              },
+              {
+                "to_phase": "D",
+                "level": 0.35,
+                "target_mb": 2150,
+                "squeezer_ok": true,
+                "barrier_s": 36.69
+              },
+              {
+                "to_phase": "E",
+                "level": 0.7,
+                "target_mb": 4300,
+                "squeezer_ok": true,
+                "barrier_s": 44.01
+              },
+              {
+                "to_phase": "F",
+                "level": 0.0,
+                "target_mb": 0,
+                "squeezer_ok": true,
+                "barrier_s": 52.37
+              }
+            ],
+            "shutdown_exit_code": 0,
+            "server_rss_peak_mb": 2635.2,
+            "predictor_phase_lengths": [
+              16,
+              16,
+              16,
+              16,
+              16,
+              16
+            ]
+          }
+        },
+        {
+          "arm": "predictive",
+          "error": false,
+          "result_path": "/Users/apple/llm inferene cpu/benchmarks/results/mosaic2_pilot_predictive_20261217_161635.json",
+          "summary": {
+            "arm": "predictive",
+            "note": "Phase-0 pilot episode (plan s8.1); not confirmatory evidence",
+            "n_requests": 112,
+            "n_exact": 112,
+            "p95_interactive_scored_s": 7.56295,
+            "p95_batch_scored_s": 24.34405,
+            "median_interactive_scored_s": 3.2385,
+            "makespan_s": 287.6,
+            "demoted_total": 88712,
+            "ssd_bytes_written_total": 1095060928,
+            "ssd_bytes_read_total": 1095060928,
+            "divergence_n": 88,
+            "divergence_fraction": 0.7857142857142857,
+            "errors": [],
+            "barriers": [
+              {
+                "to_phase": "A",
+                "level": 0.0,
+                "target_mb": 0,
+                "squeezer_ok": true,
+                "barrier_s": 29.68
+              },
+              {
+                "to_phase": "B",
+                "level": 0.35,
+                "target_mb": 2150,
+                "squeezer_ok": true,
+                "barrier_s": 36.66
+              },
+              {
+                "to_phase": "C",
+                "level": 0.7,
+                "target_mb": 4300,
+                "squeezer_ok": true,
+                "barrier_s": 42.22
+              },
+              {
+                "to_phase": "D",
+                "level": 0.35,
+                "target_mb": 2150,
+                "squeezer_ok": true,
+                "barrier_s": 52.28
+              },
+              {
+                "to_phase": "E",
+                "level": 0.7,
+                "target_mb": 4300,
+                "squeezer_ok": true,
+                "barrier_s": 47.01
+              },
+              {
+                "to_phase": "F",
+                "level": 0.0,
+                "target_mb": 0,
+                "squeezer_ok": true,
+                "barrier_s": 51.31
+              }
+            ],
+            "shutdown_exit_code": 0,
+            "server_rss_peak_mb": 2607.9,
+            "predictor_phase_lengths": [
+              16,
+              16,
+              16,
+              16,
+              16,
+              16
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "block": 7,
+      "order": [
+        "predictive",
+        "reactive"
+      ],
+      "episodes": [
+        {
+          "arm": "predictive",
+          "error": false,
+          "result_path": "/Users/apple/llm inferene cpu/benchmarks/results/mosaic2_pilot_predictive_20261217_162451.json",
+          "summary": {
+            "arm": "predictive",
+            "note": "Phase-0 pilot episode (plan s8.1); not confirmatory evidence",
+            "n_requests": 112,
+            "n_exact": 112,
+            "p95_interactive_scored_s": 8.12065,
+            "p95_batch_scored_s": 21.63485,
+            "median_interactive_scored_s": 3.6345,
+            "makespan_s": 273.8,
+            "demoted_total": 88712,
+            "ssd_bytes_written_total": 1095060928,
+            "ssd_bytes_read_total": 1095060928,
+            "divergence_n": 88,
+            "divergence_fraction": 0.7857142857142857,
+            "errors": [],
+            "barriers": [
+              {
+                "to_phase": "A",
+                "level": 0.0,
+                "target_mb": 0,
+                "squeezer_ok": true,
+                "barrier_s": 35.69
+              },
+              {
+                "to_phase": "B",
+                "level": 0.35,
+                "target_mb": 2150,
+                "squeezer_ok": true,
+                "barrier_s": 41.41
+              },
+              {
+                "to_phase": "C",
+                "level": 0.7,
+                "target_mb": 4300,
+                "squeezer_ok": true,
+                "barrier_s": 41.96
+              },
+              {
+                "to_phase": "D",
+                "level": 0.35,
+                "target_mb": 2150,
+                "squeezer_ok": true,
+                "barrier_s": 42.25
+              },
+              {
+                "to_phase": "E",
+                "level": 0.7,
+                "target_mb": 4300,
+                "squeezer_ok": true,
+                "barrier_s": 37.18
+              },
+              {
+                "to_phase": "F",
+                "level": 0.0,
+                "target_mb": 0,
+                "squeezer_ok": true,
+                "barrier_s": 45.25
+              }
+            ],
+            "shutdown_exit_code": 0,
+            "server_rss_peak_mb": 2589.3,
+            "predictor_phase_lengths": [
+              16,
+              16,
+              16,
+              16,
+              16,
+              16
+            ]
+          }
+        },
+        {
+          "arm": "reactive",
+          "error": false,
+          "result_path": "/Users/apple/llm inferene cpu/benchmarks/results/mosaic2_pilot_reactive_20261217_163253.json",
+          "summary": {
+            "arm": "reactive",
+            "note": "Phase-0 pilot episode (plan s8.1); not confirmatory evidence",
+            "n_requests": 112,
+            "n_exact": 112,
+            "p95_interactive_scored_s": 7.001799999999999,
+            "p95_batch_scored_s": 18.83905,
+            "median_interactive_scored_s": 3.303,
+            "makespan_s": 267.2,
+            "demoted_total": 59896,
+            "ssd_bytes_written_total": 739356224,
+            "ssd_bytes_read_total": 739356224,
+            "divergence_n": null,
+            "divergence_fraction": null,
+            "errors": [],
+            "barriers": [
+              {
+                "to_phase": "A",
+                "level": 0.0,
+                "target_mb": 0,
+                "squeezer_ok": true,
+                "barrier_s": 27.64
+              },
+              {
+                "to_phase": "B",
+                "level": 0.35,
+                "target_mb": 2150,
+                "squeezer_ok": true,
+                "barrier_s": 35.82
+              },
+              {
+                "to_phase": "C",
+                "level": 0.7,
+                "target_mb": 4300,
+                "squeezer_ok": true,
+                "barrier_s": 42.4
+              },
+              {
+                "to_phase": "D",
+                "level": 0.35,
+                "target_mb": 2150,
+                "squeezer_ok": true,
+                "barrier_s": 36.71
+              },
+              {
+                "to_phase": "E",
+                "level": 0.7,
+                "target_mb": 4300,
+                "squeezer_ok": true,
+                "barrier_s": 40.23
+              },
+              {
+                "to_phase": "F",
+                "level": 0.0,
+                "target_mb": 0,
+                "squeezer_ok": true,
+                "barrier_s": 49.88
+              }
+            ],
+            "shutdown_exit_code": 0,
+            "server_rss_peak_mb": 2438.9,
+            "predictor_phase_lengths": [
+              16,
+              16,
+              16,
+              16,
+              16,
+              16
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "block": 8,
+      "order": [
+        "predictive",
+        "reactive"
+      ],
+      "episodes": [
+        {
+          "arm": "predictive",
+          "error": false,
+          "result_path": "/Users/apple/llm inferene cpu/benchmarks/results/mosaic2_pilot_predictive_20261217_164039.json",
+          "summary": {
+            "arm": "predictive",
+            "note": "Phase-0 pilot episode (plan s8.1); not confirmatory evidence",
+            "n_requests": 112,
+            "n_exact": 112,
+            "p95_interactive_scored_s": 8.65405,
+            "p95_batch_scored_s": 25.2748,
+            "median_interactive_scored_s": 3.583,
+            "makespan_s": 296.9,
+            "demoted_total": 88712,
+            "ssd_bytes_written_total": 1095060928,
+            "ssd_bytes_read_total": 1095060928,
+            "divergence_n": 88,
+            "divergence_fraction": 0.7857142857142857,
+            "errors": [],
+            "barriers": [
+              {
+                "to_phase": "A",
+                "level": 0.0,
+                "target_mb": 0,
+                "squeezer_ok": true,
+                "barrier_s": 32.18
+              },
+              {
+                "to_phase": "B",
+                "level": 0.35,
+                "target_mb": 2150,
+                "squeezer_ok": true,
+                "barrier_s": 39.25
+              },
+              {
+                "to_phase": "C",
+                "level": 0.7,
+                "target_mb": 4300,
+                "squeezer_ok": true,
+                "barrier_s": 43.26
+              },
+              {
+                "to_phase": "D",
+                "level": 0.35,
+                "target_mb": 2150,
+                "squeezer_ok": true,
+                "barrier_s": 48.28
+              },
+              {
+                "to_phase": "E",
+                "level": 0.7,
+                "target_mb": 4300,
+                "squeezer_ok": true,
+                "barrier_s": 50.82
+              },
+              {
+                "to_phase": "F",
+                "level": 0.0,
+                "target_mb": 0,
+                "squeezer_ok": true,
+                "barrier_s": 51.25
+              }
+            ],
+            "shutdown_exit_code": 0,
+            "server_rss_peak_mb": 2346.9,
+            "predictor_phase_lengths": [
+              16,
+              16,
+              16,
+              16,
+              16,
+              16
+            ]
+          }
+        },
+        {
+          "arm": "reactive",
+          "error": false,
+          "result_path": "/Users/apple/llm inferene cpu/benchmarks/results/mosaic2_pilot_reactive_20261217_164910.json",
+          "summary": {
+            "arm": "reactive",
+            "note": "Phase-0 pilot episode (plan s8.1); not confirmatory evidence",
+            "n_requests": 112,
+            "n_exact": 112,
+            "p95_interactive_scored_s": 6.535,
+            "p95_batch_scored_s": 22.58485,
+            "median_interactive_scored_s": 3.0705,
+            "makespan_s": 271.2,
+            "demoted_total": 59896,
+            "ssd_bytes_written_total": 739356224,
+            "ssd_bytes_read_total": 739356224,
+            "divergence_n": null,
+            "divergence_fraction": null,
+            "errors": [],
+            "barriers": [
+              {
+                "to_phase": "A",
+                "level": 0.0,
+                "target_mb": 0,
+                "squeezer_ok": true,
+                "barrier_s": 29.68
+              },
+              {
+                "to_phase": "B",
+                "level": 0.35,
+                "target_mb": 2150,
+                "squeezer_ok": true,
+                "barrier_s": 32.21
+              },
+              {
+                "to_phase": "C",
+                "level": 0.7,
+                "target_mb": 4300,
+                "squeezer_ok": true,
+                "barrier_s": 37.19
+              },
+              {
+                "to_phase": "D",
+                "level": 0.35,
+                "target_mb": 2150,
+                "squeezer_ok": true,
+                "barrier_s": 41.89
+              },
+              {
+                "to_phase": "E",
+                "level": 0.7,
+                "target_mb": 4300,
+                "squeezer_ok": true,
+                "barrier_s": 41.85
+              },
+              {
+                "to_phase": "F",
+                "level": 0.0,
+                "target_mb": 0,
+                "squeezer_ok": true,
+                "barrier_s": 56.52
+              }
+            ],
+            "shutdown_exit_code": 0,
+            "server_rss_peak_mb": 2625.0,
+            "predictor_phase_lengths": [
+              16,
+              16,
+              16,
+              16,
+              16,
+              16
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "block": 9,
+      "order": [
+        "reactive",
+        "predictive"
+      ],
+      "episodes": [
+        {
+          "arm": "reactive",
+          "error": false,
+          "result_path": "/Users/apple/llm inferene cpu/benchmarks/results/mosaic2_pilot_reactive_20261217_165701.json",
+          "summary": {
+            "arm": "reactive",
+            "note": "Phase-0 pilot episode (plan s8.1); not confirmatory evidence",
+            "n_requests": 112,
+            "n_exact": 112,
+            "p95_interactive_scored_s": 8.317599999999999,
+            "p95_batch_scored_s": 26.170799999999996,
+            "median_interactive_scored_s": 3.6550000000000002,
+            "makespan_s": 303.9,
+            "demoted_total": 59896,
+            "ssd_bytes_written_total": 739356224,
+            "ssd_bytes_read_total": 739356224,
+            "divergence_n": null,
+            "divergence_fraction": null,
+            "errors": [],
+            "barriers": [
+              {
+                "to_phase": "A",
+                "level": 0.0,
+                "target_mb": 0,
+                "squeezer_ok": true,
+                "barrier_s": 28.19
+              },
+              {
+                "to_phase": "B",
+                "level": 0.35,
+                "target_mb": 2150,
+                "squeezer_ok": true,
+                "barrier_s": 38.33
+              },
+              {
+                "to_phase": "C",
+                "level": 0.7,
+                "target_mb": 4300,
+                "squeezer_ok": true,
+                "barrier_s": 47.97
+              },
+              {
+                "to_phase": "D",
+                "level": 0.35,
+                "target_mb": 2150,
+                "squeezer_ok": true,
+                "barrier_s": 47.83
+              },
+              {
+                "to_phase": "E",
+                "level": 0.7,
+                "target_mb": 4300,
+                "squeezer_ok": true,
+                "barrier_s": 49.26
+              },
+              {
+                "to_phase": "F",
+                "level": 0.0,
+                "target_mb": 0,
+                "squeezer_ok": true,
+                "barrier_s": 58.93
+              }
+            ],
+            "shutdown_exit_code": 0,
+            "server_rss_peak_mb": 2630.5,
+            "predictor_phase_lengths": [
+              16,
+              16,
+              16,
+              16,
+              16,
+              16
+            ]
+          }
+        },
+        {
+          "arm": "predictive",
+          "error": false,
+          "result_path": "/Users/apple/llm inferene cpu/benchmarks/results/mosaic2_pilot_predictive_20261217_170528.json",
+          "summary": {
+            "arm": "predictive",
+            "note": "Phase-0 pilot episode (plan s8.1); not confirmatory evidence",
+            "n_requests": 112,
+            "n_exact": 112,
+            "p95_interactive_scored_s": 5.7448999999999995,
+            "p95_batch_scored_s": 18.204449999999998,
+            "median_interactive_scored_s": 2.9615,
+            "makespan_s": 259.7,
+            "demoted_total": 88712,
+            "ssd_bytes_written_total": 1095060928,
+            "ssd_bytes_read_total": 1095060928,
+            "divergence_n": 88,
+            "divergence_fraction": 0.7857142857142857,
+            "errors": [],
+            "barriers": [
+              {
+                "to_phase": "A",
+                "level": 0.0,
+                "target_mb": 0,
+                "squeezer_ok": true,
+                "barrier_s": 32.73
+              },
+              {
+                "to_phase": "B",
+                "level": 0.35,
+                "target_mb": 2150,
+                "squeezer_ok": true,
+                "barrier_s": 35.16
+              },
+              {
+                "to_phase": "C",
+                "level": 0.7,
+                "target_mb": 4300,
+                "squeezer_ok": true,
+                "barrier_s": 37.68
+              },
+              {
+                "to_phase": "D",
+                "level": 0.35,
+                "target_mb": 2150,
+                "squeezer_ok": true,
+                "barrier_s": 37.68
+              },
+              {
+                "to_phase": "E",
+                "level": 0.7,
+                "target_mb": 4300,
+                "squeezer_ok": true,
+                "barrier_s": 37.73
+              },
+              {
+                "to_phase": "F",
+                "level": 0.0,
+                "target_mb": 0,
+                "squeezer_ok": true,
+                "barrier_s": 48.3
+              }
+            ],
+            "shutdown_exit_code": 0,
+            "server_rss_peak_mb": 2457.1,
+            "predictor_phase_lengths": [
+              16,
+              16,
+              16,
+              16,
+              16,
+              16
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "started": "20261217_144934",
+  "p95I_ratios_predictive_over_reactive": [
+    0.845922762314959,
+    0.7165279059168769,
+    0.9725853375985678,
+    0.5672288364728201,
+    0.9156976224393092,
+    0.9275539175706586,
+    1.1597946242394812,
+    1.3242616679418515,
+    0.690692026546119
+  ],
+  "median_ratio": 0.9156976224393092,
+  "finished": "20261217_170953"
+}

@@ -204,7 +204,7 @@ def run_managed_reuse(be: LlamaCppBackend, ids, arm: str, budget_frac: float, ma
         # snap_boundary = blocks actually stored in the MOSAIC handle (may lag
         # the in-context boundary after unmanaged turns); fall back to boundary.
         snap = entry.get("snap_boundary", entry.get("boundary", 0))
-        boundary = min(snap, (pref // TPB) * TPB)
+        boundary = min(snap, (pref // TPB) * TPB, ((len(ids) - 1) // TPB) * TPB)
         if boundary < TPB:
             boundary = 0
     # Fresh handle every turn (see docstring: sealed put_block).
@@ -302,7 +302,7 @@ def run_unmanaged(be: LlamaCppBackend, ids, max_tokens: int):
 
 
 class ServerState:
-    def __init__(self, model, pool_size, n_threads, max_sessions=None, total_ram_budget_bytes=None, predictor=False, psi_budget=False, sticky_ttl=300, predictor_v2=False):
+    def __init__(self, model, pool_size, n_threads, max_sessions=None, total_ram_budget_bytes=None, predictor=False, psi_budget=False, sticky_ttl=300, predictor_v2=False, slo_scheduling=False):
         self.model, self.pool_size = model, pool_size
         self.max_sessions = max_sessions or pool_size
         self.total_ram_budget_bytes = total_ram_budget_bytes
@@ -310,6 +310,7 @@ class ServerState:
         self.predictor_v2_on = predictor_v2
         self.psi_budget_on = psi_budget
         self.sticky_ttl = sticky_ttl
+        self.slo_scheduling = bool(slo_scheduling)
         self.reqs_since_level = 0
         self._pool: queue.Queue = queue.Queue()
         self._all = []
@@ -320,7 +321,7 @@ class ServerState:
         self._session_cond = threading.Condition(self._lock)
         self._inflight = {}       # session_id -> 1 while a request is in flight
         self._session_stats = {}  # session_id -> counters
-        self._waiters = []        # FIFO admission tickets
+        self._waiters = []        # FIFO admission tickets: (ticket, slo_class)
         self._next_ticket = 0
         self._pinned = {}         # sticky session_id -> (backend, last_seen_ts)
         self._last_ids = {}       # session_id -> last prompt token ids (reuse telemetry)
@@ -406,14 +407,17 @@ class ServerState:
 
     def predictor_adjust(self, sid, slo_class, base_frac):
         """Causal v2 adjustment of the reactive budget for one request.
-        Order (frozen for pilot): pressure-step glide -> class weight
-        (interactive 1.0 / batch 0.5) -> reuse boost (+0.15 if p_reuse>=0.3),
-        clamped [0.05, 1.0]. Logs inputs hash + both budgets."""
+        Order (pre-freeze tuning; 0.5/0.75/0.9 weight + 0.5x-glide pilots evaluated):
+        pressure-step glide -> class weight (interactive 1.0 / batch 0.75)
+        -> reuse boost (+0.15 if p_reuse>=0.3), clamped [0.05, 1.0].
+        w_B=0.75 least-bad; 0.5x glide gave same demotions/SSD and no p95I win
+        (makespan slightly worse), so original glide retained. Frozen candidate.
+        Logs inputs hash + both budgets."""
         import hashlib
         p_reuse = self.reuse_forecast(sid)
         fc, triggered, prog = self._forecast_next_budget(base_frac)
         adj = base_frac + (fc - base_frac) * prog if triggered else base_frac
-        w_class = 0.5 if slo_class == "batch" else 1.0
+        w_class = 0.75 if slo_class == "batch" else 1.0
         adj *= w_class
         if p_reuse >= 0.3:
             adj = min(1.0, adj + 0.15)
@@ -481,31 +485,43 @@ class ServerState:
         _reset_backend(be)
         self._pool.put(be)
 
-    def acquire_session(self, sid, timeout=120):
-        """FIFO admission: block until sid is at ticket head, has no in-flight
-        request, and active sessions < max_sessions."""
+    def acquire_session(self, sid, timeout=120, slo_class="interactive"):
+        """Admission: FIFO by default; when slo_scheduling is on, interactive
+        requests may jump ahead of queued batch requests (batch never starved:
+        only head-of-queue reordering by class, not preemption of in-flight)."""
         deadline = time.monotonic() + timeout
         with self._session_cond:
             ticket = self._next_ticket
             self._next_ticket += 1
-            self._waiters.append(ticket)
+            entry = (ticket, slo_class)
+            self._waiters.append(entry)
             try:
                 while True:
-                    if (self._waiters and self._waiters[0] == ticket
-                            and sid not in self._inflight
-                            and len(self._inflight) < self.max_sessions):
-                        self._waiters.pop(0)
-                        self._inflight[sid] = 1
-                        self._session_cond.notify_all()
-                        return True
+                    if self._waiters and sid not in self._inflight and len(self._inflight) < self.max_sessions:
+                        # pick eligible head: FIFO, or interactive-first when enabled
+                        head_idx = 0
+                        if self.slo_scheduling:
+                            # prefer first interactive waiter if head is batch
+                            if self._waiters[0][1] != "interactive":
+                                for i,(t,c) in enumerate(self._waiters):
+                                    if c == "interactive":
+                                        head_idx = i
+                                        break
+                        if self._waiters[head_idx][0] == ticket:
+                            self._waiters.pop(head_idx)
+                            self._inflight[sid] = 1
+                            self._session_cond.notify_all()
+                            return True
                     remaining = deadline - time.monotonic()
                     if remaining <= 0:
                         return False
                     self._session_cond.wait(timeout=min(0.5, remaining))
             finally:
-                if ticket in self._waiters:
-                    self._waiters.remove(ticket)
-                    self._session_cond.notify_all()
+                for i, (t, _c) in enumerate(self._waiters):
+                    if t == ticket:
+                        self._waiters.pop(i)
+                        self._session_cond.notify_all()
+                        break
 
     # --- sticky session pinning (Step 3a: affinity + telemetry; KV reuse later) ---
     def _sweep_expired_pins(self):
@@ -723,7 +739,7 @@ def make_handler(state: ServerState):
             pred_info = None
             if state.predictor_v2_on and arm == "adaptive":
                 budget_frac, pred_info = state.predictor_adjust(sid, slo_class, budget_frac)
-            if not state.acquire_session(sid):
+            if not state.acquire_session(sid, slo_class=slo_class):
                 return self._send(503, {"error": "session admission timeout",
                                         "session_id": sid, "max_sessions": state.max_sessions})
             req_id = uuid.uuid4().hex[:12]
@@ -749,7 +765,8 @@ def make_handler(state: ServerState):
                     return self._send(400, {"error": "prompt+max_tokens exceeds n_ctx"})
                 reuse_bnd = 0
                 if entry:
-                    reuse_bnd = min(entry.get("boundary", 0), (overlap // TPB) * TPB)
+                    reuse_bnd = min(entry.get("boundary", 0), (overlap // TPB) * TPB,
+                                    ((len(ids) - 1) // TPB) * TPB)
                 use_reuse = bool(sticky and reuse_bnd >= TPB
                                  and (arm == "unmanaged" or (arm == "adaptive" and entry.get("handle"))))
                 if was_pinned and not use_reuse:
@@ -812,6 +829,7 @@ def main():
     ap.add_argument("--psi-budget", action="store_true", help="couple budget to Linux PSI when available (no-op off-Linux)")
     ap.add_argument("--sticky-ttl", type=int, default=300, help="pinned-session idle expiry seconds")
     ap.add_argument("--predictor-v2", action="store_true", help="enable v2 reuse+pressure forecast with SLO class weights (pilot)")
+    ap.add_argument("--slo-scheduling", action="store_true", help="enable SLO-aware admission (interactive priority over queued batch)")
     a = ap.parse_args()
     if a.threads is None:
         a.threads = max(1, (os.cpu_count() or 4) // max(1, a.pool))
@@ -819,10 +837,11 @@ def main():
     state = ServerState(a.model, a.pool, a.threads, max_sessions=a.max_sessions,
                         total_ram_budget_bytes=(a.total_ram_budget_mb * 1_000_000 if a.total_ram_budget_mb else None),
                         predictor=a.predictor, psi_budget=a.psi_budget, sticky_ttl=a.sticky_ttl,
-                        predictor_v2=a.predictor_v2)
+                        predictor_v2=a.predictor_v2, slo_scheduling=a.slo_scheduling)
+    ThreadingHTTPServer.request_queue_size = 64  # accept backlog for many concurrent sessions
     srv = ThreadingHTTPServer(("127.0.0.1", a.port), make_handler(state))
     state._serving = srv
-    print(f"mosaic_server on 127.0.0.1:{a.port} pool={a.pool} max_sessions={state.max_sessions} threads={a.threads} predictor={a.predictor} predictor_v2={a.predictor_v2} psi_budget={a.psi_budget} model={a.model}", flush=True)
+    print(f"mosaic_server on 127.0.0.1:{a.port} pool={a.pool} max_sessions={state.max_sessions} threads={a.threads} predictor={a.predictor} predictor_v2={a.predictor_v2} psi_budget={a.psi_budget} slo_scheduling={a.slo_scheduling} model={a.model}", flush=True)
     try:
         srv.serve_forever()
     finally:

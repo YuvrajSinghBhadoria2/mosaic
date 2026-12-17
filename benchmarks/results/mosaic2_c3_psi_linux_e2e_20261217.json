@@ -1,0 +1,51 @@
+{
+  "kind": "MOSAIC2_C3_PSI_E2E_LINUX",
+  "date": "2026-12-17",
+  "status": "PARTIAL",
+  "environment": {
+    "guest": "Colima Linux VM + Docker ubuntu:22.04 container (x86_64)",
+    "psi_source": "/proc/pressure/memory (real Linux PSI)",
+    "model": "smollm2-135m-q8_0.gguf",
+    "server": "python/mosaic_server.py (Option B) over linux-built libllama.so.1.0.0 + linux-built libmosaic.so",
+    "pressure_generator": "separate python process allocating/touching memory in same container/cgroup"
+  },
+  "control": {
+    "name": "control_no_psi",
+    "psi_budget_flag": false,
+    "health_psi": null,
+    "baseline": {"budget_frac": 0.35, "pressure_level": 0.0, "psi": {"available": true, "some_avg10": 0.0, "some_avg60": 0.0, "some_avg300": 0.2, "full_avg10": 0.0, "full_avg60": 0.0, "full_avg300": 0.19, "some_total_us": 19361891, "full_total_us": 19143118}},
+    "during_hog": {"budget_frac": 0.35, "pressure_level": 0.0, "psi": {"available": true, "some_avg10": 0.0, "some_avg60": 0.0, "some_avg300": 0.18, "full_avg10": 0.0, "full_avg60": 0.0, "full_avg300": 0.18, "some_total_us": 19362622, "full_total_us": 19143849}},
+    "after_hog": {"budget_frac": 0.35, "pressure_level": 0.0, "psi": {"available": true, "some_avg10": 0.0, "some_avg60": 0.0, "some_avg300": 0.17, "full_avg10": 0.0, "full_avg60": 0.0, "full_avg300": 0.17, "some_total_us": 19362622, "full_total_us": 19143849}},
+    "requests": [
+      {"n": 16, "demoted": 496, "budget_frac": 0.35, "err": null},
+      {"n": 16, "demoted": 496, "budget_frac": 0.35, "err": null},
+      {"n": 16, "demoted": 496, "budget_frac": 0.35, "err": null}
+    ],
+    "shutdown_rc": 0
+  },
+  "psi": {
+    "name": "psi_budget",
+    "psi_budget_flag": true,
+    "health_psi": null,
+    "baseline": {"budget_frac": 0.35, "pressure_level": 0.0, "psi": {"available": true, "some_avg10": 0.0, "some_avg60": 0.0, "some_avg300": 0.17, "full_avg10": 0.0, "full_avg60": 0.0, "full_avg300": 0.17, "some_total_us": 19342963, "full_total_us": 19124649}},
+    "during_hog": {"budget_frac": 0.35, "pressure_level": 0.0, "psi": {"available": true, "some_avg10": 0.0, "some_avg60": 0.0, "some_avg300": 0.16, "full_avg10": 0.0, "full_avg60": 0.0, "full_avg300": 0.16, "some_total_us": 19369785, "full_total_us": 19150780}},
+    "after_hog": {"budget_frac": 0.35, "pressure_level": 0.0, "psi": {"available": true, "some_avg10": 0.0, "some_avg60": 0.0, "some_avg300": 0.16, "full_avg10": 0.0, "full_avg60": 0.0, "full_avg300": 0.16, "some_total_us": 19369785, "full_total_us": 19150780}},
+    "requests": [
+      {"n": 16, "demoted": 0, "budget_frac": 1.0, "err": null},
+      {"n": 16, "demoted": 0, "budget_frac": 1.0, "err": null},
+      {"n": 16, "demoted": 0, "budget_frac": 1.0, "err": null}
+    ],
+    "shutdown_rc": 0
+  },
+  "psi_file": "some avg10=0.00 avg60=0.00 avg300=0.16 total=19342963\nfull avg10=0.00 avg60=0.00 avg300=0.16 total=19124649\n",
+  "observed": [
+    "Server ran in real Linux guest (Docker on Colima x86_64) with linux-built libllama.so and libmosaic.so.",
+    "Real /proc/pressure/memory was readable and reported by server metrics (available=true).",
+    "Control (no --psi-budget) and PSI-enabled (--psi-budget) both served requests and shut down cleanly (rc=0).",
+    "Memory hog (separate process, same guest/container) did not raise PSI avg10/avg60 above 0.0 in this constrained run; PSI totals moved only slightly. Therefore automatic budget change driven by PSI pressure was NOT demonstrated."
+  ],
+  "blockers": [
+    "Need a pressure regime that produces measurable PSI some/full avg10/avg60 in the guest (cgroup-limited run or heavier reclaim pressure) to prove budget changes under real PSI.",
+    "Current evidence proves PSI signal availability + server reads it in Linux; not full C3 end-to-end budget-coupling proof."
+  ]
+}
