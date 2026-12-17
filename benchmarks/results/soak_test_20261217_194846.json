@@ -1,0 +1,52 @@
+{
+  "model": "/Users/apple/open-discovery/torchless/models/smollm2-135m-q8_0.gguf",
+  "n_requests": 160,
+  "checks": {
+    "errors": 0,
+    "mismatches": 0,
+    "wall_s": 166.3,
+    "rss_series": [
+      {
+        "req": 0,
+        "rss_mb": 1019.3
+      },
+      {
+        "req": 20,
+        "rss_mb": 1035.4
+      },
+      {
+        "req": 40,
+        "rss_mb": 1038.0
+      },
+      {
+        "req": 60,
+        "rss_mb": 1040.8
+      },
+      {
+        "req": 80,
+        "rss_mb": 1041.7
+      },
+      {
+        "req": 100,
+        "rss_mb": 1044.3
+      },
+      {
+        "req": 120,
+        "rss_mb": 1045.0
+      },
+      {
+        "req": 140,
+        "rss_mb": 1045.2
+      },
+      {
+        "req": 159,
+        "rss_mb": 1045.7
+      }
+    ],
+    "requests_total": 164,
+    "pinned_after_close": [],
+    "server_rss_peak_mb": 1096.6,
+    "rss_growth_mb_after_warmup": 10.299999999999955
+  },
+  "shutdown_exit_code": 0
+}

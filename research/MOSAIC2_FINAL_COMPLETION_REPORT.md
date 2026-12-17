@@ -64,6 +64,13 @@ Per stop rule: do not declare completion, do not add features, do not move goalp
 - Generated memory pressure via separate process in same VM guest (large allocation). PSI some/full avg10 remained 0.00 in observed windows; avg60 moved slightly (<=0.06) but below MOSAIC PSI coupling threshold effect was negligible (request budget stayed ~0.986-0.992). No OOM but no measurable PSI-stall-driven budget transition captured.
 - Conclusion: C3 remains PARTIAL. PSI plumbing and Linux readability are proven; automatic PSI-driven budget/placement transition under real pressure is not convincingly demonstrated on this 16GB/Colima-constrained setup.
 
+## C6 reliability pass (2026-12-17, no new features)
+- ASan+UBSan build (`build-asan/`, `-DMOSAIC_SANITIZERS=ON`): `mosaic_tests` 213/213 PASS; `fuzz_smoke 1 10000` no-crash.
+- Release tests re-run: 213/213 PASS; fuzz smoke no-crash.
+- Soak rerun: `benchmarks/results/soak_test_20261217_194846.json` (160 requests, 0 errors, 0 mismatches, 166.3s, RSS growth 10.3MB, clean shutdown).
+- Core reproduction script added: `scripts/reproduce_core.sh` (passes end-to-end).
+- Remaining C6 gap: no TSan run; no extended integrated long-run under combined pressure+SLO+PSI+predictor.
+
 ## Stop status (end of cycle)
 - C1 PARTIAL, C2 FAIL (preregistered), C3 PARTIAL, C4 PARTIAL (protocol only), C5 PASS so far, C6 PARTIAL, C7 PARTIAL, C8 PARTIAL.
 - MOSAIC 2.0 NOT COMPLETE. No freeze/tag/merge/publish.
