@@ -1,0 +1,61 @@
+{
+  "model": "/Users/apple/open-discovery/torchless/models/smollm2-135m-q8_0.gguf",
+  "checks": {
+    "sequential_ssd": {
+      "token_exact": true,
+      "wall_s": 7.42,
+      "demoted": 2820,
+      "eviction": "reclaim",
+      "ssd_written": 34810080,
+      "ssd_read": 34810080,
+      "phases_s": {
+        "prefill_gen1_s": 4.2541,
+        "snapshot_s": 0.1423,
+        "demote_s": 1.9844,
+        "evict_s": 0.1399,
+        "restore_s": 0.4885,
+        "gen2_s": 0.4028
+      }
+    },
+    "sequential_adaptive": {
+      "token_exact": true,
+      "wall_s": 6.32,
+      "demoted": 1803,
+      "eviction": "reclaim",
+      "ssd_written": 22256232,
+      "ssd_read": 22256232,
+      "phases_s": {
+        "prefill_gen1_s": 4.1939,
+        "snapshot_s": 0.1134,
+        "demote_s": 1.1573,
+        "evict_s": 0.1392,
+        "restore_s": 0.3447,
+        "gen2_s": 0.3611
+      }
+    },
+    "concurrent": {
+      "A_exact": true,
+      "B_exact": true,
+      "concurrent_wall_s": 6.64,
+      "sequential_sum_s": 7.97,
+      "overlap_ratio": 0.833,
+      "genuine_overlap": true,
+      "A_demoted": 1803,
+      "B_demoted": 363
+    },
+    "reuse_after_concurrent": {
+      "token_exact": true,
+      "wall_s": 6.37
+    }
+  },
+  "health": {
+    "status": "ok",
+    "pool_size": 2,
+    "max_sessions": 2,
+    "model": "/Users/apple/open-discovery/torchless/models/smollm2-135m-q8_0.gguf",
+    "tpb": 8,
+    "n_ctx": 2048
+  },
+  "rss_mb_during": 611.9,
+  "shutdown_exit_code": 0
+}

@@ -166,14 +166,18 @@ def run_unmanaged(be: LlamaCppBackend, ids, max_tokens: int):
 
 
 class ServerState:
-    def __init__(self, model, pool_size, n_threads):
+    def __init__(self, model, pool_size, n_threads, max_sessions=None):
         self.model, self.pool_size = model, pool_size
+        self.max_sessions = max_sessions or pool_size
         self._pool: queue.Queue = queue.Queue()
         self._all = []
         for _ in range(pool_size):
             be = LlamaCppBackend(model, n_ctx=N_CTX, threads=n_threads, tokens_per_block=TPB, kv_mmap=True)
             self._all.append(be); self._pool.put(be)
         self._lock = threading.Lock()
+        self._session_cond = threading.Condition(self._lock)
+        self._inflight = {}       # session_id -> 1 while a request is in flight
+        self._session_stats = {}  # session_id -> counters
         self._serving = None
         # live-demo state (metrics + pressure coupling)
         self.budget_frac = 0.35
@@ -190,9 +194,16 @@ class ServerState:
             self.demoted_total += int(info.get("demoted", 0))
             self.ssd_written_total += int(info.get("ssd_bytes_written", 0))
             self.ssd_read_total += int(info.get("ssd_bytes_read", 0))
+            sid = info.get("session_id")
+            if sid:
+                ss = self._session_stats.setdefault(
+                    sid, {"requests": 0, "demoted": 0, "ssd_bytes_written": 0})
+                ss["requests"] += 1
+                ss["demoted"] += int(info.get("demoted", 0))
+                ss["ssd_bytes_written"] += int(info.get("ssd_bytes_written", 0))
             self.history.append({k: info.get(k) for k in
                                  ("arm", "latency_s", "demoted", "eviction", "ssd_bytes_written",
-                                  "ssd_bytes_read", "tier_counts_after_demote", "budget_frac")})
+                                  "ssd_read", "tier_counts_after_demote", "budget_frac", "session_id")})
             self.history = self.history[-30:]
 
     def metrics(self):
@@ -206,7 +217,10 @@ class ServerState:
                     "ssd_written_total": self.ssd_written_total, "ssd_read_total": self.ssd_read_total,
                     "budget_frac": self.budget_frac, "pressure_level": self.pressure_level,
                     "server_rss_peak_mb": round(resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1e6, 1),
-                    "squeezer": sq, "history": list(self.history)}
+                    "squeezer": sq, "history": list(self.history),
+                    "max_sessions": self.max_sessions,
+                    "active_sessions": sorted(self._inflight),
+                    "sessions": {k: dict(v) for k, v in self._session_stats.items()}}
 
     def checkout(self):
         return self._pool.get(timeout=120)
@@ -214,6 +228,24 @@ class ServerState:
     def checkin(self, be):
         _reset_backend(be)
         self._pool.put(be)
+
+    def acquire_session(self, sid, timeout=120):
+        """Block until sid has no in-flight request and admission allows it."""
+        deadline = time.monotonic() + timeout
+        with self._session_cond:
+            while True:
+                if sid not in self._inflight and len(self._inflight) < self.max_sessions:
+                    self._inflight[sid] = 1
+                    return True
+                remaining = deadline - time.monotonic()
+                if remaining <= 0:
+                    return False
+                self._session_cond.wait(timeout=min(0.5, remaining))
+
+    def release_session(self, sid):
+        with self._session_cond:
+            self._inflight.pop(sid, None)
+            self._session_cond.notify_all()
 
     def close_all(self):
         for be in self._all:
@@ -285,6 +317,7 @@ def make_handler(state: ServerState):
         def do_GET(self):
             if self.path == "/health":
                 self._send(200, {"status": "ok", "pool_size": state.pool_size,
+                                 "max_sessions": state.max_sessions,
                                  "model": state.model, "tpb": TPB, "n_ctx": N_CTX})
             elif self.path == "/metrics":
                 self._send(200, state.metrics())
@@ -325,13 +358,22 @@ def make_handler(state: ServerState):
             prompt = req.get("prompt", "")
             max_tokens = int(req.get("max_tokens", 24))
             arm = req.get("arm", "adaptive")
-            budget_frac = float(req.get("budget_frac", state.budget_frac))
+            budget_frac = max(0.0, min(1.0, float(req.get("budget_frac", state.budget_frac))))
             if arm not in ("adaptive", "ssd", "unmanaged"):
                 return self._send(400, {"error": f"unknown arm {arm!r}"})
-            be = state.checkout()
+            sid = str(req.get("session_id") or self.headers.get("X-Session-Id")
+                      or f"anon-{uuid.uuid4().hex[:8]}")
+            if not state.acquire_session(sid):
+                return self._send(503, {"error": "session admission timeout",
+                                        "session_id": sid, "max_sessions": state.max_sessions})
             req_id = uuid.uuid4().hex[:12]
             rss0 = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
+            be = None
             try:
+                try:
+                    be = state.checkout()
+                except Exception:
+                    return self._send(503, {"error": "backend pool timeout", "session_id": sid})
                 ids = be.tokenize(prompt)
                 if len(ids) + max_tokens > N_CTX - 16:
                     return self._send(400, {"error": "prompt+max_tokens exceeds n_ctx"})
@@ -340,7 +382,7 @@ def make_handler(state: ServerState):
                 else:
                     toks, info = run_managed(be, ids, arm, budget_frac, max_tokens, req_id)
                 lat = time.perf_counter() - t_start
-                info.update({"tokens": toks, "n_prompt_tokens": len(ids), "budget_frac": budget_frac,
+                info.update({"tokens": toks, "session_id": sid, "n_prompt_tokens": len(ids), "budget_frac": budget_frac,
                              "latency_s": round(lat, 4),
                              "throughput_tok_s": round(len(toks) / lat, 2) if lat > 0 else 0,
                              "rss_peak_mb": round(resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1e6, 1),
@@ -350,7 +392,9 @@ def make_handler(state: ServerState):
             except Exception as e:
                 self._send(500, {"error": f"{type(e).__name__}: {e}"})
             finally:
-                state.checkin(be)
+                if be is not None:
+                    state.checkin(be)
+                state.release_session(sid)
     return Handler
 
 
@@ -359,13 +403,16 @@ def main():
     ap.add_argument("--model", default=os.environ.get("MOSAIC_MODEL", "models/smollm2-135m-q8_0.gguf"))
     ap.add_argument("--port", type=int, default=18080)
     ap.add_argument("--pool", type=int, default=2)
-    ap.add_argument("--threads", type=int, default=2, help="llama threads per session context")
+    ap.add_argument("--threads", type=int, default=None, help="llama threads per session context (default: cpu//pool)")
+    ap.add_argument("--max-sessions", type=int, default=None, help="admission limit (default: pool size)")
     a = ap.parse_args()
+    if a.threads is None:
+        a.threads = max(1, (os.cpu_count() or 4) // max(1, a.pool))
     Path("build/exp_ssd").mkdir(parents=True, exist_ok=True)
-    state = ServerState(a.model, a.pool, a.threads)
+    state = ServerState(a.model, a.pool, a.threads, max_sessions=a.max_sessions)
     srv = ThreadingHTTPServer(("127.0.0.1", a.port), make_handler(state))
     state._serving = srv
-    print(f"mosaic_server on 127.0.0.1:{a.port} pool={a.pool} model={a.model}", flush=True)
+    print(f"mosaic_server on 127.0.0.1:{a.port} pool={a.pool} max_sessions={state.max_sessions} threads={a.threads} model={a.model}", flush=True)
     try:
         srv.serve_forever()
     finally:
