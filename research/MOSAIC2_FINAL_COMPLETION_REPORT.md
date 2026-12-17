@@ -1,0 +1,60 @@
+# MOSAIC 2.0 — Final Completion Report (execution cycle)
+
+Date: 2026-12-17
+Branch: `research/mosaic-software-factory` (HEAD at report time: see git log; pushed to origin)
+Scope: completion/audit mission per directive. No new feature scope. No threshold/protocol relaxation.
+
+## Non-negotiable rule compliance
+- Did not change 8 criteria, preregistered thresholds, or C2 protocol.
+- Did not fabricate measurements. C2 confirmatory was actually run to completion (9/9 blocks).
+- Preserved historical failures/pilots and `mosaic-v1.0` (untouched).
+- No merge/push-to-main/tag/release/arXiv upload performed.
+- Token-exactness preserved in all recorded runs.
+
+## What was executed this cycle
+- Phase 0 audit: `research/MOSAIC2_PHASE0_WORK_REGISTER.md`.
+- C2 confirmatory completed (preregistered, frozen 822316b): 9 paired blocks, seed=20261217, randomized order, 3-min cooldowns. Manifest + 36 result files + verdict committed.
+- C3 Linux PSI end-to-end attempt: built linux libllama.so + libmosaic.so in Docker (Ubuntu 22.04, x86_64), ran Option-B server inside Linux guest with real `/proc/pressure/memory` visible. Control and --psi-budget modes both served requests and shut down cleanly. Pressure hog did not produce a strong PSI avg10 spike; automatic PSI-driven budget shift not convincingly demonstrated. Partial artifact committed.
+- C4 SLO protocol drafted before implementation/eval: `research/MOSAIC2_SLO_PROTOCOL.md` (no code change; no eval run).
+- PSI live signal evidence: `benchmarks/results/mosaic2_psi_live_validation_20261217.json` (Colima guest /proc/pressure readable).
+
+## Criterion table
+
+| Criterion | Status | Evidence | Remaining blocker |
+|---|---|---|---|
+| C1 32 sessions | PARTIAL | `benchmarks/results/scheduler32_*.json` (32/32 exact); `benchmarks/results/soak_*.json` (160 req, 0 errors/leaks, RSS growth 18.3MB); `benchmarks/test_scheduler32.py`, `benchmarks/test_scheduler8.py`, `benchmarks/test_soak.py` | Integrated 32-session reliability under full pressure+predictor+SLO+C3-real-PSI not demonstrated as one protocol artifact |
+| C2 Predictor beats reactive | **FAIL** (preregistered) | `benchmarks/results/mosaic2_confirmatory_20261217_144934.json`, `benchmarks/results/mosaic2_c2_confirmatory_verdict_20261217.json` (9 blocks). G1 exactness PASS (2016/2016). P1 FAIL: median p95I ratio 0.916 (need <=0.90), 95% CI [0.691,1.160] crosses 1.0. G2 PASS (0.0pp). G3 PASS (1.023). G4 PASS (0.960). G5 FAIL (SSD 1.481 > 1.25). | Predictor did not beat reactive under frozen protocol; C2 criterion not met. A redesign would be MOSAIC 3.0 work (out of 2.0 scope) and cannot be used to rewrite this result. |
+| C3 Real Linux PSI controls memory decisions | PARTIAL | `benchmarks/results/mosaic2_psi_live_validation_20261217.json` (real PSI in Colima guest); `benchmarks/results/mosaic2_c3_psi_linux_e2e_20261217.json` (linux-built server ran in Docker/Colima, PSI available=true, control+psi-budget both rc=0). | No convincing demonstration that real PSI pressure changed budget/placement automatically (hog did not raise avg10/60 enough in constrained container; v2 also inconclusive). Needs a real pressure regime producing measurable PSI-driven budget transitions with recorded before/during/after placement decisions. |
+| C4 SLO protection | PARTIAL | `research/MOSAIC2_SLO_PROTOCOL.md` drafted; SLO class plumbing exists in server/trace. | No controlled SLO-vs-non-SLO comparison artifact with TTFT/TPOT/p95/p99/violation/fairness under identical workload/budget. |
+| C5 Token-exact correctness | PASS (all recorded runs) | 32/32 scheduler proof; 160/160 soak exact; 4 pre-freeze pilots 112/112 exact; 9-block confirmatory 2016/2016 exact; C3 Linux runs returned token responses without mismatch evidence. | Must remain invariant in any future integrated runs. |
+| C6 Long-running reliability | PARTIAL | 160-request soak 0 errors/mismatches, RSS growth 18.3MB, pins cleared (`soak_*.json`); clean shutdowns in pilots/confirmatory/C3. | No ASan/UBSan/TSan run in this cycle; no extended integrated long-run under combined pressure+SLO+PSI+predictor. |
+| C7 Reproducible baselines | PARTIAL | Trace/refs committed; 4 pilot baselines; full 9-block confirmatory reactive vs predictive with raw artifacts and verdict. | Comparison report is partial (C2 done; C4/SLO baseline missing; C3 baseline only partial). |
+| C8 Independent reproduction package | PARTIAL | v1 packages refreshed; 2.0 code/artifacts/plan/protocols on branch; C2 raw artifacts committed. | No clean-checkout end-to-end 2.0 reproduction run; Linux guest build steps not fully packaged; final paper not reconciled to final 2.0 negative/partial outcomes. |
+
+## C2 verdict (key result)
+**FAIL (honest).** Predictive controller did NOT demonstrably beat reactive on preregistered primary (p95I ratio median 0.916, CI [0.691,1.160]). SSD overhead guardrail also failed (1.481x). Exactness held. This is a publishable negative result; it means MOSAIC 2.0 criterion C2 is not satisfied by this predictor/config.
+
+## Tests/experiments executed
+- Pre-freeze pilots (4 configs) on 135M, trace v1: all 112/112 exact (artifacts committed earlier).
+- Confirmatory 9-block paired run: 2016/2016 exact, completed, verdict FAIL.
+- Linux build: libllama.so.1.0.0 and libmosaic.so built in Docker (Ubuntu 22.04).
+- C3 Linux guest server runs: control + psi-budget both rc=0, requests served.
+- py_compile checks on edited python files.
+
+## Commits created (this cycle, local dev branch, pushed to origin dev only)
+- 55b8d99, 4f1834a, 281c366, 822316b, 725c562, ac4be8f, 7f39523, 1de1a4d, c66216d, a9b70e0 (see `git log --oneline`).
+
+## External blockers (user-controlled)
+- ArXiv upload (user account).
+- Merge to main / tag / release authorization.
+- No public release/publish performed.
+
+## Final stop-rule assessment
+MOSAIC 2.0 is **NOT complete**. All 8 criteria do NOT pass with committed evidence.
+- C2: FAIL (preregistered).
+- C3: PARTIAL (PSI read in Linux, but automatic PSI-driven budget/placement transition not convincingly demonstrated).
+- C4: PARTIAL (no proof artifact).
+- C1/C6/C7/C8: PARTIAL.
+- C5: PASS (so far).
+
+Per stop rule: do not declare completion, do not add features, do not move goalposts. Next justified action (if continuing): produce a convincing C3 pressure demo showing real PSI-driven budget/placement change in Linux guest, then run C4 controlled comparison, then integrated long-run/repro package. Any predictor redesign is MOSAIC 3.0 scope (new work), not a 2.0 threshold change.
