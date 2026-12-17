@@ -56,5 +56,40 @@ improvement (predefined metric vs the previous controller/baseline), and
 reproducibility (script + raw artifact committed) are all demonstrated.
 Every step above must pass its exit condition before the next step starts.
 
+## MOSAIC 2.0 finish line (declared 2026-12-17 — scope frozen)
+
+MOSAIC 2.0 is complete when ALL of the following are demonstrated:
+
+1. 32 concurrent sessions work reliably (staged: 8 → 16 → 32, short contexts
+   first; 32K-context proof is single-session unless RAM allows more).
+2. Predictive control demonstrably improves on reactive control
+   (preregistered metric, identical workload trace).
+3. Real Linux pressure (PSI) drives autonomous placement decisions.
+4. SLO-aware scheduling measurably protects latency-sensitive requests.
+5. Outputs remain token-exact in every run.
+6. No cross-session corruption, leaks, or unresolved critical failures
+   (long-running soak test).
+7. Results reproducible against agreed baselines (static lossless +
+   reactive controller), scripts + raw artifacts committed.
+8. Final paper/code/benchmarks independently reproducible from the repo.
+
+Milestones: (1) scheduler 8→32 sessions, (2) PSI telemetry, (3) predictor
+on PSI+reuse history, (4) SLO classes, (5) autonomous end-to-end validation
+(arrivals/cancellations/pressure steps), (6) scale ladder within hardware
+limits (135M many sessions; 1.7B fewer sessions; 32K single-session;
+7B only if a suitable machine appears — not required for completion).
+Remote memory stays optional/out of the finish line.
+
+Planning estimate (not a promise): 9–15 focused weeks total
+(scheduler 2–3, PSI 1–2, predictor 2–3, SLO 2–3, integrated evaluation
++ paper 2–4), i.e. roughly 2–4 months including failed experiments.
+Hardware reality check: the current 16 GB laptop bounds simultaneous
+sessions × context; the session ladder therefore pairs session count with
+short contexts, and long-context proof is single-session.
+
+Scope freeze: new feature ideas go to a MOSAIC 3.0 list, never into 2.0.
+When criteria 1–8 above all pass, development stops and 2.0 is declared
+complete (paper submitted to the next venue window).
+
 Explicitly NOT to rebuild: dashboard, compression codecs/selectivity
 (closed negative result), storage tiers, HTTP server shell, 7B-for-scale.

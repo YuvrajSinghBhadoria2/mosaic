@@ -1,0 +1,88 @@
+{
+  "model": "/Users/apple/open-discovery/torchless/models/smollm2-135m-q8_0.gguf",
+  "n_sessions": 8,
+  "checks": {
+    "seq_0": {
+      "token_exact": true,
+      "wall_s": 3.14,
+      "demoted": 607
+    },
+    "seq_1": {
+      "token_exact": true,
+      "wall_s": 4.18,
+      "demoted": 724
+    },
+    "seq_2": {
+      "token_exact": true,
+      "wall_s": 3.05,
+      "demoted": 593
+    },
+    "seq_3": {
+      "token_exact": true,
+      "wall_s": 2.7,
+      "demoted": 489
+    },
+    "seq_4": {
+      "token_exact": true,
+      "wall_s": 3.1,
+      "demoted": 593
+    },
+    "seq_5": {
+      "token_exact": true,
+      "wall_s": 3.79,
+      "demoted": 652
+    },
+    "seq_6": {
+      "token_exact": true,
+      "wall_s": 2.94,
+      "demoted": 549
+    },
+    "seq_7": {
+      "token_exact": true,
+      "wall_s": 2.76,
+      "demoted": 535
+    },
+    "concurrent8": {
+      "all_exact": true,
+      "exact_per_session": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "demoted_per_session": [
+        607,
+        724,
+        593,
+        489,
+        593,
+        652,
+        549,
+        535
+      ],
+      "concurrent_wall_s": 6.24,
+      "sequential_sum_s": 25.67,
+      "overlap_ratio": 0.243,
+      "genuine_overlap": true,
+      "outputs_pairwise_distinct": true
+    },
+    "reuse_after_concurrent": {
+      "token_exact": true,
+      "wall_s": 3.26
+    }
+  },
+  "health": {
+    "status": "ok",
+    "pool_size": 8,
+    "max_sessions": 8,
+    "model": "/Users/apple/open-discovery/torchless/models/smollm2-135m-q8_0.gguf",
+    "tpb": 8,
+    "n_ctx": 2048
+  },
+  "rss_mb_during": 2038.2,
+  "shutdown_exit_code": 0
+}
