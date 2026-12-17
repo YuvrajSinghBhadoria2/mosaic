@@ -67,3 +67,10 @@ Per stop rule: do not declare completion, do not add features, do not move goalp
 ## Stop status (end of cycle)
 - C1 PARTIAL, C2 FAIL (preregistered), C3 PARTIAL, C4 PARTIAL (protocol only), C5 PASS so far, C6 PARTIAL, C7 PARTIAL, C8 PARTIAL.
 - MOSAIC 2.0 NOT COMPLETE. No freeze/tag/merge/publish.
+
+## C4 result (2026-12-17)
+- Minimal SLO mechanism implemented: `--slo-scheduling` interactive-priority admission (FIFO within class; no in-flight preemption).
+- Contention eval (4 sessions 2I/2B, pool=2, 5 rounds): `benchmarks/results/mosaic2_c4_slo_eval_20261217.json`.
+- Control: I p50 1.43s p95 1.48s, B p50 5.74s p95 5.83s, 0 violations, 0 errors.
+- Treatment: I p50 1.47s p95 1.82s, B p50 5.95s p95 6.56s, 0 violations, 0 errors.
+- Verdict: **PARTIAL/NO-DEMONSTRATED-BENEFIT** (no SLO violations in either arm; no >=10% interactive p95 improvement; not starved). C4 not PASS.
