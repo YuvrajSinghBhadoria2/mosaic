@@ -16,25 +16,7 @@ MOSAIC is a CPU-native memory orchestration system that decides, per KV block an
   <img alt="license" src="https://img.shields.io/badge/license-MIT-black">
 </p>
 
-```mermaid
-%%{init: {'theme':'base','themeVariables': {'primaryColor':'#0f172a','primaryTextColor':'#f8fafc','primaryBorderColor':'#38bdf8','lineColor':'#38bdf8','secondaryColor':'#111827','tertiaryColor':'#1e293b'}}}%%
-flowchart LR
-    A["Prompt / Session"] --> B["MOSAIC HTTP Server\npython/mosaic_server.py"]
-    B --> C["Scheduler\nFIFO admission • fair-share caps • sticky sessions"]
-    C --> D["Patched llama.cpp backend\nreal decode / KV access"]
-    D --> E["MOSAIC Block Manager (C++17)"]
-    E --> F["RAM\nhot KV blocks"]
-    E --> G["Compressed RAM\nzlib lossless"]
-    E --> H["SSD\nfile-per-block + CRC32 + fsync"]
-    F --> I["EMA Cost Model\nrestore-cost / byte"]
-    G --> I
-    H --> I
-    I --> J["Adaptive Controller\nbudget pressure -> demote cheapest"]
-    J --> E
-    E --> K["Exact bytes restored"]
-    K --> D
-    D --> L["Token-identical output"]
-```
+![MOSAIC system architecture](research/figures/architecture/arch_system.png)
 
 ---
 
@@ -54,7 +36,29 @@ So we built a system that **measures, decides, moves, restores, and verifies** �
 
 ---
 
-## Real request flow (what actually runs)
+## How it works (real architecture)
+
+<table>
+<tr>
+<td width="50%"><img src="research/figures/architecture/arch_pipeline.png" alt="MOSAIC pipeline" width="100%"></td>
+<td width="50%"><img src="research/figures/architecture/arch_controller.png" alt="MOSAIC controller" width="100%"></td>
+</tr>
+<tr>
+<td align="center"><sub>Pipeline: real serving path over patched llama.cpp</sub></td>
+<td align="center"><sub>Controller: EMA cost model + adaptive placement decision</sub></td>
+</tr>
+</table>
+
+<table>
+<tr>
+<td width="100%"><img src="research/figures/architecture/arch_lifecycle.png" alt="MOSAIC block lifecycle" width="100%"></td>
+</tr>
+<tr>
+<td align="center"><sub>Block lifecycle: RAM → compressed → SSD → exact restore</sub></td>
+</tr>
+</table>
+
+### Real request flow (actual runtime path)
 
 ```mermaid
 %%{init: {'theme':'base','themeVariables': {'actorBkg':'#0f172a','actorTextColor':'#f8fafc','actorBorder':'#38bdf8','signalColor':'#e2e8f0','signalTextColor':'#e2e8f0','labelBoxBkgColor':'#111827','labelBoxBorderColor':'#38bdf8','labelTextColor':'#f8fafc','loopTextColor':'#f8fafc','noteBkgColor':'#1e293b','noteTextColor':'#f8fafc'}}}%%
@@ -126,25 +130,48 @@ Not “close enough”. Not “probably same”.
 | SLO protection benefit (C4) | 0 SLO violations both arms; no ≥10% p95 improvement | ⚠️ partial |
 | End-to-end PSI-driven budget transition (C3) | PSI readable/wired; no convincing avg60 transition captured in constrained VM | ⚠️ partial |
 
-```mermaid
-%%{init: {'theme':'base','themeVariables': {'primaryColor':'#0f172a','primaryTextColor':'#f8fafc','primaryBorderColor':'#22c55e','lineColor':'#94a3b8','secondaryColor':'#111827','tertiaryColor':'#1e293b'}}}%%
-flowchart TB
-    subgraph PASS["Measured / PASS"]
-        P1["Token-exact outputs\n2016/2016 confirmatory"]
-        P2["213/213 tests\nASan+UBSan+fuzz clean"]
-        P3["32-session proof\n160-request soak"]
-        P4["Lossless adaptive > static SSD\n0.80x under shift"]
-    end
-    subgraph FAIL["Honest / FAIL-PARTIAL"]
-        F1["C2 predictive vs reactive\nFAIL (0.916 median, CI crosses 1.0)"]
-        F2["Lossy KV transparency\nFAIL"]
-        F3["Recompute path\nrejected (54-190x)"]
-        F4["C3 PSI auto-transition\nPARTIAL"]
-        F5["C4 SLO benefit\nPARTIAL"]
-    end
-    PASS --> H["Core MOSAIC = real\nMOSAIC2 full 8-criteria = not complete"]
-    FAIL --> H
-```
+### Real plots (from experiments)
+
+<table>
+<tr>
+<td width="50%"><img src="research/figures/exp03/live_pressure_response.png" alt="Live pressure response" width="100%"></td>
+<td width="50%"><img src="research/figures/exp03/makespans.png" alt="Makespans" width="100%"></td>
+</tr>
+<tr>
+<td align="center"><sub>Live pressure response (real run)</sub></td>
+<td align="center"><sub>Makespan comparison</sub></td>
+</tr>
+<tr>
+<td width="50%"><img src="research/figures/exp03/ratios.png" alt="Ratios" width="100%"></td>
+<td width="50%"><img src="research/figures/exp03/cross_platform.png" alt="Cross platform" width="100%"></td>
+</tr>
+<tr>
+<td align="center"><sub>Ratios / behavior under pressure</sub></td>
+<td align="center"><sub>Cross-platform evidence</sub></td>
+</tr>
+</table>
+
+<table>
+<tr>
+<td width="50%"><img src="research/figures/paper/fig_pareto.png" alt="Pareto" width="100%"></td>
+<td width="50%"><img src="research/figures/paper/fig_pressure.png" alt="Pressure figure" width="100%"></td>
+</tr>
+<tr>
+<td align="center"><sub>Pareto (quality/perf tradeoff view)</sub></td>
+<td align="center"><sub>Pressure behavior</sub></td>
+</tr>
+</table>
+
+<details>
+<summary><b>Live dashboard screenshots (real server run)</b></summary>
+<br>
+<table>
+<tr>
+<td width="50%"><img src="benchmarks/results/live_dashboard_screenshot_v2_20261215.png" alt="Dashboard screenshot" width="100%"></td>
+<td width="50%"><img src="benchmarks/results/live_dashboard_console_20261215.png" alt="Dashboard console" width="100%"></td>
+</tr>
+</table>
+</details>
 
 ---
 
