@@ -16,7 +16,7 @@ MOSAIC is a CPU-native memory orchestration system that decides, per KV block an
   <img alt="license" src="https://img.shields.io/badge/license-MIT-black">
 </p>
 
-![MOSAIC system architecture](research/figures/architecture/arch_system.png)
+![MOSAIC system architecture](research/figures/architecture/arch_system.svg)
 
 ---
 
@@ -40,8 +40,8 @@ So we built a system that **measures, decides, moves, restores, and verifies** â
 
 <table>
 <tr>
-<td width="50%"><img src="research/figures/architecture/arch_pipeline.png" alt="MOSAIC pipeline" width="100%"></td>
-<td width="50%"><img src="research/figures/architecture/arch_controller.png" alt="MOSAIC controller" width="100%"></td>
+<td width="50%"><img src="research/figures/architecture/arch_pipeline.svg" alt="MOSAIC pipeline" width="100%"></td>
+<td width="50%"><img src="research/figures/architecture/arch_controller.svg" alt="MOSAIC controller" width="100%"></td>
 </tr>
 <tr>
 <td align="center"><sub>Pipeline: real serving path over patched llama.cpp</sub></td>
@@ -51,7 +51,7 @@ So we built a system that **measures, decides, moves, restores, and verifies** â
 
 <table>
 <tr>
-<td width="100%"><img src="research/figures/architecture/arch_lifecycle.png" alt="MOSAIC block lifecycle" width="100%"></td>
+<td width="100%"><img src="research/figures/architecture/arch_lifecycle.svg" alt="MOSAIC block lifecycle" width="100%"></td>
 </tr>
 <tr>
 <td align="center"><sub>Block lifecycle: RAM â†’ compressed â†’ SSD â†’ exact restore</sub></td>
