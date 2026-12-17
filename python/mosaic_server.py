@@ -65,6 +65,21 @@ def _reset_backend(be: LlamaCppBackend) -> None:
     be._pos = 0
 
 
+def _truncate_backend(be: LlamaCppBackend, boundary: int) -> None:
+    """Remove seq-0 KV cells at positions >= boundary so the next decode
+    batch starting at `boundary` is consecutive (Y = X+1 in llama terms).
+    Cells < boundary are kept (prefix KV reuse)."""
+    L = be._lib
+    L.llama_get_memory.argtypes = [ctypes.c_void_p]
+    L.llama_get_memory.restype = ctypes.c_void_p
+    L.llama_memory_seq_rm.argtypes = [ctypes.c_void_p, ctypes.c_int32, ctypes.c_int32, ctypes.c_int32]
+    L.llama_memory_seq_rm.restype = ctypes.c_bool
+    mem = L.llama_get_memory(ctypes.c_void_p(be._ctx))
+    L.llama_memory_seq_rm(mem, 0, int(boundary), -1)
+    be._pos_per_seq[0] = int(boundary)
+    be._pos = int(boundary)
+
+
 def _meta_tier(h, seq, l, b):
     tsv, tcv, tiv, cov = (ctypes.c_int(0) for _ in range(4))
     rb = sb = ctypes.c_ulonglong(0)
@@ -161,6 +176,125 @@ def run_managed(be: LlamaCppBackend, ids, arm: str, budget_frac: float, max_toke
         _lib.mosaic_destroy(h)
 
 
+def run_managed_reuse(be: LlamaCppBackend, ids, arm: str, budget_frac: float, max_tokens: int, req_id: str, entry, budget_bytes_abs=None):
+    """Sticky adaptive turn with block-aligned KV reuse.
+
+    entry: {"handle":h, "ids":[...], "boundary":int} from the previous turn of
+    this session, or None. The pinned backend still holds prefix KV
+    in-context: truncate cells >= boundary, prime only ids[boundary:],
+    snapshot ALL blocks from llama (prefix included: llama rewrites some
+    prefix V rows during continuation prime, so restoring stale stored
+    prefix values would diverge), then demote/evict/restore as usual.
+    Returns (tokens, info, handle, new_boundary). A fresh handle is created
+    each turn (BlockManager put_block is sealed: existing block ids are
+    immutable, so re-snapshotting into the old handle would silently keep
+    stale blocks); the old handle is destroyed on success. Caller owns the
+    returned handle lifecycle (destroyed on session close/expiry)."""
+    kv_dim, n_layers = be.kv_dim, be.n_layers
+    gen1 = min(GEN1, max_tokens)
+    gen2 = max_tokens - gen1
+    boundary = 0
+    old_h = entry.get("handle") if entry else None
+    if entry and old_h:
+        pref = 0
+        for a, b in zip(entry["ids"], ids):
+            if a != b:
+                break
+            pref += 1
+        # snap_boundary = blocks actually stored in the MOSAIC handle (may lag
+        # the in-context boundary after unmanaged turns); fall back to boundary.
+        snap = entry.get("snap_boundary", entry.get("boundary", 0))
+        boundary = min(snap, (pref // TPB) * TPB)
+        if boundary < TPB:
+            boundary = 0
+    # Fresh handle every turn (see docstring: sealed put_block).
+    ssd_dir = f"build/exp_ssd/server_{req_id}"
+    req_bytes0 = (len(ids) + max_tokens) * n_layers * kv_dim * 2 * 4
+    b0 = int(req_bytes0 * budget_frac)
+    if budget_bytes_abs is not None:
+        b0 = min(b0, int(budget_bytes_abs))
+    h = _lib.mosaic_create(b0, ssd_dir.encode(), kv_dim, n_layers, TPB, 1, 0)
+    assert h, "mosaic_create failed"
+    if not old_h:
+        boundary = 0
+    req_bytes = (len(ids) + max_tokens) * n_layers * kv_dim * 2 * 4
+    budget = int(req_bytes * budget_frac)
+    if budget_bytes_abs is not None:
+        budget = min(budget, int(budget_bytes_abs))
+    _lib.mosaic_set_ram_budget(h, budget)
+    phases, eviction = {}, "none"
+    K = np.empty((TPB, kv_dim), dtype=np.float32); V = np.empty_like(K)
+    t0 = time.perf_counter()
+    transferred = 0  # prefix KV stays in-context on the pinned backend (no transfer/restore)
+    if boundary:
+        _truncate_backend(be, boundary)  # drop stale cells >= boundary; keep prefix cells
+    phases["restore_cached_s"] = time.perf_counter() - t0
+    t0 = time.perf_counter()
+    logits = _prime(be, ids[boundary:])
+    toks, next_logits = _greedy(be, gen1, logits)
+    phases["prefill_gen1_s"] = time.perf_counter() - t0
+    pos = be.position
+    nblocks = pos // TPB
+    tok_arr = (ctypes.c_int * len(ids))(*ids)
+    _lib.mosaic_set_tokens(h, 0, tok_arr, len(ids))
+    t0 = time.perf_counter()
+    for l in range(n_layers):
+        for b in range(nblocks):  # all blocks: prefix V rows are rewritten by llama during suffix prime
+            Kb, Vb = be.get_kv_block(l, b)
+            _lib.mosaic_put_block(h, 0, l, b, b * TPB, TPB, Kb.ctypes.data_as(_F32P), Vb.ctypes.data_as(_F32P))
+    phases["snapshot_s"] = time.perf_counter() - t0
+    t0 = time.perf_counter()
+    demoted = _lib.mosaic_enforce_budget(h)
+    phases["demote_s"] = time.perf_counter() - t0
+    t0 = time.perf_counter()
+    Z = np.zeros((TPB, kv_dim), dtype=np.float32)
+    tier_counts, reclaimed_bytes = {}, 0
+    for l in range(n_layers):
+        for b in range(nblocks):
+            tier = _meta_tier(h, 0, l, b)
+            tier_counts[tier] = tier_counts.get(tier, 0) + 1
+            if tier != 0:
+                rb = be.reclaim_block(l, b)
+                if rb >= 0:
+                    reclaimed_bytes += rb; eviction = "reclaim"
+                else:
+                    be.set_kv_block(l, b, Z, Z); eviction = "zeroing"
+    phases["evict_s"] = time.perf_counter() - t0
+    t0 = time.perf_counter()
+    for l in range(n_layers):
+        for b in range(nblocks):
+            ok = _lib.mosaic_get_block(h, 0, l, b, K.ctypes.data_as(_F32P), V.ctypes.data_as(_F32P))
+            assert ok, f"get_block failed l={l} b={b}"
+            be.set_kv_block(l, b, K, V)
+    phases["restore_s"] = time.perf_counter() - t0
+    t0 = time.perf_counter()
+    rest, _ = _greedy(be, gen2, next_logits)
+    phases["gen2_s"] = time.perf_counter() - t0
+    st = _stats(h)
+    info = {"arm": arm, "budget_bytes": int(budget),
+            "reused_tokens": int(boundary), "primed_tokens": int(len(ids) - boundary),
+            "phases_s": {kk: round(vv, 4) for kk, vv in phases.items()},
+            "demoted": int(demoted), "eviction": eviction,
+            "reclaimed_bytes": int(reclaimed_bytes),
+            "tier_counts_after_demote": {str(k): v for k, v in tier_counts.items()},
+            "ssd_bytes_written": int(st.get("ssd_bytes_written", 0)),
+            "ssd_bytes_read": int(st.get("ssd_bytes_read", 0)),
+            "blocks_snapshot": int(nblocks * n_layers),
+            "transferred_blocks": int(transferred)}
+    if old_h and old_h != h:
+        _lib.mosaic_destroy(old_h)  # new handle holds full snapshot; caller stores it
+    return toks + rest, info, h, (len(ids) // TPB) * TPB
+
+
+def run_unmanaged_reuse(be: LlamaCppBackend, ids, max_tokens: int, boundary: int):
+    """Sticky unmanaged turn: KV still in context; prime only the suffix."""
+    _truncate_backend(be, boundary)
+    logits = _prime(be, ids[boundary:])
+    toks, _ = _greedy(be, max_tokens, logits)
+    return toks, {"arm": "unmanaged", "reused_tokens": int(boundary),
+                  "primed_tokens": int(len(ids) - boundary)}
+
+
 def run_unmanaged(be: LlamaCppBackend, ids, max_tokens: int):
     logits = _prime(be, ids)
     toks, _ = _greedy(be, max_tokens, logits)
@@ -189,6 +323,7 @@ class ServerState:
         self._next_ticket = 0
         self._pinned = {}         # sticky session_id -> (backend, last_seen_ts)
         self._last_ids = {}       # session_id -> last prompt token ids (reuse telemetry)
+        self._kv_cache = {}       # session_id -> {"handle","ids","boundary"} (sticky reuse)
         self._serving = None
         # live-demo state (metrics + pressure coupling)
         self.budget_frac = 0.35
@@ -296,8 +431,26 @@ class ServerState:
         for sid in expired:
             be, _ = self._pinned.pop(sid)
             self._last_ids.pop(sid, None)
+            kvent = self._kv_cache.pop(sid, None)
+            if kvent and kvent.get("handle"):
+                try: _lib.mosaic_destroy(kvent["handle"])
+                except Exception: pass
             self.checkin(be)
         return expired
+
+    def kv_entry(self, sid):
+        with self._lock:
+            ent = self._kv_cache.get(sid)
+            return dict(ent) if ent else None
+
+    def store_kv_entry(self, sid, handle, ids, boundary, snap_boundary=None):
+        if sid.startswith("anon-"):
+            return
+        if snap_boundary is None:
+            snap_boundary = int(boundary) if handle else 0
+        with self._lock:
+            self._kv_cache[sid] = {"handle": handle, "ids": list(ids),
+                                   "boundary": int(boundary), "snap_boundary": int(snap_boundary)}
 
     def pinned_backend(self, sid):
         self._sweep_expired_pins()
@@ -318,6 +471,10 @@ class ServerState:
         with self._lock:
             ent = self._pinned.pop(sid, None)
             self._last_ids.pop(sid, None)
+            kvent = self._kv_cache.pop(sid, None)
+        if kvent and kvent.get("handle"):
+            try: _lib.mosaic_destroy(kvent["handle"])
+            except Exception: pass
         if ent:
             self.checkin(ent[0])
             return True
@@ -482,10 +639,11 @@ def make_handler(state: ServerState):
             sticky = bool(req.get("sticky")) and not sid.startswith("anon-")
             be = None
             try:
+                entry = state.kv_entry(sid) if sticky else None
+                was_pinned = False
                 if sticky:
                     be = state.pinned_backend(sid)
-                    if be is not None:
-                        _reset_backend(be)  # reused pin: clear stale KV/pos before re-prime (v0 affinity-only)
+                    was_pinned = be is not None
                 if be is None:
                     try:
                         be = state.checkout()
@@ -497,11 +655,33 @@ def make_handler(state: ServerState):
                 overlap = state.prefix_overlap(sid, ids)
                 if len(ids) + max_tokens > N_CTX - 16:
                     return self._send(400, {"error": "prompt+max_tokens exceeds n_ctx"})
+                reuse_bnd = 0
+                if entry:
+                    reuse_bnd = min(entry.get("boundary", 0), (overlap // TPB) * TPB)
+                use_reuse = bool(sticky and reuse_bnd >= TPB
+                                 and (arm == "unmanaged" or (arm == "adaptive" and entry.get("handle"))))
+                if was_pinned and not use_reuse:
+                    _reset_backend(be)  # reused pin without KV reuse: clear stale KV/pos before re-prime
                 if arm == "unmanaged":
-                    toks, info = run_unmanaged(be, ids, max_tokens)
+                    if use_reuse:
+                        toks, info = run_unmanaged_reuse(be, ids, max_tokens, reuse_bnd)
+                    else:
+                        toks, info = run_unmanaged(be, ids, max_tokens)
+                    if sticky:
+                        snap = (entry.get("snap_boundary", entry.get("boundary", 0))
+                                if entry and entry.get("handle") else 0)
+                        state.store_kv_entry(sid, entry.get("handle") if entry else None,
+                                             ids, (len(ids) // TPB) * TPB, snap_boundary=snap)
+                elif sticky and arm == "adaptive":
+                    toks, info, _h, _nb = run_managed_reuse(
+                        be, ids, arm, budget_frac, max_tokens, req_id, entry,
+                        budget_bytes_abs=state.session_byte_cap())
+                    state.store_kv_entry(sid, _h, ids, _nb, snap_boundary=_nb)
                 else:
                     toks, info = run_managed(be, ids, arm, budget_frac, max_tokens, req_id,
                                              budget_bytes_abs=state.session_byte_cap())
+                    if sticky:
+                        state.store_kv_entry(sid, None, ids, (len(ids) // TPB) * TPB, snap_boundary=0)
                 lat = time.perf_counter() - t_start
                 info.update({"tokens": toks, "session_id": sid, "sticky": sticky,
                              "prefix_overlap_tokens": overlap,

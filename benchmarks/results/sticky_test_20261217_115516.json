@@ -1,0 +1,91 @@
+{
+  "model": "/Users/apple/open-discovery/torchless/models/smollm2-135m-q8_0.gguf",
+  "checks": {
+    "interleaved_turns": {
+      "sA_t0": {
+        "token_exact": true,
+        "wall_s": 0.58,
+        "prefix_overlap_tokens": 0,
+        "reused_tokens": 0,
+        "primed_tokens": 22,
+        "n_prompt_tokens": 22,
+        "demoted": 41
+      },
+      "sB_t0": {
+        "token_exact": true,
+        "wall_s": 0.64,
+        "prefix_overlap_tokens": 0,
+        "reused_tokens": 0,
+        "primed_tokens": 26,
+        "n_prompt_tokens": 26,
+        "demoted": 65
+      },
+      "sA_t1": {
+        "token_exact": true,
+        "wall_s": 0.76,
+        "prefix_overlap_tokens": 21,
+        "reused_tokens": 16,
+        "primed_tokens": 21,
+        "n_prompt_tokens": 37,
+        "demoted": 81
+      },
+      "sB_t1": {
+        "token_exact": true,
+        "wall_s": 0.68,
+        "prefix_overlap_tokens": 25,
+        "reused_tokens": 24,
+        "primed_tokens": 21,
+        "n_prompt_tokens": 45,
+        "demoted": 100
+      },
+      "sA_t2": {
+        "token_exact": true,
+        "wall_s": 0.74,
+        "prefix_overlap_tokens": 36,
+        "reused_tokens": 32,
+        "primed_tokens": 24,
+        "n_prompt_tokens": 56,
+        "demoted": 146
+      },
+      "sB_t2": {
+        "token_exact": true,
+        "wall_s": 0.74,
+        "prefix_overlap_tokens": 44,
+        "reused_tokens": 40,
+        "primed_tokens": 24,
+        "n_prompt_tokens": 64,
+        "demoted": 165
+      }
+    },
+    "concurrent_sticky_t4": {
+      "A_exact": true,
+      "B_exact": true,
+      "distinct": true,
+      "A_reused": 48,
+      "B_reused": 56
+    },
+    "divergent_fallback": {
+      "token_exact": true,
+      "reused_tokens": 0,
+      "prefix_overlap_tokens": 0
+    },
+    "unmanaged_sticky_reuse": {
+      "token_exact": true,
+      "reused_tokens": 72
+    },
+    "adaptive_after_unmanaged": {
+      "token_exact": true,
+      "reused_tokens": 72
+    },
+    "pinned_before_close": [
+      "sA",
+      "sB"
+    ],
+    "pinned_after_close": [],
+    "anon_reuse_after_close": {
+      "token_exact": true
+    }
+  },
+  "reuse_potential_mean": 0.6134,
+  "shutdown_exit_code": 0
+}
