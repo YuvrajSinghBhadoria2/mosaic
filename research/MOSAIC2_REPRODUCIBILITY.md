@@ -9,10 +9,19 @@ Date: 2026-12-17. Scope: how to reproduce the core MOSAIC evidence and the MOSAI
 
 ## 2) Build (core)
 ```bash
+bash scripts/reproduce_core.sh
+# or manually:
 cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
 cmake --build build -j4
 ./build/mosaic_tests          # expect: 213 passed, 0 failed
 ./build/fuzz_smoke 1 50000    # expect: no crash
+```
+
+ASan/UBSan (optional):
+```bash
+cmake -S . -B build-asan -DCMAKE_BUILD_TYPE=Debug -DMOSAIC_SANITIZERS=ON
+cmake --build build-asan -j4
+./build-asan/mosaic_tests
 ```
 
 ## 3) Server / MOSAIC2 runs
