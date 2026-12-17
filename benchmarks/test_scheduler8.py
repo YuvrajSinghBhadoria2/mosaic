@@ -61,7 +61,8 @@ def main():
     env = dict(os.environ, MOSAIC_MODEL=MODEL)
     log = open("/tmp/mosaic_scheduler8.log", "w")
     proc = subprocess.Popen([sys.executable, "python/mosaic_server.py", "--model", MODEL,
-                             "--port", str(PORT), "--pool", str(NSESSIONS), "--threads", "1"],
+                             "--port", str(PORT), "--pool", str(NSESSIONS), "--threads", "1",
+                             "--total-ram-budget-mb", "1024"],
                             cwd=ROOT, env=env, stdout=log, stderr=subprocess.STDOUT)
     results = {"model": MODEL, "n_sessions": NSESSIONS, "checks": {}}
     try:
@@ -117,14 +118,18 @@ def main():
         demoted = [out[i][0].get("demoted") for i in range(NSESSIONS)]
         distinct = len({tuple(out[i][0].get("tokens") or ()) for i in range(NSESSIONS)}) == NSESSIONS
         overlap = conc_wall < 0.92 * seq_sum
+        budgets = [out[i][0].get("budget_bytes") for i in range(NSESSIONS)]
+        cap_ok = all(b is not None and b <= 1024_000_000 // NSESSIONS + 1 for b in budgets)
         results["checks"]["concurrent8"] = {
             "all_exact": all(exact), "exact_per_session": exact,
-            "demoted_per_session": demoted,
+            "demoted_per_session": demoted, "budget_bytes_per_session": budgets,
+            "per_session_cap_ok": bool(cap_ok),
             "concurrent_wall_s": round(conc_wall, 2), "sequential_sum_s": round(seq_sum, 2),
             "overlap_ratio": round(conc_wall / seq_sum, 3) if seq_sum else None,
             "genuine_overlap": bool(overlap), "outputs_pairwise_distinct": distinct}
         print(f"concurrent8: exact={exact} distinct={distinct} wall={conc_wall:.1f}s vs seq_sum={seq_sum:.1f}s overlap={overlap}", flush=True)
         assert all(exact), "concurrent session not token-exact (cross-session contamination?)"
+        assert cap_ok, f"per-session budget cap violated: {budgets}"
         assert distinct, "concurrent outputs not pairwise distinct (session mix-up?)"
         assert overlap, "no wall-clock overlap at pool=8"
 

@@ -1,0 +1,100 @@
+{
+  "model": "/Users/apple/open-discovery/torchless/models/smollm2-135m-q8_0.gguf",
+  "n_sessions": 8,
+  "checks": {
+    "seq_0": {
+      "token_exact": true,
+      "wall_s": 2.4,
+      "demoted": 607
+    },
+    "seq_1": {
+      "token_exact": true,
+      "wall_s": 3.32,
+      "demoted": 724
+    },
+    "seq_2": {
+      "token_exact": true,
+      "wall_s": 2.46,
+      "demoted": 593
+    },
+    "seq_3": {
+      "token_exact": true,
+      "wall_s": 2.14,
+      "demoted": 489
+    },
+    "seq_4": {
+      "token_exact": true,
+      "wall_s": 2.52,
+      "demoted": 593
+    },
+    "seq_5": {
+      "token_exact": true,
+      "wall_s": 2.91,
+      "demoted": 652
+    },
+    "seq_6": {
+      "token_exact": true,
+      "wall_s": 2.34,
+      "demoted": 549
+    },
+    "seq_7": {
+      "token_exact": true,
+      "wall_s": 2.17,
+      "demoted": 535
+    },
+    "concurrent8": {
+      "all_exact": true,
+      "exact_per_session": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "demoted_per_session": [
+        607,
+        724,
+        593,
+        489,
+        593,
+        652,
+        549,
+        535
+      ],
+      "budget_bytes_per_session": [
+        4338432,
+        5112576,
+        4144895,
+        3580416,
+        4144895,
+        4531968,
+        3951359,
+        3757823
+      ],
+      "per_session_cap_ok": true,
+      "concurrent_wall_s": 5.85,
+      "sequential_sum_s": 20.27,
+      "overlap_ratio": 0.289,
+      "genuine_overlap": true,
+      "outputs_pairwise_distinct": true
+    },
+    "reuse_after_concurrent": {
+      "token_exact": true,
+      "wall_s": 2.69
+    }
+  },
+  "health": {
+    "status": "ok",
+    "pool_size": 8,
+    "max_sessions": 8,
+    "total_ram_budget_bytes": 1024000000,
+    "model": "/Users/apple/open-discovery/torchless/models/smollm2-135m-q8_0.gguf",
+    "tpb": 8,
+    "n_ctx": 2048
+  },
+  "rss_mb_during": 2106.0,
+  "shutdown_exit_code": 0
+}

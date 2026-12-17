@@ -82,7 +82,7 @@ def _stats(h):
         return {}
 
 
-def run_managed(be: LlamaCppBackend, ids, arm: str, budget_frac: float, max_tokens: int, req_id: str):
+def run_managed(be: LlamaCppBackend, ids, arm: str, budget_frac: float, max_tokens: int, req_id: str, budget_bytes_abs=None):
     """One managed request on an exclusively-checked-out backend.
     Returns (tokens, info). Caller owns backend checkout/reset/close."""
     kv_dim, n_layers = be.kv_dim, be.n_layers
@@ -91,6 +91,8 @@ def run_managed(be: LlamaCppBackend, ids, arm: str, budget_frac: float, max_toke
     ssd_dir = f"build/exp_ssd/server_{req_id}"
     req_bytes = (len(ids) + max_tokens) * n_layers * kv_dim * 2 * 4
     budget = int(req_bytes * budget_frac) if arm == "adaptive" else int(req_bytes * 2)
+    if arm == "adaptive" and budget_bytes_abs is not None:
+        budget = min(budget, int(budget_bytes_abs))
     h = _lib.mosaic_create(budget, ssd_dir.encode(), kv_dim, n_layers, TPB, 1, 0)
     assert h, "mosaic_create failed"
     phases, eviction = {}, "none"
@@ -118,7 +120,7 @@ def run_managed(be: LlamaCppBackend, ids, arm: str, budget_frac: float, max_toke
                     _lib.mosaic_move_block(h, 0, l, b, TIER_SSD, CODEC_RAW)
             demoted = n_layers * nblocks
         elif arm == "adaptive":
-            _lib.mosaic_set_ram_budget(h, int(req_bytes * budget_frac))
+            _lib.mosaic_set_ram_budget(h, budget)
             demoted = _lib.mosaic_enforce_budget(h)
         phases["demote_s"] = time.perf_counter() - t0
         # Evict: real page reclaim (munmap) per demoted block; zeroing fallback.
@@ -147,7 +149,7 @@ def run_managed(be: LlamaCppBackend, ids, arm: str, budget_frac: float, max_toke
         rest, _ = _greedy(be, gen2, next_logits)
         phases["gen2_s"] = time.perf_counter() - t0
         st = _stats(h)
-        info = {"arm": arm, "phases_s": {k: round(v, 4) for k, v in phases.items()},
+        info = {"arm": arm, "budget_bytes": int(budget), "phases_s": {k: round(v, 4) for k, v in phases.items()},
                 "demoted": int(demoted), "eviction": eviction,
                 "reclaimed_bytes": int(reclaimed_bytes),
                 "tier_counts_after_demote": {str(k): v for k, v in tier_counts.items()},
@@ -166,9 +168,10 @@ def run_unmanaged(be: LlamaCppBackend, ids, max_tokens: int):
 
 
 class ServerState:
-    def __init__(self, model, pool_size, n_threads, max_sessions=None):
+    def __init__(self, model, pool_size, n_threads, max_sessions=None, total_ram_budget_bytes=None):
         self.model, self.pool_size = model, pool_size
         self.max_sessions = max_sessions or pool_size
+        self.total_ram_budget_bytes = total_ram_budget_bytes
         self._pool: queue.Queue = queue.Queue()
         self._all = []
         for _ in range(pool_size):
@@ -178,6 +181,8 @@ class ServerState:
         self._session_cond = threading.Condition(self._lock)
         self._inflight = {}       # session_id -> 1 while a request is in flight
         self._session_stats = {}  # session_id -> counters
+        self._waiters = []        # FIFO admission tickets
+        self._next_ticket = 0
         self._serving = None
         # live-demo state (metrics + pressure coupling)
         self.budget_frac = 0.35
@@ -219,6 +224,7 @@ class ServerState:
                     "server_rss_peak_mb": round(resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1e6, 1),
                     "squeezer": sq, "history": list(self.history),
                     "max_sessions": self.max_sessions,
+                    "total_ram_budget_bytes": self.total_ram_budget_bytes,
                     "active_sessions": sorted(self._inflight),
                     "sessions": {k: dict(v) for k, v in self._session_stats.items()}}
 
@@ -230,17 +236,37 @@ class ServerState:
         self._pool.put(be)
 
     def acquire_session(self, sid, timeout=120):
-        """Block until sid has no in-flight request and admission allows it."""
+        """FIFO admission: block until sid is at ticket head, has no in-flight
+        request, and active sessions < max_sessions."""
         deadline = time.monotonic() + timeout
         with self._session_cond:
-            while True:
-                if sid not in self._inflight and len(self._inflight) < self.max_sessions:
-                    self._inflight[sid] = 1
-                    return True
-                remaining = deadline - time.monotonic()
-                if remaining <= 0:
-                    return False
-                self._session_cond.wait(timeout=min(0.5, remaining))
+            ticket = self._next_ticket
+            self._next_ticket += 1
+            self._waiters.append(ticket)
+            try:
+                while True:
+                    if (self._waiters and self._waiters[0] == ticket
+                            and sid not in self._inflight
+                            and len(self._inflight) < self.max_sessions):
+                        self._waiters.pop(0)
+                        self._inflight[sid] = 1
+                        self._session_cond.notify_all()
+                        return True
+                    remaining = deadline - time.monotonic()
+                    if remaining <= 0:
+                        return False
+                    self._session_cond.wait(timeout=min(0.5, remaining))
+            finally:
+                if ticket in self._waiters:
+                    self._waiters.remove(ticket)
+                    self._session_cond.notify_all()
+
+    def session_byte_cap(self):
+        """Absolute per-session RAM cap = aggregate cap / active sessions (or None)."""
+        if not self.total_ram_budget_bytes:
+            return None
+        with self._lock:
+            return self.total_ram_budget_bytes // max(1, len(self._inflight))
 
     def release_session(self, sid):
         with self._session_cond:
@@ -318,6 +344,7 @@ def make_handler(state: ServerState):
             if self.path == "/health":
                 self._send(200, {"status": "ok", "pool_size": state.pool_size,
                                  "max_sessions": state.max_sessions,
+                                 "total_ram_budget_bytes": state.total_ram_budget_bytes,
                                  "model": state.model, "tpb": TPB, "n_ctx": N_CTX})
             elif self.path == "/metrics":
                 self._send(200, state.metrics())
@@ -380,7 +407,8 @@ def make_handler(state: ServerState):
                 if arm == "unmanaged":
                     toks, info = run_unmanaged(be, ids, max_tokens)
                 else:
-                    toks, info = run_managed(be, ids, arm, budget_frac, max_tokens, req_id)
+                    toks, info = run_managed(be, ids, arm, budget_frac, max_tokens, req_id,
+                                             budget_bytes_abs=state.session_byte_cap())
                 lat = time.perf_counter() - t_start
                 info.update({"tokens": toks, "session_id": sid, "n_prompt_tokens": len(ids), "budget_frac": budget_frac,
                              "latency_s": round(lat, 4),
@@ -405,11 +433,13 @@ def main():
     ap.add_argument("--pool", type=int, default=2)
     ap.add_argument("--threads", type=int, default=None, help="llama threads per session context (default: cpu//pool)")
     ap.add_argument("--max-sessions", type=int, default=None, help="admission limit (default: pool size)")
+    ap.add_argument("--total-ram-budget-mb", type=int, default=None, help="aggregate MOSAIC RAM cap in MB, split across active sessions")
     a = ap.parse_args()
     if a.threads is None:
         a.threads = max(1, (os.cpu_count() or 4) // max(1, a.pool))
     Path("build/exp_ssd").mkdir(parents=True, exist_ok=True)
-    state = ServerState(a.model, a.pool, a.threads, max_sessions=a.max_sessions)
+    state = ServerState(a.model, a.pool, a.threads, max_sessions=a.max_sessions,
+                        total_ram_budget_bytes=(a.total_ram_budget_mb * 1_000_000 if a.total_ram_budget_mb else None))
     srv = ThreadingHTTPServer(("127.0.0.1", a.port), make_handler(state))
     state._serving = srv
     print(f"mosaic_server on 127.0.0.1:{a.port} pool={a.pool} max_sessions={state.max_sessions} threads={a.threads} model={a.model}", flush=True)
