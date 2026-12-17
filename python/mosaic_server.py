@@ -302,11 +302,12 @@ def run_unmanaged(be: LlamaCppBackend, ids, max_tokens: int):
 
 
 class ServerState:
-    def __init__(self, model, pool_size, n_threads, max_sessions=None, total_ram_budget_bytes=None, predictor=False, psi_budget=False, sticky_ttl=300):
+    def __init__(self, model, pool_size, n_threads, max_sessions=None, total_ram_budget_bytes=None, predictor=False, psi_budget=False, sticky_ttl=300, predictor_v2=False):
         self.model, self.pool_size = model, pool_size
         self.max_sessions = max_sessions or pool_size
         self.total_ram_budget_bytes = total_ram_budget_bytes
         self.predictor_on = predictor
+        self.predictor_v2_on = predictor_v2
         self.psi_budget_on = psi_budget
         self.sticky_ttl = sticky_ttl
         self.reqs_since_level = 0
@@ -324,6 +325,13 @@ class ServerState:
         self._pinned = {}         # sticky session_id -> (backend, last_seen_ts)
         self._last_ids = {}       # session_id -> last prompt token ids (reuse telemetry)
         self._kv_cache = {}       # session_id -> {"handle","ids","boundary"} (sticky reuse)
+        # predictor v2 state (causal; updated only from completed requests)
+        self._reuse_ema = {}
+        self._reuse_obs_sum = 0.0
+        self._reuse_obs_count = 0
+        self._phase_lengths = []
+        self._last_budget_delta = 0.0
+        self.predictor_log = []
         self._serving = None
         # live-demo state (metrics + pressure coupling)
         self.budget_frac = 0.35
@@ -348,11 +356,82 @@ class ServerState:
                                          snap.get("some_avg60", 0.0) / 20.0))
                 level = max(self.pressure_level, psi_level)
                 frac = round(max(0.2, min(1.0, 1.0 - 0.8 * level)), 3)
-        if (self.predictor_on and not psi_active
+        if (self.predictor_on and not self.predictor_v2_on and not psi_active
                 and abs(self.pressure_level - 0.35) < 1e-9 and self.reqs_since_level >= 12):
             prog = min(1.0, max(0.0, (self.reqs_since_level - 12) / 4.0))
             frac = max(0.2, round(0.72 - 0.28 * prog, 3))
         return frac
+
+    # --- predictor v2 (Step 3c pilot; causal reuse+pressure forecast, class weights) ---
+    def reuse_forecast(self, sid):
+        with self._lock:
+            if sid in self._reuse_ema:
+                return self._reuse_ema[sid]
+            if self._reuse_obs_count:
+                return self._reuse_obs_sum / self._reuse_obs_count
+            return 0.0
+
+    def observe_reuse(self, sid, overlap, n_prompt):
+        if sid.startswith("anon-") or n_prompt <= 0:
+            return
+        frac = overlap / n_prompt
+        with self._lock:
+            self._reuse_obs_sum += frac
+            self._reuse_obs_count += 1
+            prev = self._reuse_ema.get(sid)
+            self._reuse_ema[sid] = frac if prev is None else 0.5 * prev + 0.5 * frac
+
+    def note_budget_phase(self, completed_reqs, delta):
+        with self._lock:
+            if completed_reqs > 0:
+                self._phase_lengths.append(int(completed_reqs))
+                self._phase_lengths = self._phase_lengths[-8:]
+            if delta:
+                self._last_budget_delta = float(delta)
+
+    def _forecast_next_budget(self, current_frac):
+        with self._lock:
+            lengths = list(self._phase_lengths)
+            delta = self._last_budget_delta
+            since = self.reqs_since_level
+        if not lengths or delta == 0.0:
+            return current_frac, False, 0.0
+        L = sorted(lengths)[len(lengths) // 2]
+        start = max(0, L - 2)
+        if since < start:
+            return current_frac, False, 0.0
+        prog = min(1.0, (since - start) / 2.0)
+        fc = max(0.05, min(1.0, current_frac + delta))
+        return fc, True, prog
+
+    def predictor_adjust(self, sid, slo_class, base_frac):
+        """Causal v2 adjustment of the reactive budget for one request.
+        Order (frozen for pilot): pressure-step glide -> class weight
+        (interactive 1.0 / batch 0.5) -> reuse boost (+0.15 if p_reuse>=0.3),
+        clamped [0.05, 1.0]. Logs inputs hash + both budgets."""
+        import hashlib
+        p_reuse = self.reuse_forecast(sid)
+        fc, triggered, prog = self._forecast_next_budget(base_frac)
+        adj = base_frac + (fc - base_frac) * prog if triggered else base_frac
+        w_class = 0.5 if slo_class == "batch" else 1.0
+        adj *= w_class
+        if p_reuse >= 0.3:
+            adj = min(1.0, adj + 0.15)
+        adj = max(0.05, min(1.0, adj))
+        inputs = {"sid": sid, "slo_class": slo_class, "base_frac": base_frac,
+                  "p_reuse": round(p_reuse, 4), "phase_lengths": list(self._phase_lengths),
+                  "reqs_since_level": self.reqs_since_level, "last_delta": self._last_budget_delta}
+        ihash = hashlib.sha256(json.dumps(inputs, sort_keys=True).encode()).hexdigest()[:12]
+        info = {"p_reuse": round(p_reuse, 4), "budget_reactive": base_frac,
+                "budget_predictive": round(adj, 4), "w_class": w_class,
+                "forecast_triggered": bool(triggered),
+                "forecast_budget": round(fc, 4) if triggered else None,
+                "forecast_progress": round(prog, 3), "slo_class": slo_class,
+                "inputs_hash": ihash}
+        with self._lock:
+            self.predictor_log.append({"ts": round(time.time(), 3), "session_id": sid, **info})
+            self.predictor_log = self.predictor_log[-500:]
+        return adj, info
 
     def record(self, info: dict):
         with self._lock:
@@ -389,7 +468,11 @@ class ServerState:
                     "total_ram_budget_bytes": self.total_ram_budget_bytes,
                     "active_sessions": sorted(self._inflight),
                     "sessions": {k: dict(v) for k, v in self._session_stats.items()},
-                    "pinned_sessions": sorted(self._pinned)}
+                    "pinned_sessions": sorted(self._pinned),
+                    "predictor_v2": {"on": self.predictor_v2_on,
+                                     "phase_lengths": list(self._phase_lengths),
+                                     "last_budget_delta": self._last_budget_delta,
+                                     "log_tail": list(self.predictor_log[-20:])}}
 
     def checkout(self):
         return self._pool.get(timeout=120)
@@ -611,9 +694,12 @@ def make_handler(state: ServerState):
                 target_mb = int(level * 6144)
                 Path("build/exp_ssd").mkdir(parents=True, exist_ok=True)
                 Path("build/exp_ssd/pressure_target_mb.txt").write_text(str(target_mb))
+                old_frac = state.budget_frac
+                new_frac = round(1.0 - level * 0.8, 3)  # level0->1.0 ample, level1->0.2 tight
+                state.note_budget_phase(state.reqs_since_level, new_frac - old_frac)
                 state.pressure_level = level
                 state.reqs_since_level = 0
-                state.budget_frac = round(1.0 - level * 0.8, 3)  # level0->1.0 ample, level1->0.2 tight
+                state.budget_frac = new_frac
                 return self._send(200, {"pressure_level": level, "squeezer_target_mb": target_mb,
                                         "budget_frac": state.budget_frac})
             if self.path == "/session/close":
@@ -631,6 +717,12 @@ def make_handler(state: ServerState):
                 return self._send(400, {"error": f"unknown arm {arm!r}"})
             sid = str(req.get("session_id") or self.headers.get("X-Session-Id")
                       or f"anon-{uuid.uuid4().hex[:8]}")
+            slo_class = str(req.get("slo_class", "interactive")).lower()
+            if slo_class not in ("interactive", "batch"):
+                slo_class = "interactive"
+            pred_info = None
+            if state.predictor_v2_on and arm == "adaptive":
+                budget_frac, pred_info = state.predictor_adjust(sid, slo_class, budget_frac)
             if not state.acquire_session(sid):
                 return self._send(503, {"error": "session admission timeout",
                                         "session_id": sid, "max_sessions": state.max_sessions})
@@ -690,7 +782,10 @@ def make_handler(state: ServerState):
                              "throughput_tok_s": round(len(toks) / lat, 2) if lat > 0 else 0,
                              "rss_peak_mb": round(resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1e6, 1),
                              "concurrency_model": "one backend instance per session; parallel decode across sessions"})
+                if pred_info is not None:
+                    info["predictor_v2"] = pred_info
                 state.note_turn(sid, ids)
+                state.observe_reuse(sid, overlap, len(ids))
                 state.record(info)
                 self._send(200, info)
             except Exception as e:
@@ -716,16 +811,18 @@ def main():
     ap.add_argument("--predictor", action="store_true", help="enable v0 pressure-step forecaster (glide budget before forecast step)")
     ap.add_argument("--psi-budget", action="store_true", help="couple budget to Linux PSI when available (no-op off-Linux)")
     ap.add_argument("--sticky-ttl", type=int, default=300, help="pinned-session idle expiry seconds")
+    ap.add_argument("--predictor-v2", action="store_true", help="enable v2 reuse+pressure forecast with SLO class weights (pilot)")
     a = ap.parse_args()
     if a.threads is None:
         a.threads = max(1, (os.cpu_count() or 4) // max(1, a.pool))
     Path("build/exp_ssd").mkdir(parents=True, exist_ok=True)
     state = ServerState(a.model, a.pool, a.threads, max_sessions=a.max_sessions,
                         total_ram_budget_bytes=(a.total_ram_budget_mb * 1_000_000 if a.total_ram_budget_mb else None),
-                        predictor=a.predictor, psi_budget=a.psi_budget, sticky_ttl=a.sticky_ttl)
+                        predictor=a.predictor, psi_budget=a.psi_budget, sticky_ttl=a.sticky_ttl,
+                        predictor_v2=a.predictor_v2)
     srv = ThreadingHTTPServer(("127.0.0.1", a.port), make_handler(state))
     state._serving = srv
-    print(f"mosaic_server on 127.0.0.1:{a.port} pool={a.pool} max_sessions={state.max_sessions} threads={a.threads} predictor={a.predictor} psi_budget={a.psi_budget} model={a.model}", flush=True)
+    print(f"mosaic_server on 127.0.0.1:{a.port} pool={a.pool} max_sessions={state.max_sessions} threads={a.threads} predictor={a.predictor} predictor_v2={a.predictor_v2} psi_budget={a.psi_budget} model={a.model}", flush=True)
     try:
         srv.serve_forever()
     finally:
