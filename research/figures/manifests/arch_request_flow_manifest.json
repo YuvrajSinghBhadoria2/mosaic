@@ -1,0 +1,10 @@
+{
+  "figure": "arch_request_flow",
+  "kind": "architecture",
+  "generated_utc": "2026-12-17T15:56:28Z",
+  "script": "fig09_request_flow_svg.py",
+  "script_sha256": "ba0d353dd2ec82ef025ff2905d2590fe375cac76851024e7c7b86dc84eeba6af",
+  "renderer": "hand-authored SVG (mosaicfig/svg3.py, premium style) -> CairoSVG",
+  "note": "diagram from source inspection; no benchmark data plotted",
+  "data_availability": "DIAGRAM (source inspection; no experimental data)"
+}

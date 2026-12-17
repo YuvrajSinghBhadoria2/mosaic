@@ -60,37 +60,9 @@ So we built a system that **measures, decides, moves, restores, and verifies** �
 
 ### Real request flow (actual runtime path)
 
-```mermaid
-%%{init: {'theme':'base','themeVariables': {'actorBkg':'#0f172a','actorTextColor':'#f8fafc','actorBorder':'#38bdf8','signalColor':'#e2e8f0','signalTextColor':'#e2e8f0','labelBoxBkgColor':'#111827','labelBoxBorderColor':'#38bdf8','labelTextColor':'#f8fafc','loopTextColor':'#f8fafc','noteBkgColor':'#1e293b','noteTextColor':'#f8fafc'}}}%%
-sequenceDiagram
-    autonumber
-    participant Client as Client/Session
-    participant Server as mosaic_server.py
-    participant Sched as Scheduler/Admission
-    participant Llama as Patched llama.cpp
-    participant BM as BlockManager C++
-    participant Store as RAM / Zlib / SSD
+![Real request flow](research/figures/architecture/arch_request_flow.svg)
 
-    Client->>Server: POST /completion (prompt, session, SLO class)
-    Server->>Sched: acquire_session() + fair-share budget
-    Sched-->>Server: admitted (or queued)
-    Server->>Llama: decode(prefill/gen)
-    Llama->>BM: block access / pressure signal
-    BM->>BM: estimate restore cost per byte (EMA)
-    alt over budget
-        BM->>Store: demote cheapest blocks (lossless)
-        Store-->>BM: bytes written + checksum
-    end
-    alt needed block not in RAM
-        BM->>Store: restore exact bytes
-        Store-->>BM: CRC/size validated bytes
-        BM-->>Llama: KV block restored
-    end
-    Llama-->>Server: generated tokens
-    Server-->>Client: response (token-exact target)
-```
-
-This is the real Option-B path: custom HTTP serving over patched `libllama`, with MOSAIC making placement decisions.
+<sub>Real Option-B path: custom HTTP serving over patched <code>libllama</code> (mosaic_server.py) → FIFO/fair-share admission → patched llama.cpp decode → MOSAIC C++ block manager decides RAM / zlib / SSD placement → exact bytes restored → token-identical response.</sub>
 
 ---
 
