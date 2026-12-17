@@ -50,6 +50,21 @@ try:
     _lib.mosaic_accel_kernel_ok.argtypes = []
 except AttributeError:
     pass  # older libmosaic: gate falls back to unverified -> refuse accel path
+try:
+    _lib.mosaic_psi_snapshot_json.restype = ctypes.c_int
+    _lib.mosaic_psi_snapshot_json.argtypes = [ctypes.c_char_p, ctypes.c_int]
+except AttributeError:
+    pass  # older libmosaic: PSI snapshot unavailable
+
+
+def psi_snapshot():
+    """Linux PSI snapshot dict (available=false off-Linux / on older libs)."""
+    try:
+        buf = ctypes.create_string_buffer(1024)
+        n = _lib.mosaic_psi_snapshot_json(buf, 1024)
+        return json.loads(buf.value.decode()) if n > 0 else {"available": False}
+    except Exception:
+        return {"available": False}
 _lib.mosaic_create.restype = _CP
 _lib.mosaic_create.argtypes = [ctypes.c_ulonglong, ctypes.c_char_p, ctypes.c_int,
                                ctypes.c_int, ctypes.c_int, ctypes.c_int, ctypes.c_int]

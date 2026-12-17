@@ -1,5 +1,6 @@
 #include "mosaic/pressure.hpp"
 #include <algorithm>
+#include <sstream>
 
 #if defined(__APPLE__)
 #include <mach/mach.h>
@@ -63,6 +64,40 @@ double PressureMonitor::pressure_ratio() const {
         (double)r.compressor_pages / std::max(1.0, (double)(r.active_pages + r.compressor_pages));
     double p = 0.6 * (1.0 - free_ratio) + 0.4 * compressor_ratio;
     return std::clamp(p, 0.0, 1.0);
+}
+
+bool parse_psi_snapshot_text(const std::string& text, PsiSnapshot& out) {
+    out = PsiSnapshot{};
+    std::istringstream iss(text);
+    std::string kind;
+    while (iss >> kind) {
+        bool is_some = (kind == "some"), is_full = (kind == "full");
+        if (!is_some && !is_full) continue;
+        std::string tok;
+        for (int i = 0; i < 4 && (iss >> tok); ++i) {
+            auto eq = tok.find('=');
+            if (eq == std::string::npos) continue;
+            std::string key = tok.substr(0, eq), val = tok.substr(eq + 1);
+            try {
+                if (key == "avg10") { (is_some ? out.some_avg10 : out.full_avg10) = std::stod(val); out.available = true; }
+                else if (key == "avg60") { (is_some ? out.some_avg60 : out.full_avg60) = std::stod(val); out.available = true; }
+                else if (key == "avg300") { (is_some ? out.some_avg300 : out.full_avg300) = std::stod(val); out.available = true; }
+                else if (key == "total") { (is_some ? out.some_total_us : out.full_total_us) = std::stoll(val); out.available = true; }
+            } catch (...) {}
+        }
+    }
+    return out.available;
+}
+
+PsiSnapshot read_psi_snapshot() {
+    PsiSnapshot s;
+#if defined(__linux__)
+    std::ifstream f("/proc/pressure/memory");
+    if (!f) return s;
+    std::string text((std::istreambuf_iterator<char>(f)), std::istreambuf_iterator<char>());
+    parse_psi_snapshot_text(text, s);
+#endif
+    return s;
 }
 
 } // namespace mosaic

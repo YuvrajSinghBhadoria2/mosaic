@@ -1,0 +1,239 @@
+{
+  "model": "/Users/apple/open-discovery/torchless/models/smollm2-135m-q8_0.gguf",
+  "n_sessions": 32,
+  "pool": 8,
+  "checks": {
+    "seq_0": {
+      "token_exact": true,
+      "wall_s": 1.86
+    },
+    "seq_1": {
+      "token_exact": true,
+      "wall_s": 2.28
+    },
+    "seq_2": {
+      "token_exact": true,
+      "wall_s": 2.0
+    },
+    "seq_3": {
+      "token_exact": true,
+      "wall_s": 1.71
+    },
+    "seq_4": {
+      "token_exact": true,
+      "wall_s": 1.97
+    },
+    "seq_5": {
+      "token_exact": true,
+      "wall_s": 2.07
+    },
+    "seq_6": {
+      "token_exact": true,
+      "wall_s": 1.8
+    },
+    "seq_7": {
+      "token_exact": true,
+      "wall_s": 1.77
+    },
+    "seq_8": {
+      "token_exact": true,
+      "wall_s": 3.17
+    },
+    "seq_9": {
+      "token_exact": true,
+      "wall_s": 3.66
+    },
+    "seq_10": {
+      "token_exact": true,
+      "wall_s": 3.25
+    },
+    "seq_11": {
+      "token_exact": true,
+      "wall_s": 2.66
+    },
+    "seq_12": {
+      "token_exact": true,
+      "wall_s": 3.23
+    },
+    "seq_13": {
+      "token_exact": true,
+      "wall_s": 3.34
+    },
+    "seq_14": {
+      "token_exact": true,
+      "wall_s": 3.13
+    },
+    "seq_15": {
+      "token_exact": true,
+      "wall_s": 2.73
+    },
+    "seq_16": {
+      "token_exact": true,
+      "wall_s": 3.35
+    },
+    "seq_17": {
+      "token_exact": true,
+      "wall_s": 3.74
+    },
+    "seq_18": {
+      "token_exact": true,
+      "wall_s": 3.24
+    },
+    "seq_19": {
+      "token_exact": true,
+      "wall_s": 2.83
+    },
+    "seq_20": {
+      "token_exact": true,
+      "wall_s": 3.26
+    },
+    "seq_21": {
+      "token_exact": true,
+      "wall_s": 3.43
+    },
+    "seq_22": {
+      "token_exact": true,
+      "wall_s": 3.17
+    },
+    "seq_23": {
+      "token_exact": true,
+      "wall_s": 3.18
+    },
+    "seq_24": {
+      "token_exact": true,
+      "wall_s": 3.54
+    },
+    "seq_25": {
+      "token_exact": true,
+      "wall_s": 3.85
+    },
+    "seq_26": {
+      "token_exact": true,
+      "wall_s": 3.43
+    },
+    "seq_27": {
+      "token_exact": true,
+      "wall_s": 3.23
+    },
+    "seq_28": {
+      "token_exact": true,
+      "wall_s": 3.43
+    },
+    "seq_29": {
+      "token_exact": true,
+      "wall_s": 3.55
+    },
+    "seq_30": {
+      "token_exact": true,
+      "wall_s": 3.37
+    },
+    "seq_31": {
+      "token_exact": true,
+      "wall_s": 3.32
+    },
+    "concurrent32": {
+      "all_exact": true,
+      "exact_per_session": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "budget_bytes_per_session": [
+        1000000,
+        1000000,
+        1000000,
+        1000000,
+        1000000,
+        1000000,
+        1000000,
+        1000000,
+        1000000,
+        1000000,
+        1000000,
+        1000000,
+        1000000,
+        1000000,
+        1000000,
+        1000000,
+        1000000,
+        1000000,
+        1000000,
+        1000000,
+        1000000,
+        1000000,
+        1000000,
+        1000000,
+        1000000,
+        1000000,
+        1000000,
+        1000000,
+        1000000,
+        1000000,
+        1000000,
+        1000000
+      ],
+      "per_session_cap_ok": true,
+      "concurrent_wall_s": 24.71,
+      "sequential_sum_s": 94.54,
+      "overlap_ratio": 0.261,
+      "genuine_overlap": true,
+      "outputs_pairwise_distinct": true,
+      "baseline_collision_pairs": [
+        [
+          2,
+          18
+        ]
+      ],
+      "concurrent_collision_pairs": [
+        [
+          2,
+          18
+        ]
+      ]
+    },
+    "reuse_after_concurrent": {
+      "token_exact": true,
+      "wall_s": 2.01
+    }
+  },
+  "health": {
+    "status": "ok",
+    "pool_size": 8,
+    "max_sessions": 32,
+    "total_ram_budget_bytes": 32000000,
+    "model": "/Users/apple/open-discovery/torchless/models/smollm2-135m-q8_0.gguf",
+    "tpb": 8,
+    "n_ctx": 2048
+  },
+  "rss_mb_during": 2137.5,
+  "shutdown_exit_code": 0
+}

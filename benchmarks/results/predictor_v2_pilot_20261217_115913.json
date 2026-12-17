@@ -1,0 +1,131 @@
+{
+  "model": "/Users/apple/open-discovery/torchless/models/smollm2-135m-q8_0.gguf",
+  "note": "Phase-0 pilot (plan s8.1); not confirmatory evidence",
+  "checks": {
+    "decisions": [
+      {
+        "session": "sI",
+        "cls": "interactive",
+        "prompt": "A0",
+        "token_exact": true,
+        "reused_tokens": 0,
+        "predictor_v2": {
+          "p_reuse": 0.0,
+          "budget_reactive": 0.72,
+          "budget_predictive": 0.72,
+          "w_class": 1.0,
+          "forecast_triggered": false,
+          "forecast_budget": null,
+          "forecast_progress": 0.0,
+          "slo_class": "interactive",
+          "inputs_hash": "7a19ef20bdf6"
+        }
+      },
+      {
+        "session": "sB",
+        "cls": "batch",
+        "prompt": "B0",
+        "token_exact": true,
+        "reused_tokens": 0,
+        "predictor_v2": {
+          "p_reuse": 0.0,
+          "budget_reactive": 0.72,
+          "budget_predictive": 0.36,
+          "w_class": 0.5,
+          "forecast_triggered": false,
+          "forecast_budget": null,
+          "forecast_progress": 0.0,
+          "slo_class": "batch",
+          "inputs_hash": "561a6973a52c"
+        }
+      },
+      {
+        "session": "sI",
+        "cls": "interactive",
+        "prompt": "A1",
+        "token_exact": true,
+        "reused_tokens": 16,
+        "predictor_v2": {
+          "p_reuse": 0.0,
+          "budget_reactive": 0.72,
+          "budget_predictive": 0.72,
+          "w_class": 1.0,
+          "forecast_triggered": false,
+          "forecast_budget": null,
+          "forecast_progress": 0.0,
+          "slo_class": "interactive",
+          "inputs_hash": "eafaaef260bd"
+        }
+      },
+      {
+        "session": "sB",
+        "cls": "batch",
+        "prompt": "B1",
+        "token_exact": true,
+        "reused_tokens": 24,
+        "predictor_v2": {
+          "p_reuse": 0.0,
+          "budget_reactive": 0.72,
+          "budget_predictive": 0.36,
+          "w_class": 0.5,
+          "forecast_triggered": false,
+          "forecast_budget": null,
+          "forecast_progress": 0.0,
+          "slo_class": "batch",
+          "inputs_hash": "6935b2af8318"
+        }
+      },
+      {
+        "session": "sI",
+        "cls": "interactive",
+        "prompt": "A2",
+        "token_exact": true,
+        "reused_tokens": 32,
+        "predictor_v2": {
+          "p_reuse": 0.2838,
+          "budget_reactive": 0.72,
+          "budget_predictive": 0.72,
+          "w_class": 1.0,
+          "forecast_triggered": true,
+          "forecast_budget": 0.44,
+          "forecast_progress": 0.0,
+          "slo_class": "interactive",
+          "inputs_hash": "bb888eb23098"
+        }
+      },
+      {
+        "session": "sI",
+        "cls": "interactive",
+        "prompt": "A3",
+        "token_exact": true,
+        "reused_tokens": 48,
+        "predictor_v2": {
+          "p_reuse": 0.4633,
+          "budget_reactive": 0.72,
+          "budget_predictive": 0.73,
+          "w_class": 1.0,
+          "forecast_triggered": true,
+          "forecast_budget": 0.44,
+          "forecast_progress": 0.5,
+          "slo_class": "interactive",
+          "inputs_hash": "43ee41b5083b"
+        }
+      }
+    ],
+    "manipulation": {
+      "n_decisions": 6,
+      "n_diverged": 2,
+      "divergence_fraction": 0.333,
+      "n_forecast_triggered": 2,
+      "reuse_forecast_seen": true
+    },
+    "metrics_predictor_v2": {
+      "on": true,
+      "phase_lengths": [
+        6
+      ],
+      "log_tail_len": 6
+    }
+  },
+  "shutdown_exit_code": 0
+}

@@ -9,6 +9,47 @@ Target machine: 2017 Intel i7 MacBook (6C/12T, 16 GB, AVX2, macOS) — no GPU.
 Also validated on Linux x86_64 (container/CI) for the C++ core and Torchless
 stack; ARM64 remains unvalidated (AVX2-only kernel).
 
+## For reviewers / hiring managers (30-second summary)
+
+MOSAIC is a shipped, tested KV-cache management system for CPU LLM inference:
+a C++17 block manager (RAM / compressed-RAM / SSD / recompute tiers) with an
+online EMA-calibrated cost model, plus a Python serving front-end over patched
+llama.cpp with session pooling, FIFO admission, per-session memory caps,
+sticky-session KV reuse, and a pressure-aware budget predictor.
+
+- **Measured:** adaptive placement beats the best lossless static policy
+  (SSD) at **0.80×** makespan under workload shift (bootstrap CI
+  [0.646, 0.952]); all lossless policies token-exact (64/64); llama.cpp
+  integration token-match 24/24 vs unmanaged. Lossy INT8 is honestly reported
+  as *not* transparent (C7 FAIL, 94.5% argmax agreement) — see
+  `docs/BENCHMARK_RESULTS.md`. Recompute never wins at ≤2048 tokens
+  (54–190× SSD restore cost) — a negative result that shaped the design.
+- **Tested:** 213 C++ checks pass (Release; ASan/UBSan/TSan builds pass),
+  deterministic fuzz smoke, Python regression tests for SIMD gates / restore
+  logits / tiered invariants. Linux CI builds the core and runs the tests on
+  `ubuntu-latest`.
+- **Serving:** `python/mosaic_server.py` — pooled backends, FIFO admission
+  queues, fair-share per-session byte caps, Linux PSI telemetry
+  (`/metrics`), sticky sessions with block-aligned KV reuse, SLO-aware
+  predictor v2; validated by a 32-session scheduler proof and a 160-request
+  soak test (`benchmarks/test_scheduler32.py`, `benchmarks/test_soak.py`).
+- **Paper:** `research/paper_rebuild/MOSAIC_preprint.pdf` (19pp; source in
+  `research/paper_rebuild/`). Novelty is deliberately narrow — see
+  `research/NOVELTY_HYPOTHESIS.md`.
+
+Try it (details in Build & test below):
+
+```bash
+cmake -S . -B build -DCMAKE_BUILD_TYPE=Release && cmake --build build -j
+./build/mosaic_tests                        # 213 C++ checks
+python3 benchmarks/orchestrator.py validate # frozen-tag + add-only-results integrity
+python3 python/mosaic_server.py --model <model.gguf> --port 18080 --pool 2
+```
+
+Relevant to: LLM inference/serving engineering, KV-cache systems
+(vLLM/LMCache-adjacent), CPU inference kernels, and RL rollout infrastructure
+where KV reuse and memory budgeting dominate cost.
+
 **Status: research prototype, iteratively verified; NOT publication-ready.**
 See `docs/PROJECT_STATUS.md` for phase/completion status,
 `docs/BENCHMARK_RESULTS.md` for measured results (raw data in
@@ -41,7 +82,7 @@ switching, and benchmarks (`python/mosaic_driver.py`).
 cmake -S . -B build -DCMAKE_BUILD_TYPE=Release && cmake --build build -j
 cp build/libq8.dylib vendor/torchless/kernels/libq8.dylib   # macOS; Linux: clang-built libq8.so
 cp build/libmosaic.dylib ./libmosaic.dylib                  # Linux: libmosaic.so
-./build/mosaic_tests        # 212 C++ checks (Release); ASan/UBSan/TSan builds also pass
+./build/mosaic_tests        # 213 C++ checks (Release); ASan/UBSan/TSan builds also pass
 ./build/hw_probe            # runtime hardware detection (never assumes AVX2)
 ./build/fuzz_smoke 1 50000  # deterministic codec/SSD fuzz smoke (no-crash)
 python3 benchmarks/baseline_check.py --n 16
