@@ -1,235 +1,40 @@
-<?xml version="1.0" encoding="utf-8" standalone="no"?>
-<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
-  "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
-<svg xmlns:xlink="http://www.w3.org/1999/xlink" width="412.346094pt" height="201.896325pt" viewBox="0 0 412.346094 201.896325" xmlns="http://www.w3.org/2000/svg" version="1.1">
- <metadata>
-  <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
-   <cc:Work>
-    <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
-    <dc:date>2026-12-13T13:44:38.066077</dc:date>
-    <dc:format>image/svg+xml</dc:format>
-    <dc:creator>
-     <cc:Agent>
-      <dc:title>Matplotlib v3.10.6, https://matplotlib.org/</dc:title>
-     </cc:Agent>
-    </dc:creator>
-   </cc:Work>
-  </rdf:RDF>
- </metadata>
- <defs>
-  <style type="text/css">*{stroke-linejoin: round; stroke-linecap: butt}</style>
- </defs>
- <g id="figure_1">
-  <g id="patch_1">
-   <path d="M 0 201.896325 
-L 412.346094 201.896325 
-L 412.346094 0 
-L 0 0 
-z
-" style="fill: #faf9f5"/>
-  </g>
-  <g id="axes_1">
-   <g id="patch_2">
-    <path d="M 21.754047 97.731765 
-L 76.717047 97.731765 
-Q 78.391047 97.731765 78.391047 95.902245 
-L 78.391047 52.603605 
-Q 78.391047 50.774085 76.717047 50.774085 
-L 21.754047 50.774085 
-Q 20.080047 50.774085 20.080047 52.603605 
-L 20.080047 95.902245 
-Q 20.080047 97.731765 21.754047 97.731765 
-z
-" clip-path="url(#p71fa753fcc)" style="fill: #ffffff; stroke: #a89c87; stroke-width: 1.4; stroke-linejoin: miter"/>
-   </g>
-   <g id="patch_3">
-    <path d="M 79.835226 74.252925 
-Q 81.044559 74.252925 80.800448 74.252925 
-" clip-path="url(#p71fa753fcc)" style="fill: none; stroke: #141413; stroke-width: 1.3; stroke-linecap: round"/>
-    <path d="M 75.600448 71.652925 
-L 80.800448 74.252925 
-L 75.600448 76.852925 
-" clip-path="url(#p71fa753fcc)" style="fill: none; stroke: #141413; stroke-width: 1.3; stroke-linecap: round"/>
-   </g>
-   <g id="patch_4">
-    <path d="M 85.366047 97.731765 
-L 140.329047 97.731765 
-Q 142.003047 97.731765 142.003047 95.902245 
-L 142.003047 52.603605 
-Q 142.003047 50.774085 140.329047 50.774085 
-L 85.366047 50.774085 
-Q 83.692047 50.774085 83.692047 52.603605 
-L 83.692047 95.902245 
-Q 83.692047 97.731765 85.366047 97.731765 
-z
-" clip-path="url(#p71fa753fcc)" style="fill: #ffffff; stroke: #a89c87; stroke-width: 1.4; stroke-linejoin: miter"/>
-   </g>
-   <g id="patch_5">
-    <path d="M 143.447226 74.252925 
-Q 144.656559 74.252925 144.412448 74.252925 
-" clip-path="url(#p71fa753fcc)" style="fill: none; stroke: #141413; stroke-width: 1.3; stroke-linecap: round"/>
-    <path d="M 139.212448 71.652925 
-L 144.412448 74.252925 
-L 139.212448 76.852925 
-" clip-path="url(#p71fa753fcc)" style="fill: none; stroke: #141413; stroke-width: 1.3; stroke-linecap: round"/>
-   </g>
-   <g id="patch_6">
-    <path d="M 148.978047 97.731765 
-L 203.941047 97.731765 
-Q 205.615047 97.731765 205.615047 95.902245 
-L 205.615047 52.603605 
-Q 205.615047 50.774085 203.941047 50.774085 
-L 148.978047 50.774085 
-Q 147.304047 50.774085 147.304047 52.603605 
-L 147.304047 95.902245 
-Q 147.304047 97.731765 148.978047 97.731765 
-z
-" clip-path="url(#p71fa753fcc)" style="fill: #ffffff; stroke: #a89c87; stroke-width: 1.4; stroke-linejoin: miter"/>
-   </g>
-   <g id="patch_7">
-    <path d="M 207.059226 74.252925 
-Q 208.268559 74.252925 208.024448 74.252925 
-" clip-path="url(#p71fa753fcc)" style="fill: none; stroke: #141413; stroke-width: 1.3; stroke-linecap: round"/>
-    <path d="M 202.824448 71.652925 
-L 208.024448 74.252925 
-L 202.824448 76.852925 
-" clip-path="url(#p71fa753fcc)" style="fill: none; stroke: #141413; stroke-width: 1.3; stroke-linecap: round"/>
-   </g>
-   <g id="patch_8">
-    <path d="M 212.590047 97.731765 
-L 267.553047 97.731765 
-Q 269.227047 97.731765 269.227047 95.902245 
-L 269.227047 52.603605 
-Q 269.227047 50.774085 267.553047 50.774085 
-L 212.590047 50.774085 
-Q 210.916047 50.774085 210.916047 52.603605 
-L 210.916047 95.902245 
-Q 210.916047 97.731765 212.590047 97.731765 
-z
-" clip-path="url(#p71fa753fcc)" style="fill: #ffffff; stroke: #a89c87; stroke-width: 1.4; stroke-linejoin: miter"/>
-   </g>
-   <g id="patch_9">
-    <path d="M 270.671226 74.252925 
-Q 271.880559 74.252925 271.636448 74.252925 
-" clip-path="url(#p71fa753fcc)" style="fill: none; stroke: #141413; stroke-width: 1.3; stroke-linecap: round"/>
-    <path d="M 266.436448 71.652925 
-L 271.636448 74.252925 
-L 266.436448 76.852925 
-" clip-path="url(#p71fa753fcc)" style="fill: none; stroke: #141413; stroke-width: 1.3; stroke-linecap: round"/>
-   </g>
-   <g id="patch_10">
-    <path d="M 276.202047 97.731765 
-L 331.165047 97.731765 
-Q 332.839047 97.731765 332.839047 95.902245 
-L 332.839047 52.603605 
-Q 332.839047 50.774085 331.165047 50.774085 
-L 276.202047 50.774085 
-Q 274.528047 50.774085 274.528047 52.603605 
-L 274.528047 95.902245 
-Q 274.528047 97.731765 276.202047 97.731765 
-z
-" clip-path="url(#p71fa753fcc)" style="fill: #ffffff; stroke: #141413; stroke-width: 1.4; stroke-linejoin: miter"/>
-   </g>
-   <g id="patch_11">
-    <path d="M 334.283226 74.252925 
-Q 335.492559 74.252925 335.248448 74.252925 
-" clip-path="url(#p71fa753fcc)" style="fill: none; stroke: #141413; stroke-width: 1.3; stroke-linecap: round"/>
-    <path d="M 330.048448 71.652925 
-L 335.248448 74.252925 
-L 330.048448 76.852925 
-" clip-path="url(#p71fa753fcc)" style="fill: none; stroke: #141413; stroke-width: 1.3; stroke-linecap: round"/>
-   </g>
-   <g id="patch_12">
-    <path d="M 339.814047 97.731765 
-L 394.777047 97.731765 
-Q 396.451047 97.731765 396.451047 95.902245 
-L 396.451047 52.603605 
-Q 396.451047 50.774085 394.777047 50.774085 
-L 339.814047 50.774085 
-Q 338.140047 50.774085 338.140047 52.603605 
-L 338.140047 95.902245 
-Q 338.140047 97.731765 339.814047 97.731765 
-z
-" clip-path="url(#p71fa753fcc)" style="fill: #ffffff; stroke: #141413; stroke-width: 1.4; stroke-linejoin: miter"/>
-   </g>
-   <g id="patch_13">
-    <path d="M 120.799047 158.715765 
-L 291.547047 158.715765 
-Q 293.221047 158.715765 293.221047 156.886245 
-L 293.221047 122.735205 
-Q 293.221047 120.905685 291.547047 120.905685 
-L 120.799047 120.905685 
-Q 119.125047 120.905685 119.125047 122.735205 
-L 119.125047 156.886245 
-Q 119.125047 158.715765 120.799047 158.715765 
-z
-" clip-path="url(#p71fa753fcc)" style="fill: #ffffff; stroke: #141413; stroke-width: 1.4; stroke-linejoin: miter"/>
-   </g>
-   <g id="patch_14">
-    <path d="M 349.287483 97.481112 
-Q 319.808512 103.051657 295.584109 118.155503 
-" clip-path="url(#p71fa753fcc)" style="fill: none; stroke: #141413; stroke-width: 1.3; stroke-linecap: round"/>
-    <path d="M 301.37229 117.610563 
-L 295.584109 118.155503 
-L 298.621066 113.197994 
-" clip-path="url(#p71fa753fcc)" style="fill: none; stroke: #141413; stroke-width: 1.3; stroke-linecap: round"/>
-   </g>
-   <g id="text_1">
-    <text style="font-weight: 700; font-size: 12px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #141413" x="206.173047" y="16.318125" transform="rotate(-0 206.173047 16.318125)">Benchmark and figure pipeline</text>
-   </g>
-   <g id="text_2">
-    <text style="font-size: 9px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #8a867e" x="206.173047" y="28.514925" transform="rotate(-0 206.173047 28.514925)">raw results are read-only inputs at every stage</text>
-   </g>
-   <g id="text_3">
-    <text style="font-weight: 700; font-size: 8.5px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #141413" x="49.235547" y="68.365554" transform="rotate(-0 49.235547 68.365554)">Experiments</text>
-   </g>
-   <g id="text_4">
-    <text style="font-size: 7.5px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #444444" x="49.235547" y="81.640508" transform="rotate(-0 49.235547 81.640508)">exp_*.py</text>
-   </g>
-   <g id="text_5">
-    <text style="font-weight: 700; font-size: 8.5px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #141413" x="112.847547" y="68.365554" transform="rotate(-0 112.847547 68.365554)">Raw CSV/JSON</text>
-   </g>
-   <g id="text_6">
-    <text style="font-size: 7.5px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #444444" x="112.847547" y="81.811016" transform="rotate(-0 112.847547 81.811016)">results/</text>
-   </g>
-   <g id="text_7">
-    <text style="font-weight: 700; font-size: 8.5px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #141413" x="176.459547" y="68.365554" transform="rotate(-0 176.459547 68.365554)">Validation</text>
-   </g>
-   <g id="text_8">
-    <text style="font-size: 7.5px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #444444" x="176.459547" y="81.811016" transform="rotate(-0 176.459547 81.811016)">medians · sha256</text>
-   </g>
-   <g id="text_9">
-    <text style="font-weight: 700; font-size: 8.5px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #141413" x="240.071547" y="68.365554" transform="rotate(-0 240.071547 68.365554)">Statistics</text>
-   </g>
-   <g id="text_10">
-    <text style="font-size: 7.5px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #444444" x="240.071547" y="81.811016" transform="rotate(-0 240.071547 81.811016)">bootstrap · test</text>
-   </g>
-   <g id="text_11">
-    <text style="font-weight: 700; font-size: 8.5px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #141413" x="303.683547" y="68.332351" transform="rotate(-0 303.683547 68.332351)">Figures</text>
-   </g>
-   <g id="text_12">
-    <text style="font-size: 7.5px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #444444" x="303.683547" y="81.811016" transform="rotate(-0 303.683547 81.811016)">mosaicfig</text>
-   </g>
-   <g id="text_13">
-    <text style="font-weight: 700; font-size: 8.5px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #141413" x="367.295547" y="68.365554" transform="rotate(-0 367.295547 68.365554)">Exports+QA</text>
-   </g>
-   <g id="text_14">
-    <text style="font-size: 7.5px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #444444" x="367.295547" y="81.811016" transform="rotate(-0 367.295547 81.811016)">PDF/SVG/PNG</text>
-   </g>
-   <g id="text_15">
-    <text style="font-weight: 700; font-size: 8.5px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #141413" x="206.173047" y="135.569922" transform="rotate(-0 206.173047 135.569922)">Paper + audit</text>
-   </g>
-   <g id="text_16">
-    <text style="font-size: 7.5px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #444444" x="206.173047" y="146.271104" transform="rotate(-0 206.173047 146.271104)">captions cite manifests; negative results retained</text>
-   </g>
-   <g id="text_17">
-    <text style="font-size: 8.5px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #b0532f" x="206.173047" y="177.925725" transform="rotate(-0 206.173047 177.925725)">Never: edit raw results · invent CIs · hide failed runs · substitute simulated for measured data</text>
-   </g>
-  </g>
- </g>
- <defs>
-  <clipPath id="p71fa753fcc">
-   <rect x="10.873047" y="11.744325" width="390.6" height="182.952"/>
-  </clipPath>
- </defs>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 540" width="1000" height="540">
+<defs>
+<marker id="arrHair" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0.5,0.5 L9.5,5 L0.5,9.5" fill="none" stroke="#8A867E" stroke-width="1.8"/></marker>
+<marker id="arrClay" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0.5,0.5 L9.5,5 L0.5,9.5" fill="none" stroke="#C85A32" stroke-width="1.8"/></marker>
+<marker id="arrFaint" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0.5,0.5 L9.5,5 L0.5,9.5" fill="none" stroke="#6F6C64" stroke-width="1.8"/></marker>
+</defs>
+<rect x="0" y="0" width="1000" height="540" fill="#FAF9F6"/>
+<rect x="28" y="28" width="944" height="484" fill="none" stroke="#E6E4DD" stroke-width="1.2"/>
+<text x="36" y="44" font-family="Helvetica Neue, Arial, DejaVu Sans, sans-serif" font-size="23" font-weight="700" fill="#191918" text-anchor="start">Benchmark and figure pipeline</text>
+<text x="36" y="68" font-family="Helvetica Neue, Arial, DejaVu Sans, sans-serif" font-size="12.5" font-weight="400" fill="#64748B" text-anchor="start">Raw results are read-only inputs at every stage</text>
+<line x1="36" y1="84" x2="964" y2="84" stroke="#D5D1C8" stroke-width="1.2"/>
+<circle cx="110" cy="210" r="40" fill="#FFFFFF" stroke="#191918" stroke-width="1.4"/>
+<text x="110" y="214" font-family="Helvetica Neue, Arial, DejaVu Sans, sans-serif" font-size="11.5" font-weight="600" fill="#191918" text-anchor="middle">Experiments</text>
+<text x="110" y="278" font-family="Helvetica Neue, Arial, DejaVu Sans, sans-serif" font-size="10.5" font-weight="400" fill="#6F6C64" text-anchor="middle">exp_*.py</text>
+<path d="M 150 210 L 228 210" fill="none" stroke="#8A867E" stroke-width="1.6" marker-end="url(#arrHair)"/>
+<circle cx="268" cy="210" r="40" fill="#FFFFFF" stroke="#191918" stroke-width="1.4"/>
+<text x="268" y="214" font-family="Helvetica Neue, Arial, DejaVu Sans, sans-serif" font-size="11.5" font-weight="600" fill="#191918" text-anchor="middle">Raw data</text>
+<text x="268" y="278" font-family="Helvetica Neue, Arial, DejaVu Sans, sans-serif" font-size="10.5" font-weight="400" fill="#6F6C64" text-anchor="middle">CSV · JSON</text>
+<path d="M 308 210 L 386 210" fill="none" stroke="#8A867E" stroke-width="1.6" marker-end="url(#arrHair)"/>
+<circle cx="426" cy="210" r="40" fill="#FFFFFF" stroke="#191918" stroke-width="1.4"/>
+<text x="426" y="214" font-family="Helvetica Neue, Arial, DejaVu Sans, sans-serif" font-size="11.5" font-weight="600" fill="#191918" text-anchor="middle">Validate</text>
+<text x="426" y="278" font-family="Helvetica Neue, Arial, DejaVu Sans, sans-serif" font-size="10.5" font-weight="400" fill="#6F6C64" text-anchor="middle">sha256 · n</text>
+<path d="M 466 210 L 544 210" fill="none" stroke="#8A867E" stroke-width="1.6" marker-end="url(#arrHair)"/>
+<circle cx="584" cy="210" r="40" fill="#FFFFFF" stroke="#191918" stroke-width="1.4"/>
+<text x="584" y="214" font-family="Helvetica Neue, Arial, DejaVu Sans, sans-serif" font-size="11.5" font-weight="600" fill="#191918" text-anchor="middle">Stats</text>
+<text x="584" y="278" font-family="Helvetica Neue, Arial, DejaVu Sans, sans-serif" font-size="10.5" font-weight="400" fill="#6F6C64" text-anchor="middle">bootstrap</text>
+<path d="M 624 210 L 702 210" fill="none" stroke="#8A867E" stroke-width="1.6" marker-end="url(#arrHair)"/>
+<circle cx="742" cy="210" r="40" fill="#FFFFFF" stroke="#191918" stroke-width="1.4"/>
+<text x="742" y="214" font-family="Helvetica Neue, Arial, DejaVu Sans, sans-serif" font-size="11.5" font-weight="600" fill="#191918" text-anchor="middle">Figures</text>
+<text x="742" y="278" font-family="Helvetica Neue, Arial, DejaVu Sans, sans-serif" font-size="10.5" font-weight="400" fill="#6F6C64" text-anchor="middle">mosaicfig</text>
+<path d="M 782 210 L 860 210" fill="none" stroke="#8A867E" stroke-width="1.6" marker-end="url(#arrHair)"/>
+<circle cx="900" cy="210" r="40" fill="#FFFFFF" stroke="#191918" stroke-width="1.4"/>
+<text x="900" y="214" font-family="Helvetica Neue, Arial, DejaVu Sans, sans-serif" font-size="11.5" font-weight="600" fill="#191918" text-anchor="middle">Exports+QA</text>
+<text x="890" y="278" font-family="Helvetica Neue, Arial, DejaVu Sans, sans-serif" font-size="10.5" font-weight="400" fill="#6F6C64" text-anchor="end">PDF·SVG·PNG</text>
+<path d="M 870 250 L 870 320 L 520 320 L 520 356" fill="none" stroke="#8A867E" stroke-width="1.6" marker-end="url(#arrHair)"/>
+<rect x="340" y="356" width="360" height="58" rx="29.0" fill="#FFFFFF" stroke="#191918" stroke-width="1.4"/>
+<text x="520.0" y="383.0" font-family="Helvetica Neue, Arial, DejaVu Sans, sans-serif" font-size="13" font-weight="600" fill="#191918" text-anchor="middle">Paper + audit</text>
+<text x="520.0" y="401.0" font-family="Helvetica Neue, Arial, DejaVu Sans, sans-serif" font-size="10" font-weight="400" fill="#6F6C64" text-anchor="middle">captions cite manifests</text>
+<text x="500" y="470" font-family="Helvetica Neue, Arial, DejaVu Sans, sans-serif" font-size="11.5" font-weight="400" fill="#6F6C64" text-anchor="middle">Integrity: raw results never edited · intervals never invented · failures never hidden</text>
 </svg>
