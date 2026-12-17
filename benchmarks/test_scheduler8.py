@@ -62,7 +62,7 @@ def main():
     log = open("/tmp/mosaic_scheduler8.log", "w")
     proc = subprocess.Popen([sys.executable, "python/mosaic_server.py", "--model", MODEL,
                              "--port", str(PORT), "--pool", str(NSESSIONS), "--threads", "1",
-                             "--total-ram-budget-mb", "1024"],
+                             "--total-ram-budget-mb", "32"],
                             cwd=ROOT, env=env, stdout=log, stderr=subprocess.STDOUT)
     results = {"model": MODEL, "n_sessions": NSESSIONS, "checks": {}}
     try:
@@ -119,7 +119,8 @@ def main():
         distinct = len({tuple(out[i][0].get("tokens") or ()) for i in range(NSESSIONS)}) == NSESSIONS
         overlap = conc_wall < 0.92 * seq_sum
         budgets = [out[i][0].get("budget_bytes") for i in range(NSESSIONS)]
-        cap_ok = all(b is not None and b <= 1024_000_000 // NSESSIONS + 1 for b in budgets)
+        cap_ok = (all(b is not None and b <= 32_000_000 // NSESSIONS for b in budgets)
+                  and any(b == 32_000_000 // NSESSIONS for b in budgets))  # binding fixed share 4 MB
         results["checks"]["concurrent8"] = {
             "all_exact": all(exact), "exact_per_session": exact,
             "demoted_per_session": demoted, "budget_bytes_per_session": budgets,

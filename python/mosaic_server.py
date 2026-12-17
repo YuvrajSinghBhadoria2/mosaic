@@ -274,11 +274,11 @@ class ServerState:
                     self._session_cond.notify_all()
 
     def session_byte_cap(self):
-        """Absolute per-session RAM cap = aggregate cap / active sessions (or None)."""
+        """Fixed fair share: aggregate cap / max_sessions (sum over sessions
+        can never exceed the aggregate, regardless of arrival order)."""
         if not self.total_ram_budget_bytes:
             return None
-        with self._lock:
-            return self.total_ram_budget_bytes // max(1, len(self._inflight))
+        return self.total_ram_budget_bytes // max(1, self.max_sessions)
 
     def release_session(self, sid):
         with self._session_cond:
