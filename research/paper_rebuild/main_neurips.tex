@@ -61,8 +61,10 @@ we show by direct mapping that no tested selectivity granularity (layer,
 token range, FP16, groupwise scales) yields usable transparency-safe lossy
 headroom. Recomputation never wins at $\leq$2048 tokens (54--190$\times$ SSD
 restore cost). We additionally integrate the lossless controller into the
-real llama.cpp server binary (env-gated slot hooks over a byte-exact KV
-accessor patch) and verify token-exact sequential and concurrent serving.
+upstream llama.cpp server binary (env-gated slot hooks over a byte-exact KV
+accessor patch; token-exact sequentially and against vanilla-concurrent
+serving) and demonstrate concurrent sessions with live external pressure on
+a custom HTTP front-end over patched libllama.
 Negative results are reported as findings, not hidden.
 \end{abstract}
 
@@ -103,8 +105,8 @@ codecs (Raw, Zlib, FP16, INT8), and an EMA cost model calibrated from
 found and fixed a defect in which compress/decompress rates were never fed
 to the model at all (Figure~1).
 \item \textbf{Preregistered, replicated evaluation.} The full workload-shift
-protocol reproduced on the audited code at two prompt scales and two
-operating systems (35/35 reps token-exact each), plus a 1.7B scale check
+protocol reproduced on the audited code at two prompt scales on macOS and
+replicated on Linux at historical scale (35/35 reps token-exact each), plus a 1.7B scale check
 that honestly weakens the headline ratio (0.93$\times$).
 \item \textbf{A complete map of where lossy compression is safe --- nowhere
 usable.} Per-layer, token-range, FP16, and groupwise-scale selectivity maps
@@ -112,8 +114,9 @@ show argmax damage is broad-based and additive: no tested granularity yields
 more than $\sim$3\% of KV compressible within the transparency gate.
 \item \textbf{In-server integration.} A byte-exact KV accessor patch for
 llama.cpp plus env-gated slot hooks inside the upstream \texttt{llama-server}
-binary: snapshot, demote, reclaim/restore, with token-exact output verified
-sequentially and under genuine two-slot concurrency.
+binary (token-exact sequentially and against vanilla-concurrent serving),
+and a custom HTTP front-end over patched libllama verified with genuine
+two-session concurrency and live external pressure.
 \end{enumerate}
 
 \section{Background and related work}
@@ -151,6 +154,10 @@ control input (OS pressure is sampled and logged, documented as
 \texttt{os\_pressure\_ratio}, but demotion follows the exact accounted
 budget), (iii) measured-cost calibration including overhead terms, and
 (iv) preregistered lossless-vs-lossy quality-class separation in evaluation.
+In particular, multi-tier GPU systems typically plan placement from profiled
+or analytical transfer costs for PCIe movement, whereas MOSAIC's budget
+signal is exact accounted RAM bytes on CPU-only hardware and every placement
+decision is costed from measured local restore rates.
 
 \begin{table}[t]
 \centering
@@ -339,7 +346,8 @@ the frozen v1.0 tag (\texttt{144094b}) is never moved.
 \section{Results}
 
 \subsection{RQ1: Does adaptive beat the best lossless static policy under shift? (C1)}
-Yes at 135M scale, on both operating systems. Table~\ref{tab:c1} summarizes
+Yes at 135M scale, on both operating systems (RAM-only and Zlib are faster
+on makespan but violate the tight-phase budget, Sec.~5). Table~\ref{tab:c1} summarizes
 every workload-shift run (all 35/35 reps token-exact, 320/320 tokens per
 policy). The preregistered historical result (0.804$\times$) replicates and
 strengthens on the audited code: 0.599$\times$ at historical prompt scale and
@@ -407,7 +415,9 @@ point criterion, while the INT8 gap narrows to 1.245$\times$ (CI
 fixed per-byte switch savings dilute; Zlib also collapses at this scale
 (51.9\,s median). The 0.56--0.60$\times$ ratios are therefore 135M-scale
 results --- scale sensitivity is a finding, not a footnote
-(Table~\ref{tab:c1}, last row).
+(Table~\ref{tab:c1}, last row). The scale check uses historical-scale
+prompts on a single machine and model, so it bounds rather than establishes
+general scaling behavior.
 
 \subsection{RQ3: When does recomputation win? (crossover)}
 Never in range. Prefix replay costs 54--190$\times$ the SSD restore cost at
@@ -506,7 +516,8 @@ alone costs 4--12 argmax disagreements (best 252/256, worst 244/256); only
 together: 245/256). \emph{Token-range INT8} (oldest blocks only, all layers):
 cutoffs 256/512/1024/1536 give 246/247/247/244 --- all fail; even the oldest
 256 tokens across all layers is too much damage. \emph{FP16 per-layer}: 8/30
-pass alone, combined 249/256 fail. \emph{Groupwise INT8} ($g{=}192\ldots8$
+pass alone; combining the eight safe layers gives 248/256 and whole-model
+FP16 gives 249/256 --- both fail. \emph{Groupwise INT8} ($g{=}192\ldots8$
 along $d_{kv}$): 246--248/256 at every group size --- finer scales gain
 $\leq$2 tokens. Only trivial combinations pass ($\leq$3\% of KV). Conclusion:
 argmax damage from lossy KV rounding is broad-based and additive; no tested
