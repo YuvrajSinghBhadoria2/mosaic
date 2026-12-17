@@ -1,0 +1,14 @@
+{
+  "kind": "MOSAIC2_PSI_LIVE_VALIDATION",
+  "timestamp": "2026-12-17T14:50:24+0530",
+  "host": "colima-linux-guest",
+  "psi_memory_raw": "some avg10=0.00 avg60=0.00 avg300=0.00 total=356\nfull avg10=0.00 avg60=0.00 avg300=0.00 total=259\n",
+  "psi_cpu_raw": "some avg10=0.00 avg60=0.01 avg300=0.06 total=2270277\nfull avg10=0.00 avg60=0.00 avg300=0.00 total=0\n",
+  "psi_io_raw": "some avg10=0.00 avg60=0.00 avg300=0.08 total=2073541\nfull avg10=0.00 avg60=0.00 avg300=0.06 total=1818448\n",
+  "status": "PARTIAL",
+  "notes": [
+    "Linux PSI files are live/readable inside Colima guest (some/full avg10/avg60/avg300 present).",
+    "Full server+squeezer-in-guest validation NOT run in this pass because libllama/model are macOS-built/local; server PSI plumbing is code-validated and mac no-op safe (213/213 C++ tests pass on mac).",
+    "This artifact proves Linux PSI signal availability; end-to-end budget-coupling under real guest pressure remains pending a Linux-built run."
+  ]
+}
