@@ -32,13 +32,29 @@ identifies what a next version must add. Nothing here changes v1 claims.
 
 1. Multi-session scheduler on the existing pool: per-session RAM budgets,
    fairness/admission, prove 8 sessions token-exact (135M first).
-2. Predictor: reuse-distance + demand history per session (simple,
-   deterministic first; no ML hype), evaluated on prediction error.
-3. Linux PSI sensor feeding budget adaptation (plus existing squeezer).
+   Exit: 8 concurrent sessions, correct isolated KV state.
+2. Linux PSI sensor (`/proc/pressure/memory`) as real telemetry feeding
+   budget adaptation (predictor connects to this telemetry next step,
+   not built standalone).
+   Exit: real OS pressure automatically influences placement.
+3. Predictor: reuse-distance + demand history + PSI telemetry (simple,
+   deterministic first; no ML hype), evaluated on prediction error and
+   decision improvement vs the reactive controller.
+   Exit: predictions measurably improve decisions (preregistered metric).
 4. SLO classes: latency-target weights in the placement objective;
    success metric = SLO violations + p95 latency vs reactive controller
    under an identical dynamic-pressure workload trace (preregister).
-5. Heterogeneous/remote memory: defer until 1–4 are proven.
+   Exit: important requests receive measurable latency protection.
+5. Heterogeneous/remote memory: optional research extension, only after
+   1–4 are proven.
+
+## Completion rule
+
+A feature is not complete because the code works. It is complete only when
+its correctness (token-exactness asserted on every run), performance
+improvement (predefined metric vs the previous controller/baseline), and
+reproducibility (script + raw artifact committed) are all demonstrated.
+Every step above must pass its exit condition before the next step starts.
 
 Explicitly NOT to rebuild: dashboard, compression codecs/selectivity
 (closed negative result), storage tiers, HTTP server shell, 7B-for-scale.
