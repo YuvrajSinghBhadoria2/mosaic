@@ -204,7 +204,7 @@ def run_managed_reuse(be: LlamaCppBackend, ids, arm: str, budget_frac: float, ma
         # snap_boundary = blocks actually stored in the MOSAIC handle (may lag
         # the in-context boundary after unmanaged turns); fall back to boundary.
         snap = entry.get("snap_boundary", entry.get("boundary", 0))
-        boundary = min(snap, (pref // TPB) * TPB)
+        boundary = min(snap, (pref // TPB) * TPB, ((len(ids) - 1) // TPB) * TPB)
         if boundary < TPB:
             boundary = 0
     # Fresh handle every turn (see docstring: sealed put_block).
@@ -749,7 +749,8 @@ def make_handler(state: ServerState):
                     return self._send(400, {"error": "prompt+max_tokens exceeds n_ctx"})
                 reuse_bnd = 0
                 if entry:
-                    reuse_bnd = min(entry.get("boundary", 0), (overlap // TPB) * TPB)
+                    reuse_bnd = min(entry.get("boundary", 0), (overlap // TPB) * TPB,
+                                    ((len(ids) - 1) // TPB) * TPB)
                 use_reuse = bool(sticky and reuse_bnd >= TPB
                                  and (arm == "unmanaged" or (arm == "adaptive" and entry.get("handle"))))
                 if was_pinned and not use_reuse:
@@ -820,6 +821,7 @@ def main():
                         total_ram_budget_bytes=(a.total_ram_budget_mb * 1_000_000 if a.total_ram_budget_mb else None),
                         predictor=a.predictor, psi_budget=a.psi_budget, sticky_ttl=a.sticky_ttl,
                         predictor_v2=a.predictor_v2)
+    ThreadingHTTPServer.request_queue_size = 64  # accept backlog for many concurrent sessions
     srv = ThreadingHTTPServer(("127.0.0.1", a.port), make_handler(state))
     state._serving = srv
     print(f"mosaic_server on 127.0.0.1:{a.port} pool={a.pool} max_sessions={state.max_sessions} threads={a.threads} predictor={a.predictor} predictor_v2={a.predictor_v2} psi_budget={a.psi_budget} model={a.model}", flush=True)
