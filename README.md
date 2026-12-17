@@ -185,17 +185,6 @@ Not “close enough”. Not “probably same”.
 </table>
 </details>
 
-<details>
-<summary><b>Live dashboard screenshots (real server run)</b></summary>
-<br>
-<table>
-<tr>
-<td width="50%"><img src="benchmarks/results/live_dashboard_screenshot_v2_20261215.png" alt="Dashboard screenshot" width="100%"></td>
-<td width="50%"><img src="benchmarks/results/live_dashboard_console_20261215.png" alt="Dashboard console" width="100%"></td>
-</tr>
-</table>
-</details>
-
 ---
 
 ## What broke (and how we fixed it)
