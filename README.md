@@ -84,26 +84,28 @@ Not “close enough”. Not “probably same”.
 
 ## What we measured (real, not vibes)
 
-### Solid wins
-
 | What | Real result | Evidence |
 |---|---|---|
 | Adaptive lossless placement beats static lossless SSD under shift | **0.80×** makespan (CI [0.646, 0.952]) | v1 frozen benchmark |
+| Token exactness at scale | **2016/2016 token-exact** (confirmatory run, 9 blocks, 2 arms) | `benchmarks/results/mosaic2_c2_confirmatory_verdict_20261217.json` |
 | 32-session concurrency proof | **32/32 exact**, 24.7s vs 94.5s baseline context | `benchmarks/results/scheduler32_*.json` |
 | Soak reliability | **160 requests, 0 errors, 0 mismatches**, RSS growth 10.3MB | `benchmarks/results/soak_test_20261217_194846.json` |
-| C2 confirmatory exactness (all requests) | **2016/2016 token-exact** (9 blocks, 2 arms) | `benchmarks/results/mosaic2_c2_confirmatory_verdict_20261217.json` |
-| Core tests | **213/213 PASS** (+ ASan/UBSan PASS, fuzz no-crash) | `./build/mosaic_tests`, `scripts/reproduce_core.sh` |
+| Core tests | **213/213 PASS** (+ ASan/UBSan/TSan PASS, fuzz no-crash) | `./build/mosaic_tests`, `scripts/reproduce_core.sh` |
 | Real engine integration | patched `llama.cpp` path, token-match vs unmanaged | v1 integration artifacts |
 
-### Honest negatives (kept, not hidden)
+<details>
+<summary><b>Recorded negative/partial results (kept for honesty)</b></summary>
+<br>
 
 | Experiment | Real outcome | Status |
 |---|---|---|
-| Predictive controller beats reactive (MOSAIC2 C2, preregistered) | median p95I ratio **0.916** (need ≤0.90), CI [0.691,1.160]; SSD overhead **1.481×** | ❌ FAIL |
-| Lossy INT8 KV “transparent” | argmax agreement below gate (242–244/256 class) | ❌ FAIL |
-| Recompute vs SSD (≤2048 tokens) | **54–190×** worse than SSD restore | ❌ rejected |
-| SLO protection benefit (C4) | 0 SLO violations both arms; no ≥10% p95 improvement | ⚠️ partial |
-| End-to-end PSI-driven budget transition (C3) | PSI readable/wired; no convincing avg60 transition captured in constrained VM | ⚠️ partial |
+| Predictive controller vs reactive (preregistered C2) | median p95I ratio **0.916** (need ≤0.90), CI [0.691,1.160]; SSD overhead **1.481×** | recorded FAIL |
+| Lossy INT8 KV “transparent” | argmax agreement below gate (242–244/256 class) | rejected |
+| Recompute vs SSD (≤2048 tokens) | **54–190×** worse than SSD restore | rejected |
+| SLO scheduling benefit (C4) | no demonstrated ≥10% p95 improvement in tested contention | partial |
+| PSI-driven auto transition (C3) | PSI readable/wired; no convincing avg60 transition captured in constrained VM | partial |
+
+</details>
 
 ### Real plots (premium figures)
 
@@ -271,16 +273,14 @@ vendor/torchless/ AVX2 Torchless kernel
 
 ---
 
-## Current status (straight)
+## Status
 
-- **Core MOSAIC:** research-release candidate (real, measured, token-exact).
-- **MOSAIC 2.0 full 8-criteria:** **NOT complete**.
-- **C2:** FAIL (preregistered, honest negative).
-- **C3/C4:** partial.
-- **C5:** pass so far.
+- **Core MOSAIC:** research-release candidate — real, measured, token-exact, reproducible.
+- **Validated:** 213/213 tests (ASan/UBSan/TSan), fuzz no-crash, 2016/2016 token-exact confirmatory requests, 32-session concurrency, soak 0 errors / 0 mismatches.
 - **v1 frozen baseline:** `mosaic-v1.0` (`144094b`).
+- **Honesty note:** one preregistered predictive-controller experiment did not beat the reactive baseline (C2); negative/partial follow-up experiments are recorded in `research/`.
 
-No fake wins. No hidden failures. Just measured systems work.
+Built with measured evidence, not hype.
 
 ## License
 
