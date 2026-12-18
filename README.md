@@ -8,6 +8,7 @@ MOSAIC is a CPU-native memory orchestration system that decides, per KV block an
 > Built on the machine everyone said was “too weak for this”: a 2017 Intel i7 MacBook (6C/12T, 16 GB, AVX2, no GPU).
 
 <p>
+  <a href="https://yuvrajsinghbhadoria2.github.io/llm-inference-blog/mosaic/"><img alt="Blog" src="https://img.shields.io/badge/blog-read_the_write--up-C85A32"></a>
   <img alt="C++17" src="https://img.shields.io/badge/core-C%2B%2B17-00599C?logo=c%2B%2B&logoColor=white">
   <img alt="llama.cpp" src="https://img.shields.io/badge/engine-patched_llama.cpp-7B5EA7">
   <img alt="CPU only" src="https://img.shields.io/badge/hardware-CPU--only_AVX2-2E7D32">
@@ -15,6 +16,8 @@ MOSAIC is a CPU-native memory orchestration system that decides, per KV block an
   <img alt="exactness" src="https://img.shields.io/badge/outputs-token--exact-111111">
   <img alt="license" src="https://img.shields.io/badge/license-MIT-black">
 </p>
+
+<p align="right"><b><a href="https://yuvrajsinghbhadoria2.github.io/llm-inference-blog/mosaic/">Read the blog post ↗</a></b></p>
 
 ![MOSAIC system architecture](research/figures/architecture/arch_system.svg)
 
