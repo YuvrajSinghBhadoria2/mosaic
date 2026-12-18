@@ -75,6 +75,14 @@ Per stop rule: do not declare completion, do not add features, do not move goalp
 - C1 PARTIAL, C2 FAIL (preregistered), C3 PARTIAL, C4 PARTIAL (protocol only), C5 PASS so far, C6 PARTIAL, C7 PARTIAL, C8 PARTIAL.
 - MOSAIC 2.0 NOT COMPLETE. No freeze/tag/merge/publish.
 
+## Official closure (2026-12-18)
+- **Project status: OFFICIALLY CLOSED (user decision).**
+- Core MOSAIC is retained as a **research-release candidate** with honest caveats.
+- MOSAIC 2.0 eight-criteria line remains **NOT passed/complete** (C2 FAIL; C3/C4 partial; C6/C8 partial).
+- Step 1/2/3 closure checks recorded: `scripts/reproduce_core.sh` PASS; TSan build tests 213/213 PASS; integrated macOS soak artifact `benchmarks/results/mosaic2_step3_integrated_soak_20261218.json` (954 ok / 6 503, no crash/corruption) — partial C6 evidence only.
+- No further MOSAIC 2.0 implementation/research cycles after this closure note.
+- Remaining optional user-only actions (not executed): arXiv upload from user's own account; tag/release naming.
+
 ## C4 result (2026-12-17)
 - Minimal SLO mechanism implemented: `--slo-scheduling` interactive-priority admission (FIFO within class; no in-flight preemption).
 - Contention eval (4 sessions 2I/2B, pool=2, 5 rounds): `benchmarks/results/mosaic2_c4_slo_eval_20261217.json`.
